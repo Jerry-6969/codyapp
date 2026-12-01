@@ -289,6 +289,18 @@
                 background:rgba(255,255,255,.12);color:#fff;width:40px;height:56px;border-radius:10px;font-size:26px;
                 display:flex;align-items:center;justify-content:center;}
   .viewer-arrow.prev{left:8px;} .viewer-arrow.next{right:8px;}
+  .viewer-img video{max-width:100%;max-height:100%;background:#000;}
+  a.viewer-btn{text-decoration:none;}
+  /* 就診紀錄的影像與檔案 */
+  .att-btn{display:inline-block;margin-top:8px;background:var(--accent-bg);color:var(--accent-text);
+           border-radius:999px;padding:6px 12px;font-size:13px;}
+  .att-tile{min-width:0;}
+  .att-tile .album-thumb{position:relative;width:100%;background:#1c1916;}
+  .att-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+            color:#fff;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;}
+  .att-cap{font-size:11px;color:var(--text2);margin:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .att-link{display:flex;gap:10px;align-items:center;background:var(--card);border:0.5px solid var(--border);
+            border-radius:12px;padding:11px 12px;margin-bottom:6px;color:var(--text);text-decoration:none;font-size:14px;}
   .kv-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-top:8px;align-items:center;}
   .kv-row button{background:none;color:var(--danger);font-size:18px;}
   .care-def-row{display:grid;grid-template-columns:1fr 84px 34px;gap:8px;margin-top:8px;align-items:center;}
@@ -925,7 +937,7 @@ function viewHistoryByDay(onlyAbnormal){
              <div class="h-sub">${fmtDate(x.o.date)}</div></div>
              <button class="del" onclick="deleteRecord('weights','${x.o.id}')">🗑️</button></div>`
           : `<div class="h-item" style="margin:6px 0"><div><div class="h-main"><span class="tag med">醫療</span>${esc(x.o.reason || '就診')}</div>
-             <div class="h-sub">${fmtDate(x.o.date)}${x.o.clinic ? '｜' + esc(x.o.clinic) : ''}</div></div>
+             <div class="h-sub">${fmtDate(x.o.date)}${x.o.clinic ? '｜' + esc(x.o.clinic) : ''}</div>${medAttButtonHtml(x.o)}</div>
              <button class="del" onclick="deleteRecord('medical','${x.o.id}')">🗑️</button></div>`).join('')}
       </div>` : ''}
     </div>`;
@@ -954,6 +966,7 @@ function viewHistory(){
       <div ${i.src === 'feedings' ? `style="cursor:pointer;flex:1" onclick="openFeedingEditModal('${i.id}')"` : ''}>
         <div class="h-main">${i.tag}${i.title}</div>
         <div class="h-sub">${i.sub}</div>
+        ${i.extra || ''}
       </div>
       <button class="del" onclick="deleteRecord('${i.src}','${i.id}')">🗑️</button>
     </div>`).join('')
@@ -1009,7 +1022,8 @@ function buildHistoryItems(){
       title:esc(m.reason || '就診'),
       sub:[fmtDate(m.date), m.clinic, m.diagnosis && `診斷：${m.diagnosis}`, m.treatment && `處置：${m.treatment}`,
            labs, m.cost != null && m.cost !== '' && `費用 $${m.cost}`,
-           m.nextDue && `下次：${fmtDate(m.nextDue)}`, m.recordedBy && `by ${m.recordedBy}`].filter(Boolean).join('\n')
+           m.nextDue && `下次：${fmtDate(m.nextDue)}`, m.recordedBy && `by ${m.recordedBy}`].filter(Boolean).join('\n'),
+      extra: medAttButtonHtml(m)
     });
   }
   for(const w of alive(data.weights)){
@@ -1137,12 +1151,133 @@ function viewVet(){
       ${lastMed.treatment ? `<div class="vet-line"><div class="d">處置用藥</div><div>${esc(lastMed.treatment)}</div></div>` : ''}
       ${Object.keys(lastMed.labValues || {}).length ? `<div class="vet-line"><div class="d">檢驗</div><div>${Object.entries(lastMed.labValues).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('、')}</div></div>` : ''}
       ${lastMed.nextDue ? `<div class="vet-line"><div class="d">下次回診</div><div>${fmtDate(lastMed.nextDue)}</div></div>` : ''}
+      ${medAttButtonHtml(lastMed)}
     ` : '<div class="muted">無就診紀錄</div>'}
   </div>
 
   <div id="labChartsHolder"></div>
 
   <button class="btn sec no-print" onclick="window.print()">🖨️ 列印／存成 PDF</button>`;
+}
+
+// ============================ 就診影像與檔案 ============================
+// 就診紀錄的 attachments：[{group, kind:'image'|'video'|'pdf'|'doc'|'dicom'|'folder', label, fileId?, thumbId?, url?}]
+// 影像（JPG/MP4）放在共用資料夾 medical/ 底下，用 Drive API 取檔；其他檔案只存連結（DICOM 原始檔給醫師用）
+const ATT_ICONS = { pdf:'📄', doc:'📝', dicom:'🩻', folder:'📁' };
+const medBlobCache = new Map();   // fileId → objectURL，同一次開啟期間重複使用
+let medAttList = [];
+let medViewerIdx = 0;
+let medTouchX = null;
+
+function medMediaOf(m){ return (m.attachments || []).filter(a => a.kind === 'image' || a.kind === 'video'); }
+function medFilesOf(m){ return (m.attachments || []).filter(a => a.kind !== 'image' && a.kind !== 'video'); }
+function medAttButtonHtml(m){
+  const n = medMediaOf(m).length, f = medFilesOf(m).length;
+  if(!n && !f) return '';
+  const parts = [n && `${n} 個影像`, f && `${f} 個檔案`].filter(Boolean).join('・');
+  return `<button class="att-btn no-print" onclick="event.stopPropagation();openMedAttachments('${m.id}')">📎 影像與檔案（${parts}）</button>`;
+}
+async function driveBlobURL(fileId){
+  if(medBlobCache.has(fileId)) return medBlobCache.get(fileId);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  const url = URL.createObjectURL(await resp.blob());
+  medBlobCache.set(fileId, url);
+  return url;
+}
+function openMedAttachments(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  medAttList = medMediaOf(m);
+  const groups = {};
+  medAttList.forEach((a, i) => { const g = a.group || '影像'; (groups[g] = groups[g] || []).push(i); });
+  const files = medFilesOf(m);
+  openModal(`
+    ${modalHead('📎 ' + fmtDate(m.date) + ' 影像與檔案')}
+    <div class="muted" id="attStatus" style="margin:-4px 0 12px">${esc(m.reason || '')}${m.clinic ? '｜' + esc(m.clinic) : ''}</div>
+    ${Object.entries(groups).map(([g, idxs]) => `
+      <div class="album-day-h">${esc(g)}・${idxs.length}</div>
+      <div class="album-grid">${idxs.map(i => {
+        const a = medAttList[i];
+        return `<div class="att-tile"><button class="album-thumb" onclick="openMedViewer(${i})">
+            <img data-thumb="${esc(a.thumbId || a.fileId)}" alt="">${a.kind === 'video' ? '<span class="att-play">▶</span>' : ''}
+          </button><div class="att-cap">${esc(a.label || '')}</div></div>`;
+      }).join('')}</div>`).join('')}
+    ${files.length ? `<div class="album-day-h">檔案</div>
+      ${files.map(a => `<a class="att-link" href="${esc(a.url || '#')}" target="_blank" rel="noopener">
+        <span>${ATT_ICONS[a.kind] || '🔗'}</span><span>${esc(a.label || a.url || '')}</span></a>`).join('')}` : ''}
+  `);
+  loadAttThumbs();
+}
+async function loadAttThumbs(){
+  const imgs = [...document.querySelectorAll('#modalBox img[data-thumb]')];
+  if(!imgs.length) return;
+  try{
+    await getAccessToken();   // 先取一次權杖，避免同時跳多個登入視窗
+    await Promise.all(imgs.map(async img => {
+      const url = await driveBlobURL(img.dataset.thumb);
+      if(img.isConnected) img.src = url;
+    }));
+  }catch(e){
+    const st = $('#attStatus');
+    if(st) st.textContent = '看影像需要先登入 Drive：到「設定」按「登入並同步」後再回來';
+  }
+}
+function openMedViewer(i){
+  medViewerIdx = i;
+  let el = $('#medViewer');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'medViewer';
+    el.className = 'viewer-back';
+    el.innerHTML = `
+      <div class="viewer-top"><span id="medViewerCounter"></span><button class="viewer-btn" onclick="closeMedViewer()">✕</button></div>
+      <button class="viewer-arrow prev" onclick="medViewerNav(-1,event)">‹</button>
+      <div class="viewer-img" id="medViewerBody"></div>
+      <button class="viewer-arrow next" onclick="medViewerNav(1,event)">›</button>
+      <div class="viewer-bottom"><span class="viewer-date" id="medViewerLabel"></span>
+        <a class="viewer-btn" id="medViewerOpen" target="_blank" rel="noopener" title="在 Drive 開啟（可放大）">↗</a></div>`;
+    el.addEventListener('touchstart', e => { medTouchX = e.changedTouches[0].clientX; }, { passive:true });
+    el.addEventListener('touchend', e => {
+      if(medTouchX === null || e.target.tagName === 'VIDEO') { medTouchX = null; return; }
+      const dx = e.changedTouches[0].clientX - medTouchX;
+      if(Math.abs(dx) > 45) medViewerNav(dx < 0 ? 1 : -1);
+      medTouchX = null;
+    });
+    document.body.appendChild(el);
+  }
+  el.classList.add('show');
+  loadMedViewer();
+}
+async function loadMedViewer(){
+  const a = medAttList[medViewerIdx];
+  if(!a) return;
+  const body = $('#medViewerBody');
+  $('#medViewerCounter').textContent = `${medViewerIdx + 1} / ${medAttList.length}`;
+  $('#medViewerLabel').textContent = `${a.group ? a.group + '・' : ''}${a.label || ''}`;
+  $('#medViewerOpen').href = `https://drive.google.com/file/d/${a.fileId}/view`;
+  body.innerHTML = '<div class="viewer-loading">載入中…</div>';
+  try{
+    const url = await driveBlobURL(a.fileId);
+    if(medAttList[medViewerIdx] !== a) return;   // 使用者已切到別張
+    body.innerHTML = a.kind === 'video'
+      ? `<video src="${url}" controls autoplay loop muted playsinline></video>`
+      : `<img src="${url}" alt="">`;
+  }catch(e){
+    body.innerHTML = `<div class="viewer-loading">❌ ${esc(e.message)}</div>`;
+  }
+}
+function medViewerNav(dir, ev){
+  if(ev) ev.stopPropagation();
+  if(!medAttList.length) return;
+  medViewerIdx = (medViewerIdx + dir + medAttList.length) % medAttList.length;
+  loadMedViewer();
+}
+function closeMedViewer(){
+  const el = $('#medViewer');
+  if(!el) return;
+  el.classList.remove('show');
+  const b = $('#medViewerBody');
+  if(b) b.innerHTML = '';   // 停止播放
 }
 
 // ============================ 相簿（Drive photos/） ============================
