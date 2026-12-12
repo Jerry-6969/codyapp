@@ -289,6 +289,22 @@
                 background:rgba(255,255,255,.12);color:#fff;width:40px;height:56px;border-radius:10px;font-size:26px;
                 display:flex;align-items:center;justify-content:center;}
   .viewer-arrow.prev{left:8px;} .viewer-arrow.next{right:8px;}
+  .viewer-img video{max-width:100%;max-height:100%;background:#000;}
+  a.viewer-btn{text-decoration:none;}
+  /* 就診紀錄的影像與檔案 */
+  .checkup-card .checkup-when{font-size:20px;font-weight:600;margin:2px 0 4px;}
+  .checkup-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .checkup-actions .btn{margin:0;}
+  .checkup-actions .att-btn{margin-top:0;text-align:center;padding:10px 12px;font-size:14px;}
+  .att-btn{display:inline-block;margin-top:8px;background:var(--accent-bg);color:var(--accent-text);
+           border-radius:999px;padding:6px 12px;font-size:13px;}
+  .att-tile{min-width:0;}
+  .att-tile .album-thumb{position:relative;width:100%;background:#1c1916;}
+  .att-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+            color:#fff;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;}
+  .att-cap{font-size:11px;color:var(--text2);margin:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .att-link{display:flex;gap:10px;align-items:center;background:var(--card);border:0.5px solid var(--border);
+            border-radius:12px;padding:11px 12px;margin-bottom:6px;color:var(--text);text-decoration:none;font-size:14px;}
   .kv-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-top:8px;align-items:center;}
   .kv-row button{background:none;color:var(--danger);font-size:18px;}
   .care-def-row{display:grid;grid-template-columns:1fr 84px 34px;gap:8px;margin-top:8px;align-items:center;}
@@ -468,6 +484,7 @@ function defaultData(){
 
 let data = loadData();
 let device = loadDevice();
+if(applyDataFixes()){ localStorage.setItem(LS_KEY, JSON.stringify(data)); markLocalChange(); }
 let currentView = 'home';
 let charts = [];
 
@@ -596,8 +613,12 @@ function careStatus(def){
   const cls = ratio >= 1 ? 'due' : (ratio >= 0.66 ? 'warn' : 'ok');
   return { days, cls, txt:`已 ${days} 天` };
 }
+function symptomTypeLabel(s){
+  if(s.type === 'other' && s.customType) return s.customType;
+  return SYMPTOM_TYPES[s.type] || s.type;
+}
 function symptomText(s){
-  let t = SYMPTOM_TYPES[s.type] || s.type;
+  let t = symptomTypeLabel(s);
   if(s.type === 'vomit' && s.vomitContent) t += `（${VOMIT_CONTENTS[s.vomitContent] || s.vomitContent}）`;
   if(s.type === 'urine' && s.urineContent) t += `（${URINE_CONTENTS[s.urineContent] || s.urineContent}）`;
   return t;
@@ -679,7 +700,7 @@ function viewHome(){
       </div>
     </div>
     ${syms7.length
-      ? `<div class="health-banner bad">⚠ 近 7 天 ${syms7.length} 次症狀：${[...new Set(syms7.map(s => SYMPTOM_TYPES[s.type] || s.type))].join('、')}</div>`
+      ? `<div class="health-banner bad">⚠ 近 7 天 ${syms7.length} 次症狀：${[...new Set(syms7.map(symptomTypeLabel))].join('、')}</div>`
       : `<div class="health-banner good">✓ 近 7 天無異常症狀</div>`}
   </div>
 
@@ -871,7 +892,7 @@ function viewHistoryByDay(onlyAbnormal){
     const dt = new Date(k + 'T12:00:00');
     const wd = ['週日','週一','週二','週三','週四','週五','週六'][dt.getDay()];
     const badge = abnormal
-      ? `<span class="day-badge abn">⚠️ ${[...new Set(d.syms.map(s => SYMPTOM_TYPES[s.type] || s.type))].join('、')}</span>`
+      ? `<span class="day-badge abn">⚠️ ${[...new Set(d.syms.map(symptomTypeLabel))].join('、')}</span>`
       : `<span class="day-badge ok">✓ 正常</span>`;
 
     // 例行摘要行
@@ -894,8 +915,7 @@ function viewHistoryByDay(onlyAbnormal){
         ${badge}
       </div>
       ${d.syms.map(s => `<div class="ev">
-        <div class="ev-t">${fmtDT(s.timestamp).split(' ')[1] || ''} ${esc(symptomText(s))}
-          <span class="sev ${s.severity}">${SEVERITIES[s.severity] || ''}</span></div>
+        <div class="ev-t">${fmtDT(s.timestamp).split(' ')[1] || ''} ${esc(symptomText(s))}</div>
         ${s.notes ? `<div class="ev-n">${esc(s.notes)}</div>` : ''}
         ${symptomPhotosHtml(s)}
         ${open ? `<button class="del" onclick="deleteRecord('symptoms','${s.id}')">🗑️ 刪除這筆</button>` : ''}
@@ -925,7 +945,7 @@ function viewHistoryByDay(onlyAbnormal){
              <div class="h-sub">${fmtDate(x.o.date)}</div></div>
              <button class="del" onclick="deleteRecord('weights','${x.o.id}')">🗑️</button></div>`
           : `<div class="h-item" style="margin:6px 0"><div><div class="h-main"><span class="tag med">醫療</span>${esc(x.o.reason || '就診')}</div>
-             <div class="h-sub">${fmtDate(x.o.date)}${x.o.clinic ? '｜' + esc(x.o.clinic) : ''}</div></div>
+             <div class="h-sub">${esc(medWhen(x.o))}${x.o.clinic ? '｜' + esc(x.o.clinic) : ''}</div>${medAttButtonHtml(x.o)}</div>
              <button class="del" onclick="deleteRecord('medical','${x.o.id}')">🗑️</button></div>`).join('')}
       </div>` : ''}
     </div>`;
@@ -954,6 +974,7 @@ function viewHistory(){
       <div ${i.src === 'feedings' ? `style="cursor:pointer;flex:1" onclick="openFeedingEditModal('${i.id}')"` : ''}>
         <div class="h-main">${i.tag}${i.title}</div>
         <div class="h-sub">${i.sub}</div>
+        ${i.extra || ''}
       </div>
       <button class="del" onclick="deleteRecord('${i.src}','${i.id}')">🗑️</button>
     </div>`).join('')
@@ -988,7 +1009,7 @@ function buildHistoryItems(){
     items.push({
       id:s.id, src:'symptoms', ts:s.timestamp, cat:'symptom',
       tag:'<span class="tag sym">症狀</span>',
-      title:esc(symptomText(s)) + ` <span class="sev ${s.severity}">${SEVERITIES[s.severity] || ''}</span>`,
+      title:esc(symptomText(s)),
       sub:[fmtDT(s.timestamp), s.notes, s.recordedBy && `by ${s.recordedBy}`].filter(Boolean).join('｜')
     });
   }
@@ -1007,9 +1028,10 @@ function buildHistoryItems(){
       id:m.id, src:'medical', ts:m.date, cat:'medical',
       tag:'<span class="tag med">醫療</span>',
       title:esc(m.reason || '就診'),
-      sub:[fmtDate(m.date), m.clinic, m.diagnosis && `診斷：${m.diagnosis}`, m.treatment && `處置：${m.treatment}`,
+      sub:[medWhen(m), m.clinic, m.diagnosis && `診斷：${m.diagnosis}`, m.treatment && `處置：${m.treatment}`,
            labs, m.cost != null && m.cost !== '' && `費用 $${m.cost}`,
-           m.nextDue && `下次：${fmtDate(m.nextDue)}`, m.recordedBy && `by ${m.recordedBy}`].filter(Boolean).join('\n')
+           m.nextDue && `下次：${fmtDate(m.nextDue)}`, m.recordedBy && `by ${m.recordedBy}`].filter(Boolean).join('\n'),
+      extra: medAttButtonHtml(m)
     });
   }
   for(const w of alive(data.weights)){
@@ -1067,6 +1089,8 @@ function viewVet(){
   <h1 style="font-size:20px;margin:6px 0 4px">🩺 看診摘要</h1>
   <div class="muted" style="margin-bottom:12px">${esc(p.name)}｜${esc(p.breed)}｜${ageString(p.birthDate)}｜生日 ${fmtDate(p.birthDate)}${w ? `｜目前體重 ${w.kg} kg` : ''}<br>產生於 ${fmtDT(nowISO())}</div>
 
+  ${checkupCardHtml()}
+
   <div class="card vet-sec">
     <h3>基本狀態</h3>
     ${(() => {
@@ -1106,7 +1130,6 @@ function viewVet(){
     <h3>最近 30 天症狀時間軸（${syms.length} 筆）</h3>
     ${syms.length ? syms.map(s => `<div class="vet-line"><div class="d">${fmtDT(s.timestamp)}</div>
         <div>${esc(symptomText(s))}
-        <span class="sev ${s.severity}">${SEVERITIES[s.severity] || ''}</span>
         ${s.notes ? `<span class="muted"> ${esc(s.notes)}</span>` : ''}
         ${symptomPhotosHtml(s, 'vet-photos')}</div></div>`).join('')
       : '<div class="muted">最近 30 天無症狀紀錄 ✅</div>'}
@@ -1132,17 +1155,320 @@ function viewVet(){
   <div class="card vet-sec">
     <h3>上次就診</h3>
     ${lastMed ? `
-      <div class="vet-line"><div class="d">${fmtDate(lastMed.date)}</div><div>${esc(lastMed.reason || '')}｜${esc(lastMed.clinic || '')}</div></div>
+      <div class="vet-line"><div class="d">${esc(medWhen(lastMed))}</div><div>${esc(lastMed.reason || '')}｜${esc(lastMed.clinic || '')}</div></div>
       ${lastMed.diagnosis ? `<div class="vet-line"><div class="d">診斷</div><div>${esc(lastMed.diagnosis)}</div></div>` : ''}
       ${lastMed.treatment ? `<div class="vet-line"><div class="d">處置用藥</div><div>${esc(lastMed.treatment)}</div></div>` : ''}
       ${Object.keys(lastMed.labValues || {}).length ? `<div class="vet-line"><div class="d">檢驗</div><div>${Object.entries(lastMed.labValues).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('、')}</div></div>` : ''}
       ${lastMed.nextDue ? `<div class="vet-line"><div class="d">下次回診</div><div>${fmtDate(lastMed.nextDue)}</div></div>` : ''}
+      ${medAttButtonHtml(lastMed)}
     ` : '<div class="muted">無就診紀錄</div>'}
   </div>
 
   <div id="labChartsHolder"></div>
 
   <button class="btn sec no-print" onclick="window.print()">🖨️ 列印／存成 PDF</button>`;
+}
+
+// ============================ 就診影像與檔案 ============================
+// 就診紀錄的 attachments：[{group, kind:'image'|'video'|'pdf'|'doc'|'dicom'|'folder', label, fileId?, thumbId?, url?}]
+// 影像（JPG/MP4）放在共用資料夾 medical/ 底下，用 Drive API 取檔；其他檔案只存連結（DICOM 原始檔給醫師用）
+const ATT_ICONS = { pdf:'📄', doc:'📝', dicom:'🩻', folder:'📁' };
+const medBlobCache = new Map();   // fileId → objectURL，同一次開啟期間重複使用
+let medAttList = [];
+let medViewerIdx = 0;
+let medTouchX = null;
+
+// 就診時間：time／timeEnd 存 'HH:MM'（選填）
+function fmtClock(hm){
+  if(!hm) return '';
+  const [h, mi] = hm.split(':').map(Number);
+  return `${h < 12 ? '上午' : '下午'} ${h % 12 || 12}:${String(mi).padStart(2, '0')}`;
+}
+function medWhen(m){
+  const wd = '日一二三四五六'[new Date(m.date + 'T12:00').getDay()];
+  let s = `${fmtDate(m.date)}（${wd}）`;
+  if(m.time){
+    s += ' ' + fmtClock(m.time);
+    if(m.timeEnd){
+      const a = fmtClock(m.time), b = fmtClock(m.timeEnd);
+      s += '–' + (a.slice(0, 2) === b.slice(0, 2) ? b.slice(3) : b);   // 同為下午就不重複寫
+    }
+  }
+  return s;
+}
+function medReportOf(m){ return (m.attachments || []).find(a => a.kind === 'pdf'); }
+function driveIdFromUrl(u){
+  const x = (u || '').match(/\/d\/([\w-]{10,})/) || (u || '').match(/[?&]id=([\w-]{10,})/);
+  return x ? x[1] : '';
+}
+// ---- 下載：從 Drive 取檔 → 存到手機／電腦 ----
+async function driveFileBytes(fileId){
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  return new Uint8Array(await resp.arrayBuffer());
+}
+// 自動開始下載；手機若擋下自動下載，視窗裡的按鈕可以再點一次存檔
+function saveBlobWithFallback(blob, name, title){
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  openModal(`${modalHead(title)}
+    <div class="muted" style="margin-bottom:12px">✅ 已準備好「${esc(name)}」（${(blob.size / 1048576).toFixed(1)} MB）。如果沒有自動開始下載，點下面按鈕存檔。</div>
+    <a class="btn" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none">💾 存檔</a>`);
+}
+function downloadFailedModal(title, err, links){
+  openModal(`${modalHead(title)}
+    <div class="muted" style="margin-bottom:12px">下載沒成功（${esc(err && err.message || String(err))}）。可以改從 Drive 開啟後下載；若是還沒登入，到「設定」按「登入並同步」。</div>
+    ${links.filter(a => a && a.url).map(a => `<a class="att-link" href="${esc(a.url)}" target="_blank" rel="noopener"><span>${ATT_ICONS[a.kind] || '🔗'}</span><span>在 Drive 開啟：${esc(a.label || '')}</span></a>`).join('')}`);
+}
+// 一鍵下載健檢報告 PDF
+async function downloadMedReport(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  const a = m && medReportOf(m);
+  if(!a) return;
+  const fileId = a.fileId || driveIdFromUrl(a.url);
+  const name = a.filename || `Cody_${(m.date || '').replace(/-/g, '')}_健檢報告.pdf`;
+  toast('⬇ 下載中…');
+  try{
+    if(!fileId) throw new Error('找不到檔案');
+    const bytes = await driveFileBytes(fileId);
+    saveBlobWithFallback(new Blob([bytes], { type:'application/pdf' }), name, '⬇ 下載健檢報告');
+  }catch(e){
+    downloadFailedModal('⬇ 下載健檢報告', e, [a]);
+  }
+}
+// 一鍵下載全部：報告 PDF＋X光／超音波影像，打包成一個 ZIP（DICOM 原始檔太大，不打包）
+function safeFileName(t){ return String(t || '').replace(/[\\/:*?"<>|]/g, '_').trim() || '未命名'; }
+async function downloadMedPackage(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const base = `Cody_${(m.date || '').replace(/-/g, '')}_健檢`;
+  const rep = medReportOf(m);
+  const jobs = [];
+  if(rep && (rep.fileId || driveIdFromUrl(rep.url)))
+    jobs.push({ fileId: rep.fileId || driveIdFromUrl(rep.url), name: `${base}/${base}報告.pdf` });
+  medMediaOf(m).forEach(a => jobs.push({
+    fileId: a.fileId,
+    name: `${base}/${safeFileName(a.group || '影像')}/${safeFileName(a.label)}.${a.kind === 'video' ? 'mp4' : 'jpg'}`
+  }));
+  if(!jobs.length) return;
+  openModal(`${modalHead('⬇ 下載全部健檢檔案')}
+    <div class="muted">報告＋X 光＋超音波影像打包成一個 ZIP，檔案較大，建議用 Wi-Fi。</div>
+    <div id="pkgProgress" style="margin:14px 0 4px;font-weight:600">準備中…</div>`);
+  const prog = t => { const el = $('#pkgProgress'); if(el) el.textContent = t; };
+  try{
+    await getAccessToken();   // 先取一次權杖，避免同時跳多個登入視窗
+    const files = new Array(jobs.length);
+    let done = 0, next = 0;
+    const worker = async () => {
+      while(next < jobs.length){
+        const k = next++;
+        files[k] = { name: jobs[k].name, data: await driveFileBytes(jobs[k].fileId) };
+        prog(`下載中 ${++done} / ${jobs.length}`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    prog('打包中…');
+    saveBlobWithFallback(makeZip(files), `${base}.zip`, '⬇ 下載全部健檢檔案');
+  }catch(e){
+    downloadFailedModal('⬇ 下載全部健檢檔案', e, medFilesOf(m).filter(a => a.kind === 'folder' || a.kind === 'pdf'));
+  }
+}
+// 最簡 ZIP（不壓縮；JPG／MP4／PDF 本來就壓縮過），檔名用 UTF-8，中文在 iPhone「檔案」、Mac、Windows 都能正常解開
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files){
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true);
+    ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true);
+    ch.setUint32(24, size, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(ch.buffer, name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((n, p) => n + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type:'application/zip' });
+}
+// 一次性資料補正：只補缺的欄位，補完照常同步到雲端（其他裝置也會套用同一份）
+// （寫成 function 內的清單：啟動時就會被呼叫，早於這段程式碼的位置）
+function applyDataFixes(){
+  const fixes = [
+    // 6/20 健檢時間：X 光 14:15 開始、超音波 15:12 結束（血檢報告 14:29–14:50）
+    { medicalId:'med-20260620-shangqun', set:{ time:'14:15', timeEnd:'15:12' } }
+  ];
+  let changed = false;
+  for(const fx of fixes){
+    const m = (data.medical || []).find(x => x.id === fx.medicalId && !x.deleted);
+    if(!m) continue;
+    let touched = false;
+    for(const [k, v] of Object.entries(fx.set)){
+      if(m[k] == null || m[k] === ''){ m[k] = v; touched = true; }
+    }
+    if(touched){ m.updatedAt = nowISO(); changed = true; }
+  }
+  return changed;
+}
+function latestCheckup(){
+  return alive(data.medical)
+    .filter(m => medReportOf(m) || /健檢|健康檢查/.test(m.reason || ''))
+    .sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1))[0];
+}
+function checkupCardHtml(){
+  const m = latestCheckup();
+  if(!m) return '';
+  const rep = medReportOf(m);
+  const ago = ageString(m.date).replace(/^0 歲 /, '').replace(/ 0 個月$/, '');
+  return `<div class="card vet-sec checkup-card">
+    <h3>最近一次健檢</h3>
+    <div class="checkup-when">${esc(medWhen(m))}</div>
+    <div class="muted">${esc(m.clinic || '')}${m.clinic ? '｜' : ''}距今 ${ago === '0 個月' ? daysSince(m.date) + ' 天' : ago}</div>
+    <div class="checkup-actions no-print">
+      ${rep ? `<button class="btn" onclick="downloadMedReport('${m.id}')">⬇ 下載健檢報告（PDF）</button>` : ''}
+      ${medMediaOf(m).length ? `<button class="btn sec" onclick="downloadMedPackage('${m.id}')">⬇ 下載全部（報告＋X 光＋超音波，ZIP）</button>` : ''}
+      ${medAttButtonHtml(m)}
+    </div>
+  </div>`;
+}
+
+function medMediaOf(m){ return (m.attachments || []).filter(a => a.kind === 'image' || a.kind === 'video'); }
+function medFilesOf(m){ return (m.attachments || []).filter(a => a.kind !== 'image' && a.kind !== 'video'); }
+function medAttButtonHtml(m){
+  const n = medMediaOf(m).length, f = medFilesOf(m).length;
+  if(!n && !f) return '';
+  const parts = [n && `${n} 個影像`, f && `${f} 個檔案`].filter(Boolean).join('・');
+  return `<button class="att-btn no-print" onclick="event.stopPropagation();openMedAttachments('${m.id}')">📎 影像與檔案（${parts}）</button>`;
+}
+async function driveBlobURL(fileId){
+  if(medBlobCache.has(fileId)) return medBlobCache.get(fileId);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  const url = URL.createObjectURL(await resp.blob());
+  medBlobCache.set(fileId, url);
+  return url;
+}
+function openMedAttachments(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  medAttList = medMediaOf(m);
+  const groups = {};
+  medAttList.forEach((a, i) => { const g = a.group || '影像'; (groups[g] = groups[g] || []).push(i); });
+  const files = medFilesOf(m);
+  openModal(`
+    ${modalHead('📎 ' + fmtDate(m.date) + ' 影像與檔案')}
+    <div class="muted" id="attStatus" style="margin:-4px 0 12px">${esc(m.reason || '')}${m.clinic ? '｜' + esc(m.clinic) : ''}</div>
+    ${Object.entries(groups).map(([g, idxs]) => `
+      <div class="album-day-h">${esc(g)}・${idxs.length}</div>
+      <div class="album-grid">${idxs.map(i => {
+        const a = medAttList[i];
+        return `<div class="att-tile"><button class="album-thumb" onclick="openMedViewer(${i})">
+            <img data-thumb="${esc(a.thumbId || a.fileId)}" alt="">${a.kind === 'video' ? '<span class="att-play">▶</span>' : ''}
+          </button><div class="att-cap">${esc(a.label || '')}</div></div>`;
+      }).join('')}</div>`).join('')}
+    ${files.length ? `<div class="album-day-h">檔案</div>
+      ${files.map(a => `<a class="att-link" href="${esc(a.url || '#')}" target="_blank" rel="noopener">
+        <span>${ATT_ICONS[a.kind] || '🔗'}</span><span>${esc(a.label || a.url || '')}</span></a>`).join('')}` : ''}
+  `);
+  loadAttThumbs();
+}
+async function loadAttThumbs(){
+  const imgs = [...document.querySelectorAll('#modalBox img[data-thumb]')];
+  if(!imgs.length) return;
+  try{
+    await getAccessToken();   // 先取一次權杖，避免同時跳多個登入視窗
+    await Promise.all(imgs.map(async img => {
+      const url = await driveBlobURL(img.dataset.thumb);
+      if(img.isConnected) img.src = url;
+    }));
+  }catch(e){
+    const st = $('#attStatus');
+    if(st) st.textContent = '看影像需要先登入 Drive：到「設定」按「登入並同步」後再回來';
+  }
+}
+function openMedViewer(i){
+  medViewerIdx = i;
+  let el = $('#medViewer');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'medViewer';
+    el.className = 'viewer-back';
+    el.innerHTML = `
+      <div class="viewer-top"><span id="medViewerCounter"></span><button class="viewer-btn" onclick="closeMedViewer()">✕</button></div>
+      <button class="viewer-arrow prev" onclick="medViewerNav(-1,event)">‹</button>
+      <div class="viewer-img" id="medViewerBody"></div>
+      <button class="viewer-arrow next" onclick="medViewerNav(1,event)">›</button>
+      <div class="viewer-bottom"><span class="viewer-date" id="medViewerLabel"></span>
+        <a class="viewer-btn" id="medViewerOpen" target="_blank" rel="noopener" title="在 Drive 開啟（可放大）">↗</a></div>`;
+    el.addEventListener('touchstart', e => { medTouchX = e.changedTouches[0].clientX; }, { passive:true });
+    el.addEventListener('touchend', e => {
+      if(medTouchX === null || e.target.tagName === 'VIDEO') { medTouchX = null; return; }
+      const dx = e.changedTouches[0].clientX - medTouchX;
+      if(Math.abs(dx) > 45) medViewerNav(dx < 0 ? 1 : -1);
+      medTouchX = null;
+    });
+    document.body.appendChild(el);
+  }
+  el.classList.add('show');
+  loadMedViewer();
+}
+async function loadMedViewer(){
+  const a = medAttList[medViewerIdx];
+  if(!a) return;
+  const body = $('#medViewerBody');
+  $('#medViewerCounter').textContent = `${medViewerIdx + 1} / ${medAttList.length}`;
+  $('#medViewerLabel').textContent = `${a.group ? a.group + '・' : ''}${a.label || ''}`;
+  $('#medViewerOpen').href = `https://drive.google.com/file/d/${a.fileId}/view`;
+  body.innerHTML = '<div class="viewer-loading">載入中…</div>';
+  try{
+    const url = await driveBlobURL(a.fileId);
+    if(medAttList[medViewerIdx] !== a) return;   // 使用者已切到別張
+    body.innerHTML = a.kind === 'video'
+      ? `<video src="${url}" controls autoplay loop muted playsinline></video>`
+      : `<img src="${url}" alt="">`;
+  }catch(e){
+    body.innerHTML = `<div class="viewer-loading">❌ ${esc(e.message)}</div>`;
+  }
+}
+function medViewerNav(dir, ev){
+  if(ev) ev.stopPropagation();
+  if(!medAttList.length) return;
+  medViewerIdx = (medViewerIdx + dir + medAttList.length) % medAttList.length;
+  loadMedViewer();
+}
+function closeMedViewer(){
+  const el = $('#medViewer');
+  if(!el) return;
+  el.classList.remove('show');
+  const b = $('#medViewerBody');
+  if(b) b.innerHTML = '';   // 停止播放
 }
 
 // ============================ 相簿（Drive photos/） ============================
@@ -1632,6 +1958,11 @@ function toggleChip(btn){
     if(vomitBox) vomitBox.style.display = v === 'vomit' ? 'block' : 'none';
     const urineBox = $('#urineContentBox');
     if(urineBox) urineBox.style.display = v === 'urine' ? 'block' : 'none';
+    const otherBox = $('#symOtherBox');
+    if(otherBox){
+      otherBox.style.display = v === 'other' ? 'block' : 'none';
+      if(v === 'other') setTimeout(() => { const i = $('#symOther'); if(i) i.focus(); }, 50);
+    }
   }
 }
 function chipValue(name){
@@ -1682,8 +2013,8 @@ function openFeedingModal(category){
     </div>` : '<div class="muted">產品庫還是空的，先新增第一個產品吧</div>'}
     <button class="btn small sec" type="button" onclick="toggleNewProduct()">＋ 新增產品</button>
     <div id="newProductBox" style="display:${lib.length ? 'none' : 'block'}">
-      <label class="f">📷 拍外包裝（之後就能看圖快選）</label>
-      <input type="file" accept="image/*" capture="environment" id="npPhoto">
+      <label class="f">📷 外包裝照片（拍照或從相簿選，之後就能看圖快選）</label>
+      <input type="file" accept="image/*" id="npPhoto">
       <div class="row2">
         <div><label class="f">品牌（選填）</label><input id="npBrand"></div>
         <div><label class="f">口味（選填）</label><input id="npFlavor"></div>
@@ -1720,7 +2051,7 @@ function openProductEditModal(id){
     <div id="epPhotoPreview" class="ep-photo">
       ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="prod-noimg" style="width:100px">${p.category === 'can' ? '🥫' : '🍖'}</div>`}
     </div>
-    <input type="file" accept="image/*" capture="environment" id="epPhoto" onchange="previewEpPhoto(this)">
+    <input type="file" accept="image/*" id="epPhoto" onchange="previewEpPhoto(this)">
     <div class="muted">選新照片會取代舊的；不選則保留原照片</div>
     <div class="row2">
       <div><label class="f">品牌</label><input id="epBrand" value="${esc(p.brand || '')}"></div>
@@ -1889,7 +2220,11 @@ function openSymptomModal(presetType){
   openModal(`
     ${modalHead('🤒 記錄症狀')}
     <label class="f">症狀類型</label>
-    ${chipGroupHtml('symType', SYMPTOM_TYPES, presetType || null)}
+    ${chipGroupHtml('symType', { ...SYMPTOM_TYPES, other:'✏️ 其他（自己寫）' }, presetType || null)}
+    <div id="symOtherBox" style="display:${presetType === 'other' ? 'block' : 'none'}">
+      <label class="f">實際狀況</label>
+      <input id="symOther" placeholder="例如：打噴嚏、走路一跛一跛、眼睛分泌物多">
+    </div>
     <div id="vomitContentBox" style="display:${presetType === 'vomit' ? 'block' : 'none'}">
       <label class="f">嘔吐內容物</label>
       ${chipGroupHtml('vomitContent', VOMIT_CONTENTS, null)}
@@ -1898,10 +2233,8 @@ function openSymptomModal(presetType){
       <label class="f">排尿異常狀況</label>
       ${chipGroupHtml('urineContent', URINE_CONTENTS, null)}
     </div>
-    <label class="f">嚴重程度</label>
-    ${chipGroupHtml('symSeverity', SEVERITIES, 'mild')}
-    <label class="f">📷 拍照存證（最多 3 張，給醫生對照用）</label>
-    <input type="file" accept="image/*" capture="environment" multiple id="symPhotos" onchange="previewSymPhotos(this)">
+    <label class="f">📷 照片（可拍照或從相簿選，最多 3 張，給醫生對照用）</label>
+    <input type="file" accept="image/*" multiple id="symPhotos" onchange="previewSymPhotos(this)">
     <div id="symPhotoPreview" class="sym-preview"></div>
     <label class="f">日期時間</label>
     <input type="datetime-local" id="symTime" value="${localInputNow()}">
@@ -1920,6 +2253,8 @@ function previewSymPhotos(input){
 async function saveSymptom(){
   const type = chipValue('symType');
   if(!type){ alert('請選擇症狀類型'); return; }
+  const customType = type === 'other' ? ($('#symOther').value || '').trim() : '';
+  if(type === 'other' && !customType){ alert('請寫一下實際狀況'); $('#symOther').focus(); return; }
   const timeVal = $('#symTime').value;
   const files = $('#symPhotos') ? [...($('#symPhotos').files || [])].slice(0, 3) : [];
   const photos = [];
@@ -1938,7 +2273,7 @@ async function saveSymptom(){
     type,
     vomitContent: type === 'vomit' ? (chipValue('vomitContent') || '') : '',
     urineContent: type === 'urine' ? (chipValue('urineContent') || '') : '',
-    severity: chipValue('symSeverity') || 'mild',
+    customType,
     notes: $('#symNotes').value.trim(),
     photos,
     recordedBy: me(),
@@ -2103,8 +2438,10 @@ function saveWeight(){
 function openMedicalModal(){
   openModal(`
     ${modalHead('🏥 記錄就診')}
-    <label class="f">就診日期</label>
-    <input type="date" id="medDate" value="${todayInput()}">
+    <div class="row2">
+      <div><label class="f">就診日期</label><input type="date" id="medDate" value="${todayInput()}"></div>
+      <div><label class="f">時間（選填）</label><input type="time" id="medTime"></div>
+    </div>
     <label class="f">就診原因</label>
     <input id="medReason" placeholder="例：年度健檢、嘔吐">
     <label class="f">醫院／醫師</label>
@@ -2145,6 +2482,7 @@ function saveMedical(){
   data.medical.push({
     id: uid(),
     date: $('#medDate').value || todayInput(),
+    time: $('#medTime').value || '',
     reason: $('#medReason').value.trim(),
     clinic: $('#medClinic').value.trim(),
     diagnosis: $('#medDiagnosis').value.trim(),
@@ -2346,6 +2684,7 @@ async function syncNow(opts = {}){
     if(file){
       const remote = await driveDownload(file.id);
       data = mergeData(data, remote);
+      applyDataFixes();
       data.metadata.lastSync = stamp;
       await driveUpdate(file.id, JSON.stringify(data, null, 2));
     }else{
