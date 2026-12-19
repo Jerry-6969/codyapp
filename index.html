@@ -324,7 +324,7 @@
   .carousel-dots{position:absolute;right:14px;bottom:18px;display:flex;gap:5px;}
   .carousel-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s;}
   .carousel-dots i.on{background:#fff;}
-  .viewer-back{position:fixed;inset:0;background:rgba(10,10,10,.97);z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  .viewer-back{position:fixed;inset:0;background:#000;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;}
   .viewer-back.show{display:flex;}
   .viewer-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
     padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;color:#fff;font-size:14px;font-weight:600;}
@@ -361,15 +361,44 @@
     background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--sep);cursor:pointer;}
   .photo-pick input{display:none;}
 
+  /* 捲動後出現的毛玻璃標題列（同時遮住狀態列底下的內容） */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(env(safe-area-inset-top) + 46px);
+    padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:600;letter-spacing:-.01em;opacity:0;pointer-events:none;transition:opacity .2s;
+    border-radius:0;border-width:0 0 .5px 0;border-color:var(--sep);box-shadow:none;}
+  .topbar.show{opacity:1;}
+  html.locked,html.locked body{overflow:hidden;}
+  main.enter{animation:rise .3s cubic-bezier(.2,.8,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card input,.card select,.card textarea,.card .photo-pick{background-color:var(--card2);box-shadow:none;}
+  .card input:focus,.card select:focus,.card textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent);}
+  input[type=date],input[type=time],input[type=datetime-local]{min-height:48px;text-align:left;}
+  input::-webkit-date-and-time-value{text-align:left;}
+  .btn.off{background:var(--fill);color:var(--text2);}
+
   @media print{
+    :root{--bg:#fff;--card:#fff;--card2:#f4f4f4;--text:#000;--text2:#555;--text3:#999;--sep:#ddd;--fill:#eee;
+      --accent:#2F6B58;--accent-soft:#E5F0EB;--accent-ink:#22503F;--danger:#C0392B;--danger-soft:#FBEBE7;--danger-ink:#9B3324;
+      --warn:#B87512;--warn-soft:#FBF0DC;--warn-ink:#80520A;--blue:#3B6FB6;--blue-soft:#E7EEF8;--blue-ink:#25497D;
+      --plum:#8A5A9E;--plum-soft:#F2EAF5;}
+    .topbar{display:none !important;}
     body{padding:0;background:#fff;color:#000;}
     .dock,.no-print,.toast{display:none !important;}
-    .card,.med-card,.tl-wrap,.list,.tile{box-shadow:none;border:.5px solid #ddd;break-inside:avoid;}
+    main{max-width:none;padding:0 2px;}
+    h1.large{font-size:26px;}
+    .page-head{margin-top:0;}
+    .card,.med-card,.tl-wrap,.list,.tile{box-shadow:none;border:.5px solid #ddd;}
+    .card,.med-card,.tl-wrap,.row{break-inside:avoid;}
+    .sec-title{break-after:avoid;margin-top:18px;}
+    .thumbs img{width:48px;height:48px;}
+    .row-r{display:none;}
+    .tl-svg{max-width:560px;}
   }
 </style>
 </head>
 <body>
 
+<div class="topbar glass no-print" id="topbar"><span id="topbarTitle"></span></div>
 <main id="app"></main>
 
 <div class="dock no-print">
@@ -842,12 +871,20 @@ function cloudRestoreHint(){
 
 // ---------------------------------------------------------------- render
 function destroyCharts(){ charts.forEach(c => c.destroy()); charts = []; }
+let lastRenderedView = '';
+const VIEW_TITLES = { home:'Cody', history:'紀錄', vet:'看診', album:'相簿', settings:'設定' };
 function render(){
   destroyCharts();
   stopCarousel();
   document.querySelectorAll('#tabs button').forEach(b =>
     b.classList.toggle('on', b.dataset.v === currentView));
   const app = $('#app');
+  if(currentView !== lastRenderedView){
+    app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    lastRenderedView = currentView;
+  }
+  const tt = $('#topbarTitle');
+  if(tt) tt.textContent = VIEW_TITLES[currentView] === 'Cody' ? (data.petInfo.name || 'Cody') : VIEW_TITLES[currentView];
   if(currentView === 'home') app.innerHTML = viewHome();
   else if(currentView === 'history') app.innerHTML = viewHistory();
   else if(currentView === 'vet') app.innerHTML = viewVet();
@@ -872,7 +909,7 @@ function viewHome(){
   const careCells = cares.map(({ d, s, r }) => {
     const pct = r < 0 ? 0 : Math.min(100, Math.round(r * 100));
     return `<button class="care-cell ${s.days === null ? 'none' : s.cls}" onclick="openCareModal('${d.id}')">
-      <div class="cc-top"><span class="dd">${s.days === null ? '–' : s.days}<small>天</small></span>${icon(careIcon(d))}</div>
+      <div class="cc-top"><span class="dd">${s.days === null ? '–' : `${s.days}<small>天</small>`}</span>${icon(careIcon(d))}</div>
       <div class="nm">${esc(d.name)}</div>
       <div class="meter"><i style="width:${pct}%"></i></div>
     </button>`;
@@ -896,7 +933,7 @@ function viewHome(){
   <div class="bento">
     <div class="tile span2">
       <div class="tile-h"><span class="ico green">${icon('sparkle')}</span><span class="grow">照護 · 距上次天數</span>
-        <span class="aside" style="color:${dueN ? 'var(--danger)' : 'var(--accent)'}">${dueN ? `${dueN} 項該做了` : '都在週期內'}</span></div>
+        <span class="aside" style="color:${dueN ? 'var(--danger)' : 'var(--accent)'}">${dueN ? `${dueN} 項該做了` : (cares.some(x => x.s.days !== null) ? '都在週期內' : '')}</span></div>
       <div class="care-grid">${careCells}</div>
       <button class="btn tint small" onclick="openCareModal()">${icon('check')}記錄照護</button>
     </div>
@@ -1147,22 +1184,36 @@ function symptomTimelineSvg(syms, meds){
     svg += `<line x1="${xx}" y1="${top - 6}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--sep);stroke-width:1"/>`;
     svg += `<text x="${(xx + xn) / 2}" y="${H - 8}" text-anchor="middle" font-size="11">${d.getMonth() + 1}月</text>`;
   }
-  // 就診日
+  // 就診日（標籤太近時只標最新的那次）
+  const labelXs = [];
   meds.forEach(m => {
     const xx = x(dkDate(m.date).getTime());
+    const crowded = labelXs.some(lx => Math.abs(lx - xx) < 74);
     svg += `<line x1="${xx}" y1="${top - 8}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--plum);stroke-width:1.5;stroke-dasharray:3 3"/>`;
     const anchor = xx > W - 46 ? 'end' : (xx < L + 40 ? 'start' : 'middle');
     const tx = anchor === 'end' ? Math.min(xx + 4, W) : (anchor === 'start' ? xx - 4 : xx);
-    svg += `<text x="${tx}" y="${top - 12}" text-anchor="${anchor}" font-size="10.5" style="fill:var(--plum);font-weight:600">${fmtSlash(m.date)} ${esc(medTitle(m)).slice(0, 4)}</text>`;
+    if(!crowded){
+      labelXs.push(xx);
+      svg += `<text x="${tx}" y="${top - 12}" text-anchor="${anchor}" font-size="10.5" style="fill:var(--plum);font-weight:600">${fmtSlash(m.date)} ${esc(medTitle(m)).slice(0, 4)}</text>`;
+    }
   });
   // 各列
   groups.forEach((g, i) => {
     const y = top + i * rowH + rowH / 2;
     svg += `<text x="0" y="${y + 4}" font-size="12" style="fill:var(--text);font-weight:600">${g.label.length > 5 ? g.label.split('／')[0] : g.label}</text>`;
     svg += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" style="stroke:var(--sep);stroke-width:1"/>`;
-    syms.filter(s => symGroup(s) === g).forEach(s => {
-      svg += `<circle cx="${x(new Date(s.timestamp).getTime())}" cy="${y}" r="5.5" style="fill:${g.color};stroke:var(--card);stroke-width:1.5"><title>${fmtSlash(s.timestamp)} ${esc(symptomText(s))}</title></circle>`;
+    // 日期很近的點上下錯開，才看得出是兩次
+    const pts = syms.filter(s => symGroup(s) === g).sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1))
+      .map(s => ({ s, cx: x(new Date(s.timestamp).getTime()) }));
+    const clusters = [];
+    pts.forEach(p => {
+      const c = clusters[clusters.length - 1];
+      if(c && p.cx - c[c.length - 1].cx < 9) c.push(p); else clusters.push([p]);
     });
+    clusters.forEach(c => c.forEach((p, k) => {
+      const cy = y + (k - (c.length - 1) / 2) * 9;
+      svg += `<circle cx="${p.cx}" cy="${cy}" r="5.5" style="fill:${g.color};stroke:var(--card);stroke-width:1.5"><title>${fmtSlash(p.s.timestamp)} ${esc(symptomText(p.s))}</title></circle>`;
+    }));
   });
   return svg + '</svg>';
 }
@@ -1555,7 +1606,8 @@ function applyDataFixes(){
     for(const [k, v] of Object.entries(fx.set)){
       if(m[k] == null || m[k] === ''){ m[k] = v; touched = true; }
     }
-    if(touched){ m.updatedAt = nowISO(); changed = true; }
+    // 不更新 updatedAt：補正每次合併後都會重新套用，這樣還沒同步的裝置不會用舊資料蓋掉另一台的新編輯
+    if(touched) changed = true;
   }
   return changed;
 }
@@ -2024,13 +2076,51 @@ function resetAll(){
 
 // ============================ Modal 系統 ============================
 function openModal(html){
-  $('#modalBox').innerHTML = html;
+  const box = $('#modalBox');
+  box.innerHTML = html;
+  box.scrollTop = 0;
+  box.style.transform = '';
   $('#modalBack').classList.add('show');
+  document.documentElement.classList.add('locked');
 }
 function closeModal(){
   $('#modalBack').classList.remove('show');
   $('#modalBox').innerHTML = '';
+  document.documentElement.classList.remove('locked');
 }
+// 往下滑關閉表單（在最上面時才生效）
+(() => {
+  const box = $('#modalBox');
+  if(!box) return;
+  let y0 = null, dy = 0;
+  box.addEventListener('touchstart', e => {
+    y0 = box.scrollTop <= 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive:true });
+  box.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    box.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+  }, { passive:true });
+  box.addEventListener('touchend', () => {
+    if(y0 === null) return;
+    y0 = null;
+    box.style.transition = 'transform .2s ease';
+    if(dy > 110){
+      box.style.transform = 'translateY(100%)';
+      setTimeout(() => { closeModal(); box.style.transition = ''; box.style.transform = ''; }, 190);
+    }else{
+      box.style.transform = '';
+      setTimeout(() => { box.style.transition = ''; }, 210);
+    }
+  });
+})();
+window.addEventListener('beforeprint', () => {
+  if(currentView === 'vet' && !vetShowAllSyms){ vetShowAllSyms = true; render(); }
+});
+window.addEventListener('scroll', () => {
+  const t = $('#topbar');
+  if(t) t.classList.toggle('show', window.scrollY > 52);
+}, { passive:true });
 $('#modalBack') && document.addEventListener('click', e => {
   if(e.target === $('#modalBack')) closeModal();
 });
@@ -2266,7 +2356,9 @@ function careSelectAll(){
 }
 function updateCareBtn(){
   const b = $('#careSaveBtn');
-  if(b) b.innerHTML = careSel.size ? `${icon('check')}完成 ${careSel.size} 項` : '選擇做了的項目';
+  if(!b) return;
+  b.innerHTML = careSel.size ? `${icon('check')}完成 ${careSel.size} 項` : '勾選做了的項目';
+  b.classList.toggle('off', !careSel.size);
 }
 function saveCareLog(){
   if(!careSel.size){ alert('請勾選做了的項目'); return; }
@@ -2487,7 +2579,7 @@ function afterRender(){
       data:{ labels: weights.map(w => fmtSlash(w.date)),
         datasets:[{ data: weights.map(w => w.kg), borderColor: accent, backgroundColor: grad, fill:true,
           tension:.35, borderWidth:2.5, pointRadius:4, pointBackgroundColor: accent, pointBorderColor: cssVar('--card') || '#fff', pointBorderWidth:2 }] },
-      options:{ ...baseOpts, scales:{ ...baseOpts.scales,
+      options:{ ...baseOpts, animation:false, scales:{ ...baseOpts.scales,
         y:{ ...baseOpts.scales.y, ticks:{ ...baseOpts.scales.y.ticks, callback: v => v + ' kg' } } } }
     }));
   }
