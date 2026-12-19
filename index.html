@@ -222,6 +222,10 @@
     border-radius:28px 28px 0 0;padding:6px 18px calc(26px + env(safe-area-inset-bottom));animation:sheetUp .32s cubic-bezier(.2,.85,.25,1);}
   .modal::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--text3);opacity:.5;margin:2px auto 4px;}
   @keyframes sheetUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+  .modal-back.closing{animation:fadeOut .2s ease forwards;}
+  .modal-back.closing .modal{animation:sheetDown .2s ease forwards;}
+  @keyframes fadeOut{to{opacity:0}}
+  @keyframes sheetDown{to{transform:translateY(30%);opacity:0}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;}
   .sheet-h h3{font-size:21px;font-weight:700;letter-spacing:-.015em;}
@@ -591,7 +595,7 @@ function defaultData(){
   return {
     metadata: { version:'1.0', lastSync:'' },
     settings: { dayStartHour:4, updatedAt:'' },   // 凌晨 4 點前記錄算前一天
-    petInfo: { name:'Cody', birthDate:'2024-02-26', breed:'美國短毛貓', photoUrl:'', updatedAt:'' },
+    petInfo: { name:'Cody', birthDate:'2024-02-26', breed:'美國短毛貓', sex:'', neutered:null, clinic:'', chartNo:'', photoUrl:'', updatedAt:'' },
     mainFood: { brand:'', flavor:'', mealsPerDay:5, gramsPerMeal:10, updatedAt:'', history:[] },
     productLibrary: [],
     feedings: [],
@@ -992,6 +996,7 @@ function historyDays(){
 function symptomRowHtml(s, opts = {}){
   const g = symGroup(s);
   const foods = (s.relatedFoods || []).filter(Boolean);
+  const visits = alive(data.medical).filter(m => (m.linkedSymptoms || []).includes(s.id));
   const meta = [opts.withDate ? `${fmtSlash(s.timestamp)} ${fmtHM(s.timestamp)}` : fmtHM(s.timestamp), byLabel(s.recordedBy)].filter(Boolean).join(' · ');
   return `<button class="row" onclick="openSymptomEditModal('${s.id}')">
     <span class="ico ${opts.groupColor ? '' : 'red'}" ${opts.groupColor ? `style="background:color-mix(in srgb, ${g.color} 15%, transparent);color:${g.color}"` : ''}>${icon('alert')}</span>
@@ -999,7 +1004,8 @@ function symptomRowHtml(s, opts = {}){
       <div class="row-t">${esc(symptomText(s))}</div>
       <div class="row-s">${esc(meta)}</div>
       ${s.notes ? `<div class="row-n">${esc(s.notes)}</div>` : ''}
-      ${foods.length ? `<div class="tags">${foods.map(x => `<span class="tag food">${icon('food')}${esc(x)}</span>`).join('')}</div>` : ''}
+      ${foods.length || visits.length ? `<div class="tags">${foods.map(x => `<span class="tag food">${icon('food')}${esc(x)}</span>`).join('')}${visits.map(m =>
+        `<span class="tag link">${icon('vet')}${fmtSlash(m.date)} ${esc(medTitle(m))}</span>`).join('')}</div>` : ''}
       ${symptomPhotosHtml(s, 'thumbs')}
     </div>
     <span class="row-r no-print">${icon('chevronRight')}</span>
@@ -1098,7 +1104,7 @@ function viewVet(){
     <div>
       <div class="eyebrow">給獸醫師看</div>
       <h1 class="large">看診</h1>
-      <div class="head-sub">${esc(p.name)} · ${esc(p.breed)} · ${ageString(p.birthDate)}${w ? ` · ${w.kg} kg` : ''}</div>
+      <div class="head-sub">${esc([p.name, p.breed, p.sex, p.neutered === true ? '已結紮' : (p.neutered === false ? '未結紮' : ''), ageString(p.birthDate)].filter(Boolean).join(' · '))}${w ? ` · ${w.kg} kg` : ''}</div>
     </div>
     <button class="head-btn no-print" onclick="window.print()" aria-label="列印">${icon('printer')}</button>
   </div>
@@ -1125,6 +1131,7 @@ function viewVet(){
   <div class="sec-title">基本資料</div>
   <div class="card">
     <div class="kv"><div class="k">生日</div><div class="v">${fmtDate(p.birthDate)}（${ageString(p.birthDate)}）</div></div>
+    ${p.clinic ? `<div class="kv"><div class="k">常去醫院</div><div class="v">${esc(p.clinic)}${p.chartNo ? `<br><span class="muted">病歷號 ${esc(p.chartNo)}</span>` : ''}</div></div>` : ''}
     <div class="kv"><div class="k">主食乾糧</div><div class="v">${mf.brand || mf.flavor ? `${esc(`${mf.brand} ${mf.flavor}`.trim())}，自動餵食器每日 ${mf.mealsPerDay} 餐 × ${mf.gramsPerMeal || 10}g` : '未設定'}</div></div>
     <div class="kv"><div class="k">驅蟲藥</div><div class="v">${deworm ? `最後施用 ${fmtDate(deworm.timestamp)}（${daysSince(deworm.timestamp)} 天前）` : '無紀錄'}</div></div>
   </div>
@@ -1311,6 +1318,13 @@ function viewSettings(){
         <div><label class="f">生日</label><input id="petBirth" type="date" value="${esc(p.birthDate)}"></div>
         <div><label class="f">品種</label><input id="petBreed" value="${esc(p.breed)}"></div>
       </div>
+      <div class="row2">
+        <div><label class="f">性別</label><select id="petSex">${['', '公', '母'].map(x => `<option value="${x}" ${(p.sex || '') === x ? 'selected' : ''}>${x || '未填'}</option>`).join('')}</select></div>
+        <div><label class="f">結紮</label><select id="petNeutered">${[['', '未填'], ['yes', '已結紮'], ['no', '未結紮']].map(([v, l]) =>
+          `<option value="${v}" ${(p.neutered === true ? 'yes' : (p.neutered === false ? 'no' : '')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <label class="f">常去醫院</label><input id="petClinic" value="${esc(p.clinic || '')}" placeholder="醫院名稱、地址、電話">
+      <label class="f">病歷號</label><input id="petChartNo" value="${esc(p.chartNo || '')}">
       <button class="btn small" onclick="savePetInfo()">儲存</button>
     </div>
   </div>
@@ -1590,6 +1604,12 @@ function applyDataFixes(){
     ]
   };
   let changed = false;
+  // 寵物基本資料（交接文件：公、已結紮、上群動物醫院病歷號 016563）
+  const pi = data.petInfo || {};
+  const piFix = { sex:'公', neutered:true, clinic:'上群動物醫院（台北市大安區延吉街 72-20 號，02-2775-3007）', chartNo:'016563' };
+  for(const [k, v] of Object.entries(piFix)){
+    if(pi[k] == null || pi[k] === ''){ pi[k] = v; changed = true; }
+  }
   // 缺的紀錄才補（已存在、包括被刪除的，都不動）
   for(const [coll, list] of Object.entries(seeds)){
     data[coll] = data[coll] || [];
@@ -1957,6 +1977,11 @@ function savePetInfo(){
   data.petInfo.name = $('#petName').value.trim() || 'Cody';
   data.petInfo.birthDate = $('#petBirth').value || '2024-02-26';
   data.petInfo.breed = $('#petBreed').value.trim();
+  data.petInfo.sex = $('#petSex').value;
+  const nv = $('#petNeutered').value;
+  data.petInfo.neutered = nv === 'yes' ? true : (nv === 'no' ? false : null);
+  data.petInfo.clinic = $('#petClinic').value.trim();
+  data.petInfo.chartNo = $('#petChartNo').value.trim();
   data.petInfo.updatedAt = nowISO();
   saveData();
   toast('已儲存寵物資料');
@@ -2075,7 +2100,10 @@ function resetAll(){
 }
 
 // ============================ Modal 系統 ============================
+let modalCloseTimer = null;
 function openModal(html){
+  clearTimeout(modalCloseTimer);
+  $('#modalBack').classList.remove('closing');
   const box = $('#modalBox');
   box.innerHTML = html;
   box.scrollTop = 0;
@@ -2083,10 +2111,19 @@ function openModal(html){
   $('#modalBack').classList.add('show');
   document.documentElement.classList.add('locked');
 }
-function closeModal(){
-  $('#modalBack').classList.remove('show');
-  $('#modalBox').innerHTML = '';
+function closeModal(immediate){
+  const back = $('#modalBack');
+  if(!back.classList.contains('show')) return;
   document.documentElement.classList.remove('locked');
+  clearTimeout(modalCloseTimer);
+  const finish = () => {
+    back.classList.remove('show', 'closing');
+    const box = $('#modalBox');
+    box.innerHTML = ''; box.style.transform = ''; box.style.transition = '';
+  };
+  if(immediate === true){ finish(); return; }
+  back.classList.add('closing');
+  modalCloseTimer = setTimeout(finish, 200);
 }
 // 往下滑關閉表單（在最上面時才生效）
 (() => {
@@ -2107,7 +2144,7 @@ function closeModal(){
     box.style.transition = 'transform .2s ease';
     if(dy > 110){
       box.style.transform = 'translateY(100%)';
-      setTimeout(() => { closeModal(); box.style.transition = ''; box.style.transform = ''; }, 190);
+      setTimeout(() => closeModal(true), 190);
     }else{
       box.style.transform = '';
       setTimeout(() => { box.style.transition = ''; }, 210);
