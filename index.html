@@ -2963,7 +2963,10 @@ const TABS = { home:['home','首頁'], history:['records','紀錄'], vet:['vet',
 document.querySelectorAll('#tabs button').forEach(b => {
   const [ic, label] = TABS[b.dataset.v];
   b.innerHTML = `${icon(ic)}<span>${label}</span>`;
-  b.addEventListener('click', () => go(b.dataset.v));
+  b.addEventListener('click', () => {
+    if(b.dataset.v === 'history') historyFilter = 'all';   // 從導覽列進紀錄頁：回到「全部」
+    go(b.dataset.v);
+  });
 });
 $('#fab').innerHTML = icon('plus');
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
