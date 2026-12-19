@@ -3,347 +3,419 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F6F1E9">
+<meta name="theme-color" content="#F4F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Codyapp">
+<meta name="apple-mobile-web-app-title" content="Cody">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Codyapp — Cody 的照護日誌</title>
+<title>Cody</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
-    /* 規格語意 token（莫蘭迪暖大地色 + 鼠尾草綠） */
-    --bg:#F6F1E9; --card:#FFFEFB; --text:#3D3833; --text2:#8C8378; --muted:#B3AA9E;
-    --border:#EAE3D9;
-    --accent:#8B9E7E; --accent-bg:#E9EEE3; --accent-text:#566B4A;
-    --warn:#C79A4A; --warn-bg:#F4ECD7; --warn-text:#846420;
-    --danger:#B5654D; --danger-bg:#F1E1D9; --danger-text:#7E4130;
-    --ok:#7E9B76; --ok-bg:#E6ECE0; --ok-text:#4F6248;
-    --radius:16px; --radius-sm:10px;
-    /* 相容別名：JS 模板與舊規則沿用的變數名，一律指向上面的新色 */
-    --ink:var(--text); --ink2:var(--text2); --line:var(--border);
-    --brand:var(--accent); --brand-soft:var(--accent-bg);
-    --green:var(--ok); --green-soft:var(--ok-bg);
-    --yellow:var(--warn); --yellow-soft:var(--warn-bg);
-    --red:var(--danger); --red-soft:var(--danger-bg);
+    --bg:#F4F3F0; --card:#FFFFFF; --card2:#F3F2EF; --text:#1D1D1F; --text2:#6E6E73; --text3:#A1A1A6;
+    --sep:rgba(60,60,67,.13); --fill:rgba(118,118,128,.12);
+    --accent:#3A7A66; --accent-soft:#E5F0EB; --accent-ink:#22503F;
+    --danger:#D2513F; --danger-soft:#FBEBE7; --danger-ink:#9B3324;
+    --warn:#C98419; --warn-soft:#FBF0DC; --warn-ink:#80520A;
+    --blue:#3B6FB6; --blue-soft:#E7EEF8; --blue-ink:#25497D;
+    --plum:#8A5A9E; --plum-soft:#F2EAF5;
+    --glass:rgba(255,255,255,.64); --glass-brd:rgba(255,255,255,.9);
+    --glass-shadow:0 12px 32px rgba(30,30,30,.12), 0 1px 3px rgba(30,30,30,.06), inset 0 1px 0 rgba(255,255,255,.7);
+    --tile-shadow:0 1px 2px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.03);
+    --r-tile:24px; --r-card:20px; --r-ctl:14px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    --font-num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans CJK TC",sans-serif;
+    color-scheme:light dark;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --text:#F5F5F7; --text2:#98989F; --text3:#636366;
+      --sep:rgba(84,84,88,.5); --fill:rgba(118,118,128,.24);
+      --accent:#5DB497; --accent-soft:rgba(93,180,151,.16); --accent-ink:#8ED6BD;
+      --danger:#FF6B57; --danger-soft:rgba(255,107,87,.16); --danger-ink:#FF9B8C;
+      --warn:#F0A73B; --warn-soft:rgba(240,167,59,.16); --warn-ink:#F7C677;
+      --blue:#6FA2EC; --blue-soft:rgba(111,162,236,.16); --blue-ink:#A9C8F5;
+      --plum:#C08ED6; --plum-soft:rgba(192,142,214,.16);
+      --glass:rgba(44,44,48,.6); --glass-brd:rgba(255,255,255,.12);
+      --glass-shadow:0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      --tile-shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
-  html{background:var(--bg);}   /* iOS 橡皮筋回彈不露白底 */
+  html{background:var(--bg);}
   body{
-    background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-    font-size:16px; line-height:1.55; font-weight:400;
-    -webkit-font-smoothing:antialiased;
-    min-height:100svh;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:calc(72px + env(safe-area-inset-bottom));
+    background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100svh;padding-top:env(safe-area-inset-top);
+    padding-bottom:calc(112px + env(safe-area-inset-bottom));
   }
-  main{max-width:440px;margin:0 auto;padding:16px 16px 24px;}
-  h1,h2,h3{margin:0;font-weight:500;}
-  /* 區塊標題：低調小標，如參考稿的 .label */
-  h2{font-size:13px;font-weight:400;color:var(--text2);margin:20px 4px 8px;display:flex;align-items:center;gap:6px;}
-  .muted{color:var(--text2);font-size:13px;}
-  .card{background:var(--card);border-radius:var(--radius);padding:16px;
-        border:0.5px solid var(--border);}
-  button{font-family:inherit;border:none;cursor:pointer;}
-  button:active{transform:scale(0.98);}
-  input,select,textarea{
-    font-family:inherit;font-size:16px;color:var(--text);
-    border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;
-    background:var(--card);width:100%;
-  }
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);}
-  label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--text2);font-weight:400;}
+  main{max-width:440px;margin:0 auto;padding:10px 16px 24px;}
+  h1,h2,h3{margin:0;}
+  button{font-family:inherit;font-size:inherit;border:none;background:none;color:inherit;cursor:pointer;padding:0;}
+  button:active{transform:scale(.98);}
+  a{color:var(--accent);}
+  svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block;}
+  .muted{color:var(--text2);font-size:14px;}
+  .num{font-family:var(--font-num);font-variant-numeric:tabular-nums;}
 
-  /* ---------- top pet header ---------- */
-  .pet-top{display:flex;align-items:center;gap:14px;}
-  .avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--accent-bg);
-          display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 56px;overflow:hidden;}
-  .avatar img{width:100%;height:100%;object-fit:cover;}
-  .pet-top .name{font-size:18px;font-weight:500;}
-  .pet-top .sub{font-size:13px;color:var(--text2);margin-top:2px;}
-  .pet-top .wlabel{font-size:13px;color:var(--text2);}
-  .pet-top .kg{font-size:20px;font-weight:500;margin-top:2px;}
-  .pet-top .kg small{font-size:13px;color:var(--text2);font-weight:400;}
-  .health-banner{display:flex;align-items:center;gap:6px;margin-top:14px;padding:9px 12px;
-                 border-radius:var(--radius-sm);font-size:13px;}
-  .health-banner.good{background:var(--ok-bg);color:var(--ok-text);}
-  .health-banner.bad{background:var(--warn-bg);color:var(--warn-text);}
-  /* 未備份提示 */
-  .sync-warn{display:flex;align-items:center;justify-content:space-between;gap:10px;
-             background:var(--warn-bg);color:var(--warn-text);border:0.5px solid var(--warn);
-             border-radius:var(--radius-sm);padding:11px 12px;margin-top:12px;font-size:13px;cursor:pointer;}
-  .sync-warn-btn{background:var(--warn);color:#fff;border-radius:20px;padding:4px 12px;
-                 font-size:12px;white-space:nowrap;flex:0 0 auto;}
+  /* ---------- 頁首（大標題） ---------- */
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:10px 4px 18px;}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.01em;}
+  h1.large{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.12;margin-top:2px;}
+  .head-sub{font-size:14px;color:var(--text2);margin-top:4px;}
+  .head-btn{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:grid;place-items:center;
+    background:var(--card);box-shadow:var(--tile-shadow);overflow:hidden;color:var(--text2);}
+  .head-btn img{width:100%;height:100%;object-fit:cover;}
+  .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:20px;font-weight:700;letter-spacing:-.012em;margin:28px 4px 10px;}
+  .sec-title .more{font-size:15px;font-weight:500;color:var(--accent);}
+  .sec-note{font-size:13px;color:var(--text2);margin:-4px 4px 10px;}
 
-  /* ---------- care cards ---------- */
-  .care-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .care-card{border-radius:14px;padding:12px;border:0.5px solid var(--border);background:var(--card);text-align:left;}
-  .care-card .t{font-size:13px;font-weight:400;color:var(--text);}
-  .care-card .d{font-size:12px;color:var(--text2);margin-top:6px;}
-  .care-card.warn{border-color:var(--warn);}
-  .care-card.warn .d{color:var(--warn-text);}
-  .care-card.due{border-color:var(--danger);}
-  .care-card.due .d{color:var(--danger-text);}
+  /* ---------- 便當格 ---------- */
+  .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .tile{display:block;width:100%;text-align:left;background:var(--card);border-radius:var(--r-tile);
+    padding:16px;box-shadow:var(--tile-shadow);position:relative;overflow:hidden;color:var(--text);}
+  .tile.span2{grid-column:span 2;}
+  .tile.tall{grid-row:span 2;}
+  .tile-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text2);}
+  .tile-h .grow{flex:1;}
+  .tile-h .aside{font-size:13px;font-weight:600;}
+  .ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:0 0 28px;}
+  .ico svg.i{width:17px;height:17px;}
+  .ico.green{background:var(--accent-soft);color:var(--accent);}
+  .ico.red{background:var(--danger-soft);color:var(--danger);}
+  .ico.amber{background:var(--warn-soft);color:var(--warn);}
+  .ico.blue{background:var(--blue-soft);color:var(--blue);}
+  .ico.plum{background:var(--plum-soft);color:var(--plum);}
+  .ico.gray{background:var(--fill);color:var(--text2);}
+  .big-num{font-family:var(--font-num);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-top:12px;}
+  .big-num small{font-size:17px;font-weight:600;color:var(--text2);margin-left:3px;letter-spacing:0;}
+  .tile-title{font-size:19px;font-weight:700;line-height:1.3;margin-top:12px;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tile-sub{font-size:13px;color:var(--text2);margin-top:4px;}
+  .tile-text{font-size:14px;color:var(--text);margin-top:6px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tile .chev{position:absolute;right:14px;top:16px;color:var(--text3);}
+  .tile.photo{padding:0;min-height:236px;background:var(--card2);}
+  .tile.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .tile.photo .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text3);}
+  .tile.photo .ph-empty svg.i{width:44px;height:44px;stroke-width:1.4;}
+  .photo-cap{position:absolute;left:10px;right:10px;bottom:10px;border-radius:16px;padding:9px 12px;color:#fff;
+    background:rgba(30,30,30,.28);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.28);}
+  .photo-cap b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;}
+  .photo-cap span{font-size:12px;opacity:.9;}
 
-  /* ---------- quick buttons（低調描邊） ---------- */
-  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .quick-btn,.quick-sub .quick-btn{border-radius:var(--radius-sm);padding:14px;min-height:48px;font-size:14px;font-weight:400;
-             background:var(--card);color:var(--text);border:0.5px solid var(--border);
-             display:flex;align-items:center;justify-content:center;gap:6px;}
-  .quick-btn .ic{font-size:18px;}
-  .quick-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  /* 照護格 */
+  .care-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .care-cell{background:var(--card2);border-radius:16px;padding:10px 10px 11px;text-align:left;min-width:0;}
+  .care-cell .cc-top{display:flex;align-items:center;justify-content:space-between;color:var(--text2);}
+  .care-cell .cc-top svg.i{width:17px;height:17px;}
+  .care-cell .dd{font-family:var(--font-num);font-size:22px;font-weight:700;line-height:1;letter-spacing:-.02em;}
+  .care-cell .dd small{font-size:12px;font-weight:600;color:var(--text2);margin-left:2px;}
+  .care-cell .nm{font-size:13px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meter{height:4px;border-radius:2px;background:var(--fill);margin-top:7px;overflow:hidden;}
+  .meter i{display:block;height:100%;border-radius:2px;background:var(--accent);}
+  .care-cell.warn .dd,.care-cell.warn .cc-top{color:var(--warn);} .care-cell.warn .meter i{background:var(--warn);}
+  .care-cell.due .dd,.care-cell.due .cc-top{color:var(--danger);} .care-cell.due .meter i{background:var(--danger);}
+  .care-cell.none .dd{color:var(--text3);}
 
-  /* ---------- recent feeding rows ---------- */
-  .feed-row{display:flex;justify-content:space-between;align-items:center;gap:10px;
-            padding:11px 0 9px;border-bottom:0.5px solid var(--border);}
-  .feed-row:last-child{border-bottom:none;padding-bottom:0;}
-  .feed-row .fn{font-size:13px;display:flex;align-items:center;gap:6px;}
-  .feed-row .fm{font-size:11px;color:var(--muted);margin-top:2px;}
-  .feed-row .feed-main{flex:1;min-width:0;cursor:pointer;}
-  .pill{font-size:11px;padding:3px 10px;border-radius:20px;flex:0 0 auto;white-space:nowrap;}
-  /* 待評分：一鍵補上吃光/剩一半/聞了就走 */
-  .rate-quick{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
-  .rate-hint{font-size:10px;color:var(--muted);margin-right:2px;}
-  .rate-btn{width:32px;height:32px;border-radius:50%;font-size:15px;line-height:1;
-            border:0.5px solid var(--border);background:var(--card);display:flex;
-            align-items:center;justify-content:center;padding:0;}
-  .rate-btn.ok{background:var(--ok-bg);border-color:#c3d3b9;}
-  .rate-btn.warn{background:var(--warn-bg);border-color:#e6d3a8;}
-  .rate-btn.danger{background:var(--danger-bg);border-color:#e3c3b6;}
-  .pill.ok{background:var(--ok-bg);color:var(--ok-text);}
-  .pill.warn{background:var(--warn-bg);color:var(--warn-text);}
-  .pill.danger{background:var(--danger-bg);color:var(--danger-text);}
+  /* ---------- 清單（分組卡片） ---------- */
+  .list{background:var(--card);border-radius:var(--r-card);overflow:hidden;box-shadow:var(--tile-shadow);}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;position:relative;width:100%;text-align:left;color:var(--text);}
+  .row + .row::before{content:'';position:absolute;top:0;left:58px;right:0;height:.5px;background:var(--sep);}
+  .row .ico{width:32px;height:32px;flex-basis:32px;border-radius:10px;margin-top:1px;}
+  .row-main{flex:1;min-width:0;}
+  .row-t{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.005em;}
+  .row-s{font-size:13px;color:var(--text2);margin-top:2px;}
+  .row-n{font-size:14px;color:var(--text);margin-top:5px;line-height:1.45;white-space:pre-wrap;}
+  .row-r{align-self:center;color:var(--text3);display:flex;align-items:center;gap:6px;font-size:15px;}
+  .row-v{font-family:var(--font-num);font-weight:600;color:var(--text);font-size:16px;}
+  .day-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:24px 6px 8px;
+    font-size:14px;font-weight:700;color:var(--text);}
+  .day-h .wd{color:var(--text2);font-weight:500;margin-left:4px;}
+  .month-h{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:30px 4px 0;}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .badge.red{background:var(--danger-soft);color:var(--danger-ink);}
+  .badge.green{background:var(--accent-soft);color:var(--accent-ink);}
+  .badge.amber{background:var(--warn-soft);color:var(--warn-ink);}
+  .badge.blue{background:var(--blue-soft);color:var(--blue-ink);}
+  .badge.gray{background:var(--fill);color:var(--text2);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;
+    background:var(--card2);color:var(--text2);max-width:100%;}
+  .tag svg.i{width:13px;height:13px;}
+  .tag.food{background:var(--warn-soft);color:var(--warn-ink);}
+  .tag.link{background:var(--blue-soft);color:var(--blue-ink);}
+  .thumbs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;background:var(--card2);}
+  .empty{padding:36px 20px;text-align:center;color:var(--text2);font-size:15px;}
+  .empty svg.i{width:36px;height:36px;margin:0 auto 10px;color:var(--text3);stroke-width:1.5;}
 
-  /* ---------- summary chips (mini list) ---------- */
-  .mini-list{display:flex;flex-direction:column;gap:8px;}
-  .mini-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
-             background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;}
-  .mini-item .when{color:var(--text2);font-size:12px;flex:0 0 auto;}
-  .tag{display:inline-block;font-size:11px;font-weight:400;border-radius:999px;padding:2px 9px;
-       background:var(--accent-bg);color:var(--accent-text);margin-right:6px;}
-  .tag.sym{background:var(--danger-bg);color:var(--danger-text);}
-  .tag.care{background:var(--ok-bg);color:var(--ok-text);}
-  .tag.med{background:#ECE5DB;color:var(--text2);}
-  .tag.wt{background:#ECE5DB;color:var(--text2);}
-  .tag.treat{background:var(--warn-bg);color:var(--warn-text);}
+  /* ---------- 分段控制 ---------- */
+  .seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;}
+  .seg button{flex:1;border-radius:9px;padding:7px 0;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;}
+  .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);}
+  @media (prefers-color-scheme: dark){ .seg button.on{background:#636366;} }
+  .seg button:active{transform:none;}
 
-  /* ---------- chips (selectable) ---------- */
+  /* ---------- 選項晶片 ---------- */
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{border-radius:999px;border:0.5px solid var(--border);background:var(--card);color:var(--text);
-        padding:9px 14px;font-size:14px;font-weight:400;}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
-  .chip.big{padding:12px 16px;font-size:15px;}
+  .chip{border-radius:999px;background:var(--card);color:var(--text);padding:9px 15px;font-size:15px;font-weight:500;
+    box-shadow:inset 0 0 0 .5px var(--sep);}
+  .chip.on{background:var(--accent);color:#fff;box-shadow:none;}
+  .chip.big{padding:12px 18px;font-size:16px;}
+  .chip.sm{padding:7px 12px;font-size:14px;}
 
-  /* ---------- modal ---------- */
-  .modal-back{position:fixed;inset:0;background:rgba(61,56,51,.42);display:none;z-index:50;
-              align-items:flex-end;justify-content:center;}
-  .modal-back.show{display:flex;}
-  .modal{background:var(--bg);width:100%;max-width:440px;max-height:88vh;overflow-y:auto;
-         border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));}
-  .modal h3{font-size:17px;font-weight:500;display:flex;justify-content:space-between;align-items:center;}
-  .modal .x{background:none;font-size:22px;color:var(--text2);padding:4px 8px;}
-  .btn{display:block;width:100%;border-radius:var(--radius-sm);padding:14px;font-size:16px;font-weight:500;
-       background:var(--accent);color:#fff;margin-top:18px;min-height:48px;}
-  .btn.sec{background:var(--card);color:var(--text);border:0.5px solid var(--border);font-weight:400;}
-  .btn.danger{background:var(--danger);color:#fff;}
-  .btn.small{padding:11px 12px;font-size:14px;margin-top:8px;min-height:0;}
+  /* ---------- 按鈕、表單 ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:var(--r-ctl);
+    padding:14px;font-size:17px;font-weight:600;background:var(--accent);color:#fff;margin-top:18px;min-height:52px;text-decoration:none;}
+  .btn.sec{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 .5px var(--sep);}
+  .btn.tint{background:var(--accent-soft);color:var(--accent-ink);}
+  .btn.danger{background:var(--danger-soft);color:var(--danger-ink);}
+  .btn.small{padding:11px 14px;font-size:15px;margin-top:10px;min-height:0;}
+  .btn svg.i{width:19px;height:19px;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .pbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600;
+    background:var(--accent-soft);color:var(--accent-ink);text-decoration:none;}
+  .pbtn.gray{background:var(--fill);color:var(--text);}
+  .pbtn svg.i{width:16px;height:16px;}
+  input,select,textarea{font-family:inherit;font-size:17px;color:var(--text);background:var(--card);border:none;
+    border-radius:12px;padding:12px 14px;width:100%;box-shadow:inset 0 0 0 .5px var(--sep);-webkit-appearance:none;appearance:none;}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px;}
+  input[type=file]{font-size:14px;padding:10px;}
+  input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--accent);}
+  label.f{display:block;margin:18px 4px 7px;font-size:13px;font-weight:600;color:var(--text2);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row2 label.f{margin-top:18px;}
 
-  /* ---------- bottom nav ---------- */
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:0.5px solid var(--border);
-           display:flex;z-index:40;padding-bottom:max(4px, calc(env(safe-area-inset-bottom) - 12px));}
-  nav.tabs button{flex:1;background:none;padding:7px 0 5px;font-size:11px;color:var(--text2);
-                  display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:400;}
-  nav.tabs button svg.ic{width:23px;height:23px;stroke:currentColor;fill:none;
-                  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-  nav.tabs button.on{color:var(--accent-text);}
+  /* ---------- 底部毛玻璃導覽 ---------- */
+  .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
+    border:.5px solid var(--glass-brd);box-shadow:var(--glass-shadow);}
+  .dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;pointer-events:none;}
+  .dock-in{max-width:440px;margin:0 auto;padding:0 14px;display:flex;gap:10px;align-items:center;}
+  .tabs{pointer-events:auto;flex:1;display:flex;height:64px;border-radius:32px;padding:5px;}
+  .tabs button{flex:1;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11px;font-weight:600;color:var(--text);transition:background .2s,color .2s;}
+  .tabs button svg.i{width:24px;height:24px;stroke-width:1.8;}
+  .tabs button.on{background:var(--fill);color:var(--accent);}
+  .tabs button:active{transform:scale(.94);}
+  .fab{pointer-events:auto;width:64px;height:64px;border-radius:50%;flex:0 0 64px;display:grid;place-items:center;color:#fff;
+    background:rgba(58,122,102,.9);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:.5px solid rgba(255,255,255,.35);
+    box-shadow:0 12px 30px rgba(58,122,102,.38),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);}
+  @media (prefers-color-scheme: dark){ .fab{background:rgba(93,180,151,.85);} }
+  .fab svg.i{width:28px;height:28px;stroke-width:2.2;}
+  .fab:active{transform:scale(.92);}
 
-  /* ---------- history ---------- */
-  .filter-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;}
-  .filter-bar .chip{flex:0 0 auto;}
-  .h-item{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:8px;
-          display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
-  .h-item .del{background:none;color:var(--muted);font-size:16px;padding:2px 4px;flex:0 0 auto;}
-  .h-main{font-size:14px;}
-  .h-sub{font-size:12px;color:var(--text2);margin-top:3px;white-space:pre-wrap;}
+  /* ---------- 底部表單（sheet） ---------- */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:50;align-items:flex-end;justify-content:center;}
+  .modal-back.show{display:flex;animation:fadeIn .2s ease;}
+  .modal{background:var(--bg);width:100%;max-width:440px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
+    border-radius:28px 28px 0 0;padding:6px 18px calc(26px + env(safe-area-inset-bottom));animation:sheetUp .32s cubic-bezier(.2,.85,.25,1);}
+  .modal::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--text3);opacity:.5;margin:2px auto 4px;}
+  @keyframes sheetUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+  .modal-back.closing{animation:fadeOut .2s ease forwards;}
+  .modal-back.closing .modal{animation:sheetDown .2s ease forwards;}
+  @keyframes fadeOut{to{opacity:0}}
+  @keyframes sheetDown{to{transform:translateY(30%);opacity:0}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;}
+  .sheet-h h3{font-size:21px;font-weight:700;letter-spacing:-.015em;}
+  .x{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text2);flex:0 0 32px;}
+  .x svg.i{width:16px;height:16px;stroke-width:2.4;}
+  .sheet-note{font-size:14px;color:var(--text2);margin:2px 2px 8px;}
+  .action-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .action{background:var(--card);border-radius:20px;padding:16px;text-align:left;box-shadow:var(--tile-shadow);}
+  .action .ico{width:40px;height:40px;border-radius:13px;}
+  .action .ico svg.i{width:22px;height:22px;}
+  .action b{display:block;font-size:17px;font-weight:700;margin-top:12px;}
+  .action span{font-size:13px;color:var(--text2);}
+  .check-list{background:var(--card);border-radius:var(--r-card);overflow:hidden;margin-top:6px;}
+  .check-row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;position:relative;}
+  .check-row + .check-row::before{content:'';position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--sep);}
+  .check-row .box{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--text3);display:grid;place-items:center;flex:0 0 26px;color:#fff;}
+  .check-row .box svg.i{width:15px;height:15px;stroke-width:3;opacity:0;}
+  .check-row.on .box{background:var(--accent);box-shadow:none;}
+  .check-row.on .box svg.i{opacity:1;}
+  .check-row .cr-main{flex:1;min-width:0;}
+  .check-row .cr-t{font-size:16px;font-weight:600;}
+  .check-row .cr-s{font-size:13px;color:var(--text2);}
+  .check-row .cr-s.due{color:var(--danger);} .check-row .cr-s.warn{color:var(--warn);}
+  .link-btn{font-size:15px;font-weight:600;color:var(--accent);}
 
-  /* ---------- 今晚的罐頭（一鍵記錄） ---------- */
-  .qf-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-  .qf-card{border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);
-           padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;
-           font-size:11px;color:var(--text);}
-  .qf-card img,.qf-noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;}
-  .qf-noimg{display:flex;align-items:center;justify-content:center;font-size:24px;
-            background:var(--accent-bg);color:var(--accent-text);}
-  .qf-card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-  .qf-more{color:var(--text2);}
-
-  /* ---------- 紀錄頁：按天分組 ---------- */
-  .day-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;
-            padding:12px 14px;margin-bottom:10px;}
-  .day-card.abn{border-color:var(--danger);}
-  .day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;}
-  .day-date{font-size:14px;}
-  .day-badge{font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;}
-  .day-badge.ok{background:var(--ok-bg);color:var(--ok-text);}
-  .day-badge.abn{background:var(--danger-bg);color:var(--danger-text);}
-  .day-routine{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.7;cursor:pointer;}
-  .ev{margin-top:10px;padding:10px;border-radius:10px;background:var(--danger-bg);}
-  .ev-t{font-size:13px;color:var(--danger-text);}
-  .ev-n{font-size:12px;color:var(--text2);margin-top:3px;}
-  .ev-photos{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-  .ev-photos img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer;}
-  .ev{cursor:pointer;}
-  .ev-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
-  .ev-edit{font-size:11px;color:var(--danger-text);opacity:.75;white-space:nowrap;}
-  .sym-kept{position:relative;}
-  .sym-kept img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block;}
-  .sym-kept button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;
-                   background:var(--text);color:#fff;font-size:12px;line-height:22px;padding:0;}
-  .day-detail{margin-top:10px;border-top:0.5px dashed var(--border);padding-top:6px;}
-  .sym-preview{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-  .sym-preview img{width:72px;height:72px;object-fit:cover;border-radius:8px;}
-  .vet-photos{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
-  .vet-photos img{width:56px;height:56px;object-fit:cover;border-radius:6px;cursor:pointer;}
-
-  /* ---------- vet mode ---------- */
-  .vet-sec{margin-bottom:12px;}
-  .vet-sec h3{font-size:14px;font-weight:500;margin-bottom:8px;color:var(--accent-text);}
-  .vet-line{font-size:14px;padding:6px 0;border-bottom:0.5px dashed var(--border);display:flex;gap:8px;}
-  .vet-line .d{color:var(--text2);font-size:12px;flex:0 0 74px;}
-  .sev{font-size:11px;font-weight:400;border-radius:6px;padding:1px 7px;}
-  .sev.mild{background:var(--ok-bg);color:var(--ok-text);}
-  .sev.mid{background:var(--warn-bg);color:var(--warn-text);}
-  .sev.severe{background:var(--danger-bg);color:var(--danger-text);}
-
-  .chart-box{position:relative;height:150px;}
+  /* ---------- 看診 ---------- */
+  .card{background:var(--card);border-radius:var(--r-card);padding:16px;box-shadow:var(--tile-shadow);}
+  .card + .card{margin-top:12px;}
+  .kv{display:flex;gap:12px;padding:10px 0;font-size:15px;}
+  .kv + .kv{border-top:.5px solid var(--sep);}
+  .kv .k{flex:0 0 84px;color:var(--text2);font-size:14px;}
+  .kv .v{flex:1;min-width:0;}
+  .med-card{background:var(--card);border-radius:var(--r-tile);padding:18px 16px 16px;box-shadow:var(--tile-shadow);}
+  .med-card + .med-card{margin-top:12px;}
+  .med-date{font-family:var(--font-num);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;}
+  .med-meta{font-size:14px;color:var(--text2);margin-top:3px;}
+  .med-reason{font-size:16px;font-weight:600;margin-top:12px;}
+  .med-diag{font-size:14px;line-height:1.6;color:var(--text);margin-top:6px;white-space:pre-wrap;}
+  .med-flag{display:flex;gap:10px;align-items:flex-start;background:var(--danger-soft);color:var(--danger-ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px;}
+  .med-flag svg.i{margin-top:2px;}
+  .med-ok{background:var(--accent-soft);color:var(--accent-ink);}
+  .tl-wrap{background:var(--card);border-radius:var(--r-tile);padding:14px 12px 10px;box-shadow:var(--tile-shadow);}
+  .tl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 4px 2px;font-size:13px;color:var(--text2);}
+  .tl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;}
+  .tl-svg{width:100%;height:auto;display:block;overflow:visible;}
+  .tl-svg text{font-family:var(--font);fill:var(--text2);}
+  .lab-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .lab-table td{padding:8px 4px;border-top:.5px solid var(--sep);vertical-align:top;}
+  .lab-table tr:first-child td{border-top:none;}
+  .lab-table .lv{font-family:var(--font-num);font-weight:600;text-align:right;white-space:nowrap;}
+  .lab-table .lr{color:var(--text2);text-align:right;white-space:nowrap;font-size:13px;}
+  .lab-table tr.hi .lv,.lab-table tr.lo .lv{color:var(--danger);}
+  .chart-box{position:relative;height:170px;margin-top:8px;}
   .lab-chart{position:relative;height:150px;margin-top:8px;}
 
-  .empty{padding:20px;text-align:center;color:var(--text2);font-size:14px;}
-  .ok-banner{background:var(--ok-bg);border:0.5px solid var(--border);color:var(--ok-text);
-             border-radius:var(--radius-sm);padding:12px;text-align:center;font-weight:400;}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
-         background:var(--text);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;z-index:60;
-         opacity:0;transition:opacity .25s;pointer-events:none;}
-  .toast.show{opacity:.96;}
-  .lib-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:180px;overflow-y:auto;}
+  /* 同步提示 */
+  .sync-warn{display:flex;align-items:center;gap:10px;background:var(--warn-soft);color:var(--warn-ink);
+    border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14px;cursor:pointer;}
+  .sync-warn .grow{flex:1;}
+  .sync-warn b{font-weight:600;white-space:nowrap;}
 
-  /* ---------- 今日檢查 ---------- */
-  .dc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .dc-item{display:flex;flex-direction:column;gap:4px;}
-  .dc-check{border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--card);padding:11px 4px;
-            display:flex;flex-direction:column;align-items:center;gap:3px;
-            font-size:13px;font-weight:400;color:var(--text2);min-height:48px;}
-  .dc-check .em{font-size:22px;}
-  .dc-check.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-text);}
-  .dc-warn{background:none;color:var(--danger);font-size:12px;font-weight:400;padding:3px;}
+  /* toast */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));
+    background:rgba(28,28,30,.86);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500;z-index:60;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+    max-width:calc(100% - 40px);text-align:center;}
+  .toast.show{opacity:1;}
 
-  /* ---------- 產品看圖快選 ---------- */
-  .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:280px;overflow-y:auto;}
-  .prod-card{border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);padding:6px;
-             display:flex;flex-direction:column;align-items:center;gap:4px;
-             font-size:12px;font-weight:400;color:var(--text);}
-  .prod-card img,.prod-noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;}
-  .prod-noimg{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg);}
-  .prod-card.on{border-color:var(--accent);background:var(--accent-bg);}
-  .prod-card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-  .prod-card .prod-last{font-size:10px;color:var(--muted);}
-  .mini-thumb{width:26px;height:26px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-right:6px;}
-  .ep-photo{margin:4px 0 8px;}
-  .ep-photo img{width:140px;height:140px;object-fit:cover;border-radius:12px;border:0.5px solid var(--border);}
+  /* ---------- 設定 ---------- */
+  .set-sec{margin-top:26px;}
+  .set-sec > .t{font-size:13px;font-weight:600;color:var(--text2);margin:0 4px 8px;}
+  .set-sec .note{font-size:13px;color:var(--text2);margin:8px 4px 0;}
+  .care-def-row{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-top:8px;align-items:center;}
+  .care-def-row button{color:var(--danger);display:grid;place-items:center;height:44px;}
+  .unit-in{position:relative;}
+  .unit-in input{padding-right:30px;}
+  .unit-in span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text2);pointer-events:none;}
+  details{margin-top:12px;}
+  details summary{font-size:15px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;}
+  details summary::-webkit-details-marker{display:none;}
+  .sync-status{font-size:14px;margin-top:10px;color:var(--text2);}
+  .sync-status.ok{color:var(--accent);} .sync-status.err{color:var(--danger);}
+  .kv-row{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin-top:8px;align-items:center;}
+  .kv-row button{color:var(--danger);display:grid;place-items:center;height:44px;}
+  .seg-big{display:flex;gap:8px;}
+  .seg-big button{flex:1;border-radius:14px;padding:13px 0;font-size:16px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 .5px var(--sep);}
+  .seg-big button.on{background:var(--accent);color:#fff;box-shadow:none;}
 
-  /* ---------- 相簿 ---------- */
-  .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px;}
-  .album-thumb{aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;background:var(--accent-bg);border:none;padding:0;font-size:26px;}
+  /* ---------- 相簿與檢視器 ---------- */
+  .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:18px;border-radius:18px;overflow:hidden;}
+  .album-thumb{aspect-ratio:1;overflow:hidden;background:var(--card2);padding:0;display:grid;place-items:center;color:var(--text3);}
   .album-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-  .album-day-h{font-size:13px;color:var(--text2);margin:4px 2px 8px;}
-  /* 輪播跑馬燈 */
-  .carousel{position:relative;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;
-            background:var(--accent-bg);margin-bottom:6px;}
-  .carousel .slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;}
+  .album-day-h{font-size:14px;font-weight:700;margin:6px 4px 8px;}
+  .carousel{position:relative;aspect-ratio:4/3;border-radius:var(--r-tile);overflow:hidden;background:var(--card2);margin-bottom:14px;}
+  .carousel .slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;}
   .carousel .slide.active{opacity:1;}
   .carousel .slide img{width:100%;height:100%;object-fit:cover;}
-  .carousel-date{position:absolute;left:12px;bottom:11px;color:#fff;font-size:13px;
-                 background:rgba(0,0,0,.32);padding:3px 11px;border-radius:20px;backdrop-filter:blur(3px);}
-  .carousel-dots{position:absolute;right:11px;bottom:14px;display:flex;gap:4px;}
+  .carousel-date{position:absolute;left:12px;bottom:12px;color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;
+    background:rgba(30,30,30,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:.5px solid rgba(255,255,255,.25);}
+  .carousel-dots{position:absolute;right:14px;bottom:18px;display:flex;gap:5px;}
   .carousel-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s;}
   .carousel-dots i.on{background:#fff;}
-  /* 全螢幕看圖 */
-  .viewer-back{position:fixed;inset:0;background:rgba(28,25,22,.96);z-index:70;display:none;
-               flex-direction:column;align-items:center;justify-content:center;}
+  .viewer-back{position:fixed;inset:0;background:#000;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;}
   .viewer-back.show{display:flex;}
   .viewer-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
-              padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;color:#fff;font-size:13px;
-              background:linear-gradient(rgba(0,0,0,.35),transparent);}
+    padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;color:#fff;font-size:14px;font-weight:600;}
   .viewer-bottom{position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
-                 padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);color:#fff;
-                 background:linear-gradient(transparent,rgba(0,0,0,.4));}
+    padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);color:#fff;}
   .viewer-date{font-size:14px;}
-  .viewer-btn{background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:38px;height:38px;font-size:17px;
-              display:flex;align-items:center;justify-content:center;}
+  .viewer-btn{background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-decoration:none;}
   .viewer-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
   .viewer-img img{max-width:100%;max-height:100%;object-fit:contain;}
   .viewer-img .viewer-blur{position:absolute;filter:blur(14px);opacity:.5;max-width:80%;}
   .viewer-loading{position:absolute;color:rgba(255,255,255,.85);font-size:14px;}
-  .viewer-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
-                background:rgba(255,255,255,.12);color:#fff;width:40px;height:56px;border-radius:10px;font-size:26px;
-                display:flex;align-items:center;justify-content:center;}
+  .viewer-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.12);color:#fff;
+    width:40px;height:56px;border-radius:12px;display:grid;place-items:center;}
   .viewer-arrow.prev{left:8px;} .viewer-arrow.next{right:8px;}
   .viewer-img video{max-width:100%;max-height:100%;background:#000;}
-  a.viewer-btn{text-decoration:none;}
-  /* 就診紀錄的影像與檔案 */
-  .checkup-card .checkup-when{font-size:20px;font-weight:600;margin:2px 0 4px;}
-  .checkup-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  .checkup-actions .btn{margin:0;}
-  .checkup-actions .att-btn{margin-top:0;text-align:center;padding:10px 12px;font-size:14px;}
-  .att-btn{display:inline-block;margin-top:8px;background:var(--accent-bg);color:var(--accent-text);
-           border-radius:999px;padding:6px 12px;font-size:13px;}
   .att-tile{min-width:0;}
-  .att-tile .album-thumb{position:relative;width:100%;background:#1c1916;}
-  .att-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-            color:#fff;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;}
-  .att-cap{font-size:11px;color:var(--text2);margin:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .att-link{display:flex;gap:10px;align-items:center;background:var(--card);border:0.5px solid var(--border);
-            border-radius:12px;padding:11px 12px;margin-bottom:6px;color:var(--text);text-decoration:none;font-size:14px;}
-  .kv-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-top:8px;align-items:center;}
-  .kv-row button{background:none;color:var(--danger);font-size:18px;}
-  .care-def-row{display:grid;grid-template-columns:1fr 84px 34px;gap:8px;margin-top:8px;align-items:center;}
-  details{margin-top:10px;}
-  details summary{font-size:14px;font-weight:500;color:var(--accent-text);cursor:pointer;}
-  .set-block{margin-bottom:14px;}
-  .sync-status{font-size:13px;margin-top:8px;}
-  .sync-status.ok{color:var(--ok-text);} .sync-status.err{color:var(--danger-text);}
-  .countdown-card{display:flex;align-items:center;gap:12px;}
-  .countdown-card .num{font-size:24px;font-weight:500;color:var(--accent-text);}
+  .att-tile .album-thumb{position:relative;width:100%;background:#1c1c1e;border-radius:12px;}
+  .att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .att-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none;}
+  .att-play svg.i{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));}
+  .att-cap{font-size:12px;color:var(--text2);margin:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .att-link{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;
+    color:var(--text);text-decoration:none;font-size:15px;}
+  .att-link .ico{width:32px;height:32px;}
+  .sym-kept{position:relative;}
+  .sym-kept img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;}
+  .sym-kept button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);
+    display:grid;place-items:center;}
+  .sym-kept button svg.i{width:12px;height:12px;stroke-width:3;}
+  .sym-preview{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .sym-preview img{width:72px;height:72px;object-fit:cover;border-radius:12px;}
+  .photo-pick{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px;font-size:16px;font-weight:600;
+    background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--sep);cursor:pointer;}
+  .photo-pick input{display:none;}
+
+  /* 捲動後出現的毛玻璃標題列（同時遮住狀態列底下的內容） */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(env(safe-area-inset-top) + 46px);
+    padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:600;letter-spacing:-.01em;opacity:0;pointer-events:none;transition:opacity .2s;
+    border-radius:0;border-width:0 0 .5px 0;border-color:var(--sep);box-shadow:none;}
+  .topbar.show{opacity:1;}
+  html.locked,html.locked body{overflow:hidden;}
+  main.enter{animation:rise .3s cubic-bezier(.2,.8,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card input,.card select,.card textarea,.card .photo-pick{background-color:var(--card2);box-shadow:none;}
+  .card input:focus,.card select:focus,.card textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent);}
+  input[type=date],input[type=time],input[type=datetime-local]{min-height:48px;text-align:left;}
+  input::-webkit-date-and-time-value{text-align:left;}
+  .btn.off{background:var(--fill);color:var(--text2);}
 
   @media print{
-    body{padding:0;background:#fff;}
-    nav.tabs, .no-print{display:none !important;}
+    :root{--bg:#fff;--card:#fff;--card2:#f4f4f4;--text:#000;--text2:#555;--text3:#999;--sep:#ddd;--fill:#eee;
+      --accent:#2F6B58;--accent-soft:#E5F0EB;--accent-ink:#22503F;--danger:#C0392B;--danger-soft:#FBEBE7;--danger-ink:#9B3324;
+      --warn:#B87512;--warn-soft:#FBF0DC;--warn-ink:#80520A;--blue:#3B6FB6;--blue-soft:#E7EEF8;--blue-ink:#25497D;
+      --plum:#8A5A9E;--plum-soft:#F2EAF5;}
+    .topbar{display:none !important;}
+    body{padding:0;background:#fff;color:#000;}
+    .dock,.no-print,.toast{display:none !important;}
+    main{max-width:none;padding:0 2px;}
+    h1.large{font-size:26px;}
+    .page-head{margin-top:0;}
+    .card,.med-card,.tl-wrap,.list,.tile{box-shadow:none;border:.5px solid #ddd;}
+    .card,.med-card,.tl-wrap,.row{break-inside:avoid;}
+    .sec-title{break-after:avoid;margin-top:18px;}
+    .thumbs img{width:48px;height:48px;}
+    .row-r{display:none;}
+    .tl-svg{max-width:560px;}
   }
 </style>
 </head>
 <body>
 
+<div class="topbar glass no-print" id="topbar"><span id="topbarTitle"></span></div>
 <main id="app"></main>
 
-<nav class="tabs no-print" id="tabs">
-  <button data-v="home">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.2V19.5h11V10.2"/><path d="M10 19.5v-4.2h4v4.2"/></svg>首頁</button>
-  <button data-v="history">
-    <svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 3.6h6a1 1 0 0 1 1 1V6H8V4.6a1 1 0 0 1 1-1z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>紀錄</button>
-  <button data-v="vet">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M5 4v4.3a4 4 0 0 0 8 0V4"/><path d="M3.6 4h2.8M11.6 4h2.8"/><path d="M9 12.3v2.2a4 4 0 0 0 8 0V13.6"/><circle cx="18" cy="11.3" r="2.1"/></svg>看診</button>
-  <button data-v="album">
-    <svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.3" cy="10" r="1.5"/><path d="M4.5 17.5 9 13l3 2.5 3.5-3.5 4 4"/></svg>相簿</button>
-  <button data-v="settings">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5h16M4 12h16M4 16.5h16"/><circle cx="9" cy="7.5" r="1.9" fill="var(--card)"/><circle cx="15" cy="12" r="1.9" fill="var(--card)"/><circle cx="8" cy="16.5" r="1.9" fill="var(--card)"/></svg>設定</button>
-</nav>
+<div class="dock no-print">
+  <div class="dock-in">
+    <nav class="tabs glass" id="tabs">
+      <button data-v="home"></button>
+      <button data-v="history"></button>
+      <button data-v="vet"></button>
+      <button data-v="album"></button>
+    </nav>
+    <button class="fab" id="fab" aria-label="新增紀錄" onclick="openAddSheet()"></button>
+  </div>
+</div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modalBox"></div></div>
 
@@ -351,14 +423,14 @@
      ontouchstart="viewerTouchStart(event)" ontouchend="viewerTouchEnd(event)">
   <div class="viewer-top" onclick="event.stopPropagation()">
     <span id="viewerCounter"></span>
-    <button class="viewer-btn" onclick="closeViewer()">✕</button>
+    <button class="viewer-btn" data-icon="x" onclick="closeViewer()"></button>
   </div>
-  <button class="viewer-arrow prev" onclick="viewerNav(-1,event)">‹</button>
+  <button class="viewer-arrow prev" data-icon="chevronLeft" onclick="viewerNav(-1,event)"></button>
   <div class="viewer-img" id="viewerImg" onclick="event.stopPropagation()"></div>
-  <button class="viewer-arrow next" onclick="viewerNav(1,event)">›</button>
+  <button class="viewer-arrow next" data-icon="chevronRight" onclick="viewerNav(1,event)"></button>
   <div class="viewer-bottom" onclick="event.stopPropagation()">
     <span class="viewer-date" id="viewerDate"></span>
-    <button class="viewer-btn" onclick="deleteCurrentPhoto(event)">🗑️</button>
+    <button class="viewer-btn" data-icon="trash" onclick="deleteCurrentPhoto(event)"></button>
   </div>
 </div>
 
@@ -367,7 +439,7 @@
 <script>
 'use strict';
 /* =====================================================================
-   Codyapp v1 — Cody 的電子病歷本 + 照護儀表板
+   Codyapp v2 — Cody 的照護與看診紀錄
    單一 HTML 檔、vanilla JS、localStorage + Google Drive 同步
 ===================================================================== */
 
@@ -379,18 +451,75 @@ const DATA_FILENAME = 'cody-data.json';
 const DEFAULT_FOLDER_ID = '1rDVV4VHMutdH6p2C5FdP6avMuh8d8cw_';
 const DEFAULT_CLIENT_ID = '900627207011-6t50bvo8p37lsbmldoggknumrhkvckfs.apps.googleusercontent.com';
 
-const RATINGS = { ate_all:'😻 吃光', half:'😐 剩一半', refused:'🙈 聞了就走' };
-const PROTEINS = ['雞','魚','牛','鴨','羊','混合'];
+const RATINGS = { ate_all:'吃光', half:'剩一半', refused:'聞了就走' };
 const SYMPTOM_TYPES = { vomit:'嘔吐', soft_stool:'軟便', diarrhea:'拉肚子', no_appetite:'拒食', urine:'排尿異常', itchy:'皮膚搔癢', other:'其他' };
 const VOMIT_CONTENTS = { hairball:'毛球', undigested:'未消化食物', yellow:'黃水', foam:'白沫', other:'其他' };
 const URINE_CONTENTS = { frequent:'頻尿', little:'尿量少', blood:'血尿', outside:'亂尿在外', other:'其他' };
-const DAILY_ITEMS = [
-  { key:'food', emoji:'🍚', label:'飼料吃光', warnType:'no_appetite' },
-  { key:'pee',  emoji:'💧', label:'有尿尿',   warnType:'urine' },
-  { key:'poop', emoji:'💩', label:'有大便',   warnType:'diarrhea' }
-];
-const SEVERITIES = { mild:'輕', mid:'中', severe:'重' };
 const USERS = ['Jerry','Phoebe'];
+
+// ---------------------------------------------------------------- icons（線條圖示，取代 emoji）
+const ICONS = {
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+  records:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+  vet:'<path d="M5 2.8H4a2 2 0 0 0-2 2V9a6 6 0 0 0 12 0V4.8a2 2 0 0 0-2-2h-1"/><path d="M8 15v.5a6 6 0 0 0 12 0V12"/><circle cx="20" cy="10" r="2"/>',
+  album:'<rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15.5-3.6-3.6a1.8 1.8 0 0 0-2.6 0L6 20.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+  chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+  settings:'<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+  alert:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5M12 16.2h.01"/>',
+  drop:'<path d="M12 21.5a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 12.5 5 14.5a7 7 0 0 0 7 7z"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M20 4 8.1 15.9"/>',
+  ear:'<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
+  tooth:'<path d="M7.5 3.5C5 3.5 3.5 5.4 3.5 7.6c0 2.6 1.2 3.9 1.9 6.3.7 2.6.9 6.6 2.4 6.6 1.6 0 1.6-3.9 2.4-5.4.4-.8 1.2-.8 1.6 0 .8 1.5.8 5.4 2.4 5.4 1.5 0 1.7-4 2.4-6.6.7-2.4 1.9-3.7 1.9-6.3 0-2.2-1.5-4.1-4-4.1-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>',
+  brush:'<path d="m9 12 8.1-8.1a2.8 2.8 0 1 1 4 4L13 16"/><path d="M7 15c-1.7 0-3 1.3-3 3 0 1.3-2.5 1.5-2 2 1.1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/>',
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+  sparkle:'<path d="M12 3.5 13.8 9 19.5 11 13.8 13 12 18.5 10.2 13 4.5 11 10.2 9z"/><path d="M19 3v3.5M17.2 4.8h3.6"/>',
+  scale:'<circle cx="12" cy="5.5" r="2.5"/><path d="M6.5 8.5a2 2 0 0 0-1.9 1.5L2.2 18.6A2 2 0 0 0 4.1 21h15.8a2 2 0 0 0 1.9-2.4L19.4 10a2 2 0 0 0-1.9-1.5z"/>',
+  food:'<path d="M3.5 2.5v6.5a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2.5M7 2.5v19"/><path d="M20.5 15V2.5a4.5 4.5 0 0 0-4.5 4.5v6a2 2 0 0 0 2 2h2.5zm0 0v6.5"/>',
+  file:'<path d="M14.5 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5.5M9 13h6M9 17h6"/>',
+  download:'<path d="M12 3.5v12M7 10.5l5 5 5-5"/><path d="M4 17v2.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+  upload:'<path d="M12 15.5v-12M7 8.5l5-5 5 5"/><path d="M4 17v2.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+  clip:'<path d="m21 11.5-8.8 8.8a5.7 5.7 0 0 1-8-8l8.6-8.6a3.8 3.8 0 0 1 5.4 5.4l-8.6 8.6a1.9 1.9 0 0 1-2.7-2.7l8-8"/>',
+  camera:'<path d="M14.5 4h-5L7.5 6.5H5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-2.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  trash:'<path d="M3.5 6h17M18.5 6v13.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V6M8.5 6V4.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V6"/>',
+  pencil:'<path d="M16.5 3.5a2.6 2.6 0 0 1 3.7 3.7L7.5 20l-4.5 1 1-4.5z"/>',
+  refresh:'<path d="M20.5 12a8.5 8.5 0 0 1-15 5.5M3.5 12a8.5 8.5 0 0 1 15-5.5"/><path d="M18.5 2.5v4h-4M5.5 21.5v-4h4"/>',
+  cloud:'<path d="M17.5 19H8a6 6 0 1 1 5.8-7.5h1.2a3.75 3.75 0 0 1 2.5 7.5z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  calendar:'<rect x="3.5" y="4.5" width="17" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3.5 10h17"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z"/>',
+  printer:'<path d="M6.5 9V3h11v6"/><path d="M6.5 17.5h-2a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-2"/><rect x="6.5" y="13.5" width="11" height="8" rx="1"/>',
+  folder:'<path d="M20 19.5a1.5 1.5 0 0 0 1.5-1.5V8.5A1.5 1.5 0 0 0 20 7h-7.6a1.5 1.5 0 0 1-1.3-.7L9.9 4.2A1.5 1.5 0 0 0 8.6 3.5H4A1.5 1.5 0 0 0 2.5 5v13A1.5 1.5 0 0 0 4 19.5z"/>',
+  scan:'<path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M7.5 12h9"/>',
+  link:'<path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.7-2.7a4.5 4.5 0 0 0-6.4-6.4L11.6 6.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+  external:'<path d="M14.5 3.5h6v6M10 14 20.5 3.5M18.5 13.5v5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h5"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  flask:'<path d="M9 2.5h6M10 2.5v6.5L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L14 9V2.5"/><path d="M7 15.5h10"/>',
+  heart:'<path d="M19.5 13.5c1.5-1.4 2-2.9 2-4.6A4.9 4.9 0 0 0 16.6 4c-1.8 0-3 .6-4.6 2.2C10.4 4.6 9.2 4 7.4 4A4.9 4.9 0 0 0 2.5 8.9c0 1.7.5 3.2 2 4.6L12 21z"/>',
+  cat:'<path d="M4 3.5 7.6 8a9 9 0 0 1 8.8 0L20 3.5V13a8 8 0 0 1-16 0z"/><path d="M9 13h.01M15 13h.01"/><path d="M10.8 16.2 12 17l1.2-.8"/>',
+  activity:'<path d="M21.5 12h-3.8l-2.8 8.5-5.8-17-2.8 8.5H2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'
+};
+function icon(name, cls){
+  return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
+}
+// 照護項目 → 圖示
+const CARE_ICON = { nail:'scissors', ear:'ear', teeth:'tooth', water:'drop', brush:'brush', deworm:'pill' };
+function careIcon(def){
+  if(CARE_ICON[def.id]) return CARE_ICON[def.id];
+  const n = def.name || '';
+  if(/指甲/.test(n)) return 'scissors';
+  if(/耳/.test(n)) return 'ear';
+  if(/牙/.test(n)) return 'tooth';
+  if(/水/.test(n)) return 'drop';
+  if(/梳|毛/.test(n)) return 'brush';
+  if(/藥|驅蟲|疫苗/.test(n)) return 'pill';
+  return 'sparkle';
+}
 
 // ---------------------------------------------------------------- utils
 const $ = s => document.querySelector(s);
@@ -466,7 +595,7 @@ function defaultData(){
   return {
     metadata: { version:'1.0', lastSync:'' },
     settings: { dayStartHour:4, updatedAt:'' },   // 凌晨 4 點前記錄算前一天
-    petInfo: { name:'Cody', birthDate:'2024-02-26', breed:'美國短毛貓', photoUrl:'', updatedAt:'' },
+    petInfo: { name:'Cody', birthDate:'2024-02-26', breed:'美國短毛貓', sex:'', neutered:null, clinic:'', chartNo:'', photoUrl:'', updatedAt:'' },
     mainFood: { brand:'', flavor:'', mealsPerDay:5, gramsPerMeal:10, updatedAt:'', history:[] },
     productLibrary: [],
     feedings: [],
@@ -600,7 +729,7 @@ function productById(id){ return (data.productLibrary || []).find(p => p.id === 
 function productLabel(p){
   if(!p) return '（未知產品）';
   const t = `${p.brand || ''} ${p.flavor || ''}`.trim();
-  return t || (p.photo ? '📷 未命名產品' : '（未命名）');
+  return t || (p.photo ? '未命名產品（有照片）' : '（未命名）');
 }
 function latestWeight(){
   const ws = alive(data.weights).sort((a,b) => (a.date < b.date ? -1 : 1));
@@ -664,15 +793,102 @@ function nextMedicalDue(){
   return list.length ? list[list.length - 1] : null;
 }
 
-// ---------------------------------------------------------------- rendering
-function destroyCharts(){ charts.forEach(c => c.destroy()); charts = []; }
 
+// ---------------------------------------------------------------- 顯示用小工具
+const WD = ['週日','週一','週二','週三','週四','週五','週六'];
+function dkDate(k){ return new Date(k + 'T12:00:00'); }
+function fmtMD(s){ const d = s.length <= 10 ? dkDate(s) : new Date(s); return `${d.getMonth()+1}月${d.getDate()}日`; }
+function fmtSlash(s){ const d = s.length <= 10 ? dkDate(s) : new Date(s); return `${d.getMonth()+1}/${d.getDate()}`; }
+function fmtHM(iso){ const d = new Date(iso); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function relDays(s){
+  const k = s.length <= 10 ? s : dateKey(new Date(s));
+  const n = Math.round((dkDate(todayInput()) - dkDate(k)) / 86400000);
+  if(n <= 0) return '今天';
+  if(n === 1) return '昨天';
+  if(n < 31) return `${n} 天前`;
+  const m = Math.round(n / 30.4);
+  return m < 12 ? `${m} 個月前` : `${Math.floor(n / 365)} 年前`;
+}
+function go(v){ currentView = v; render(); window.scrollTo(0, 0); }
+function byLabel(u){ return u && !USERS.includes(u) ? u : (u || ''); }
+function careRatio(def){
+  const last = lastCareLog(def.id);
+  if(!last) return -1;
+  return daysSince(last.timestamp) / Math.max(1, def.cycleDays);
+}
+function careName(taskId){
+  const def = (data.careTasks.definitions || []).find(x => x.id === taskId);
+  return def ? def.name : taskId;
+}
+function medTitle(m){
+  if(m.title) return m.title;
+  const r = (m.reason || '').split(/[：:（(]/)[0].trim();
+  return r || '就診';
+}
+function medReportsOf(m){ return (m.attachments || []).filter(a => a.kind === 'pdf'); }
+function latestMedical(){
+  return alive(data.medical).sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1))[0];
+}
+function medOutOfRange(m){
+  const refs = m.labRefs || {}, units = m.labUnits || {};
+  const out = [];
+  for(const [k, v] of Object.entries(m.labValues || {})){
+    const r = refs[k];
+    if(!r || typeof v !== 'number') continue;
+    if(v < r[0] || v > r[1]) out.push({ k, v, r, u: units[k] || '', dir: v > r[1] ? '偏高' : '偏低' });
+  }
+  return out;
+}
+function medRefCount(m){
+  const refs = m.labRefs || {};
+  return Object.keys(m.labValues || {}).filter(k => refs[k]).length;
+}
+
+// 症狀分組（看診時間軸用）：同類症狀放同一列，重複出現一眼看得出來
+const SYM_GROUPS = [
+  { key:'blood', label:'便血／出血', color:'var(--danger)', test: s => s.type !== 'urine' && /血/.test(symFullText(s)) },
+  { key:'gi', label:'拉肚子／軟便', color:'var(--warn)', test: s => s.type === 'diarrhea' || s.type === 'soft_stool' },
+  { key:'vomit', label:'嘔吐', color:'var(--blue)', test: s => s.type === 'vomit' },
+  { key:'appetite', label:'拒食', color:'var(--plum)', test: s => s.type === 'no_appetite' },
+  { key:'urine', label:'排尿', color:'#2C9AAE', test: s => s.type === 'urine' },
+  { key:'skin', label:'皮膚', color:'var(--accent)', test: s => s.type === 'itchy' },
+  { key:'other', label:'其他', color:'var(--text3)', test: () => true }
+];
+function symFullText(s){ return [symptomTypeLabel(s), s.customType, s.notes].filter(Boolean).join(' '); }
+function symGroup(s){ return SYM_GROUPS.find(g => g.test(s)); }
+
+function unsyncedBannerHtml(){
+  if(!hasUnsyncedChanges() || !device.folderId) return '';
+  return `<div class="sync-warn no-print" onclick="syncNow()">
+    ${icon('cloud')}<span class="grow">有新紀錄還沒備份</span><b>立即備份</b>
+  </div>`;
+}
+function cloudRestoreHint(){
+  const noData = !alive(data.symptoms).length && !alive(data.weights).length &&
+                 !alive(data.medical).length && !alive(data.careTasks.logs).length;
+  if(!noData || !device.folderId) return '';
+  return `<div class="card" style="margin-top:12px;text-align:center">
+    <div class="muted">這台裝置還沒有紀錄。之前在別的裝置記過的話，資料在雲端，可以還原回來。</div>
+    <button class="btn small" onclick="go('settings');setTimeout(connectAndSync,150)">${icon('cloud')}從 Google Drive 還原</button>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- render
+function destroyCharts(){ charts.forEach(c => c.destroy()); charts = []; }
+let lastRenderedView = '';
+const VIEW_TITLES = { home:'Cody', history:'紀錄', vet:'看診', album:'相簿', settings:'設定' };
 function render(){
   destroyCharts();
   stopCarousel();
   document.querySelectorAll('#tabs button').forEach(b =>
     b.classList.toggle('on', b.dataset.v === currentView));
   const app = $('#app');
+  if(currentView !== lastRenderedView){
+    app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    lastRenderedView = currentView;
+  }
+  const tt = $('#topbarTitle');
+  if(tt) tt.textContent = VIEW_TITLES[currentView] === 'Cody' ? (data.petInfo.name || 'Cody') : VIEW_TITLES[currentView];
   if(currentView === 'home') app.innerHTML = viewHome();
   else if(currentView === 'history') app.innerHTML = viewHistory();
   else if(currentView === 'vet') app.innerHTML = viewVet();
@@ -681,386 +897,495 @@ function render(){
   afterRender();
 }
 
-// ============================ 首頁 Dashboard ============================
+// ============================ 首頁（便當格） ============================
 function viewHome(){
   const p = data.petInfo;
+  const now = new Date();
   const w = latestWeight();
+  const ws = alive(data.weights).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const prevW = ws.length >= 2 ? ws[ws.length - 2] : null;
   const defs = alive(data.careTasks.definitions);
-  const due = nextMedicalDue();
+  const cares = defs.map(d => ({ d, s: careStatus(d), r: careRatio(d) })).sort((a, b) => b.r - a.r);
+  const dueN = cares.filter(x => x.s.cls === 'due').length;
+  const sym = alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1))[0];
+  const med = latestMedical();
 
-  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
-  const syms7 = alive(data.symptoms).filter(s => s.timestamp >= cutoff)
-    .sort((a,b) => (a.timestamp > b.timestamp ? -1 : 1));
+  const careCells = cares.map(({ d, s, r }) => {
+    const pct = r < 0 ? 0 : Math.min(100, Math.round(r * 100));
+    return `<button class="care-cell ${s.days === null ? 'none' : s.cls}" onclick="openCareModal('${d.id}')">
+      <div class="cc-top"><span class="dd">${s.days === null ? '–' : `${s.days}<small>天</small>`}</span>${icon(careIcon(d))}</div>
+      <div class="nm">${esc(d.name)}</div>
+      <div class="meter"><i style="width:${pct}%"></i></div>
+    </button>`;
+  }).join('');
 
-  let html = `
-  <div class="card">
-    <div class="pet-top">
-      <div class="avatar" onclick="openPetPhoto()">${p.photoUrl ? `<img src="${p.photoUrl}" alt="Cody">` : '🐱'}</div>
-      <div style="flex:1">
-        <div class="name">${esc(p.name)}</div>
-        <div class="sub">${esc(p.breed)} · ${ageString(p.birthDate)}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="wlabel">體重</div>
-        <div class="kg">${w ? `${w.kg}<small> kg</small>` : '<small>尚無</small>'}</div>
-      </div>
-    </div>
-    ${syms7.length
-      ? `<div class="health-banner bad">⚠ 近 7 天 ${syms7.length} 次症狀：${[...new Set(syms7.map(symptomTypeLabel))].join('、')}</div>`
-      : `<div class="health-banner good">✓ 近 7 天無異常症狀</div>`}
-  </div>
-
-  ${unsyncedBannerHtml()}
-
-  <h2>今日檢查${isPastMidnightSession() ? ` · ${fmtShortDate(logicalToday())}（昨晚）` : ''}</h2>
-  <div class="card">
-    ${isPastMidnightSession()
-      ? `<div class="muted" style="margin:-2px 0 10px">現在是凌晨，這裡記的是 ${fmtShortDate(logicalToday())} 的狀況（${dayStartHour()} 點後才算新的一天）</div>`
-      : ''}
-    <div class="dc-row">
-      ${DAILY_ITEMS.map(it => {
-        const c = todayCheck();
-        const on = c && c[it.key];
-        return `<div class="dc-item">
-          <button class="dc-check ${on ? 'on' : ''}" onclick="toggleDailyCheck('${it.key}')">
-            <span class="em">${it.emoji}</span>${it.label}${on ? ' ✓' : ''}
-          </button>
-          <button class="dc-warn" onclick="openSymptomModal('${it.warnType}')">⚠️ 記異常</button>
-        </div>`;
-      }).join('')}
-    </div>
-    ${dailyStreak() > 0 ? `<div class="muted" style="text-align:center;margin-top:10px">已連續 ${dailyStreak()} 天全部正常</div>` : ''}
-  </div>
-
-  ${quickFeedHtml()}
-
-  <h2>照護提醒</h2>
-  <div class="care-row">
-    ${defs.map(d => {
-      const s = careStatus(d);
-      const suffix = s.cls === 'due' ? ' · 超過' : (s.cls === 'warn' ? ' · 快到' : '');
-      return `<button class="care-card ${s.cls}" onclick="openCareModal('${d.id}')">
-        <div class="t">${esc(d.name)}</div>
-        <div class="d">${s.days === null ? '尚未記錄' : s.txt + suffix}</div>
-      </button>`;
-    }).join('')}
-  </div>
-
-  <h2>體重趨勢</h2>
-  <div class="card">
-    ${alive(data.weights).length >= 2
-      ? '<div class="chart-box"><canvas id="weightChart"></canvas></div>'
-      : `<div class="empty">${alive(data.weights).length === 1 ? `目前 ${latestWeight().kg} kg，再記錄一筆就能畫出趨勢` : '尚無體重紀錄，點下方「記體重」開始記錄'}</div>`}
-  </div>
-
-  <h2>最近餵食</h2>
-  <div class="card">${recentFeedHtml()}</div>`;
-
-  if(due){
-    const n = daysUntil(due.nextDue);
-    html += `
-    <h2>醫療倒數</h2>
-    <div class="card countdown-card">
-      <div class="num">${n >= 0 ? n : '⚠️'}</div>
-      <div>
-        <div>${n >= 0 ? `距下次回診／疫苗還有 ${n} 天` : `已逾期 ${-n} 天`}</div>
-        <div class="muted">${fmtDate(due.nextDue)} · ${esc(due.reason || due.clinic || '醫療紀錄')}</div>
-      </div>
-    </div>`;
+  let wDelta = '';
+  if(w && prevW){
+    const diff = Math.round((w.kg - prevW.kg) * 100) / 100;
+    wDelta = diff === 0 ? '與上次相同' : `比上次 ${diff > 0 ? '+' : ''}${diff}`;
   }
 
-  html += `
-  <h2>快速記錄</h2>
-  <div class="quick-grid">
-    <button class="quick-btn" onclick="openFeedingModal('can')"><span class="ic">🥫</span>記罐頭</button>
-    <button class="quick-btn" onclick="openSymptomModal()"><span class="ic">⚠️</span>記症狀</button>
-    <button class="quick-btn" onclick="openCareModal()"><span class="ic">✨</span>記照護</button>
-    <button class="quick-btn" onclick="openWeightModal()"><span class="ic">⚖️</span>記體重</button>
-  </div>
-  <div class="quick-sub">
-    <button class="quick-btn" onclick="openFeedingModal('treat')"><span class="ic">🍖</span>記零食</button>
-    <button class="quick-btn" onclick="openMedicalModal()"><span class="ic">🏥</span>記醫療</button>
-  </div>`;
-  return html;
-}
-
-const RATING_PILL = { ate_all:'ok', half:'warn', refused:'danger' };
-function ratingLabel(r){ return r ? RATINGS[r].replace(/^\S+\s/, '') : ''; }
-
-// 今晚的罐頭：常餵的直接點一下就記完，不必開視窗、不必拍照
-function quickFeedHtml(){
-  const lib = productsByRecentUse('can').slice(0, 3);
-  if(!lib.length) return '';
-  const fedToday = alive(data.feedings).filter(f => logicalDayKey(f.timestamp) === logicalToday());
   return `
-  <h2>今晚的罐頭${fedToday.length ? ` · 已記 ${fedToday.length} 份` : ''}</h2>
-  <div class="qf-row">
-    ${lib.map(p => `<button class="qf-card" onclick="quickFeed('${p.id}')">
-      ${p.photo ? `<img src="${p.photo}" alt="">` : '<div class="qf-noimg">🥫</div>'}
-      <span>${esc(productLabel(p))}</span>
-    </button>`).join('')}
-    <button class="qf-card qf-more" onclick="openFeedingModal('can')">
-      <div class="qf-noimg">＋</div><span>其他／新增</span>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">${now.getMonth()+1}月${now.getDate()}日 ${WD[now.getDay()].replace('週','星期')}</div>
+      <h1 class="large">${esc(p.name || 'Cody')}</h1>
+    </div>
+    <button class="head-btn" onclick="go('settings')" aria-label="設定">${icon('settings')}</button>
+  </div>
+  ${unsyncedBannerHtml()}
+  <div class="bento">
+    <div class="tile span2">
+      <div class="tile-h"><span class="ico green">${icon('sparkle')}</span><span class="grow">照護 · 距上次天數</span>
+        <span class="aside" style="color:${dueN ? 'var(--danger)' : 'var(--accent)'}">${dueN ? `${dueN} 項該做了` : (cares.some(x => x.s.days !== null) ? '都在週期內' : '')}</span></div>
+      <div class="care-grid">${careCells}</div>
+      <button class="btn tint small" onclick="openCareModal()">${icon('check')}記錄照護</button>
+    </div>
+
+    <button class="tile photo tall" onclick="go('album')" aria-label="相簿">
+      ${p.photoUrl ? `<img src="${p.photoUrl}" alt="">` : `<div class="ph-empty">${icon('cat')}</div>`}
+      <div class="photo-cap"><b>${esc(p.name || 'Cody')}</b><span>${ageString(p.birthDate)}</span></div>
     </button>
+
+    <button class="tile" onclick="openWeightModal()">
+      <div class="tile-h"><span class="ico blue">${icon('scale')}</span>體重</div>
+      <div class="big-num">${w ? w.kg : '–'}<small>kg</small></div>
+      <div class="tile-sub">${w ? `${fmtMD(w.date)}${wDelta ? `<br>${wDelta}` : ''}` : '點一下記錄'}</div>
+    </button>
+
+    <button class="tile" onclick="historyFilter='abnormal';go('history')">
+      <div class="tile-h"><span class="ico red">${icon('alert')}</span>最近症狀</div>
+      <div class="tile-title">${sym ? esc(symptomText(sym)) : '沒有紀錄'}</div>
+      <div class="tile-sub">${sym ? `${fmtMD(sym.timestamp)} · ${relDays(sym.timestamp)}` : ''}</div>
+    </button>
+
+    ${med ? `<button class="tile span2" onclick="go('vet')">
+      <div class="tile-h"><span class="ico plum">${icon('vet')}</span><span class="grow">最近檢查</span><span class="aside">${relDays(med.date)}</span></div>
+      <div class="tile-title">${fmtMD(med.date)} · ${esc(medTitle(med))}</div>
+      <div class="tile-text">${esc(med.diagnosis || med.reason || med.clinic || '')}</div>
+    </button>` : `<button class="tile span2" onclick="openMedicalModal()">
+      <div class="tile-h"><span class="ico plum">${icon('vet')}</span>就診紀錄</div>
+      <div class="tile-title">還沒有就診紀錄</div><div class="tile-sub">看完醫生點這裡記錄</div>
+    </button>`}
   </div>`;
 }
-function quickFeed(productId){
-  const p = productById(productId);
-  if(!p) return;
-  data.feedings.push({
-    id: uid(), timestamp: nowISO(), productId,
-    rating: '',                 // 吃完再回來補
-    replacedLastMeal: true,     // 餵罐頭就會關掉一餐乾糧
-    notes: '', recordedBy: me(), updatedAt: nowISO()
-  });
-  saveData();
-  toast(`已記錄 ${productLabel(p)}　吃完回來補評分`);
-}
 
-// 有本機變更還沒上雲時，首頁明確提示 + 一鍵備份（避免紀錄只存在這台裝置）
-function unsyncedBannerHtml(){
-  if(!hasUnsyncedChanges() || !device.folderId) return '';
-  return `<div class="sync-warn no-print" onclick="syncNow()">
-    <span>⚠️ 有紀錄還沒備份到雲端${data.metadata.lastSync ? `（上次備份 ${fmtDT(data.metadata.lastSync)}）` : ''}</span>
-    <span class="sync-warn-btn">立即備份</span>
-  </div>`;
-}
-
-function recentFeedHtml(){
-  const feeds = alive(data.feedings).sort((a,b) => (a.timestamp > b.timestamp ? -1 : 1)).slice(0, 5);
-  if(!feeds.length) return '<div class="empty" style="padding:8px 0">還沒有餵食紀錄，點下方「記罐頭」開始</div>';
-  return feeds.map(f => {
-    const p = productById(f.productId);
-    const isTreat = p && p.category === 'treat';
-    const thumb = p && p.photo ? `<img class="mini-thumb" src="${p.photo}" alt="">` : '';
-    const meta = [fmtDT(f.timestamp), isTreat ? '零食' : (f.replacedLastMeal ? '取代一餐乾糧' : '罐頭'), f.recordedBy].filter(Boolean).join(' · ');
-    return `<div class="feed-row">
-      <div class="feed-main" onclick="openFeedingEditModal('${f.id}')">
-        <div class="fn">${thumb}${esc(productLabel(p))}</div>
-        <div class="fm">${esc(meta)}</div>
-      </div>
-      ${f.rating
-        ? `<span class="pill ${RATING_PILL[f.rating]}" onclick="openFeedingEditModal('${f.id}')">${ratingLabel(f.rating)}</span>`
-        : `<div class="rate-quick">
-             <span class="rate-hint">待評分</span>
-             ${Object.keys(RATINGS).map(k =>
-               `<button class="rate-btn ${RATING_PILL[k]}" title="${ratingLabel(k)}"
-                  onclick="setFeedingRating('${f.id}','${k}')">${RATINGS[k].split(' ')[0]}</button>`).join('')}
-           </div>`}
-    </div>`;
-  }).join('');
-}
-// 一鍵補上賞臉評分（開罐頭當下不知道吃不吃，晚點回來按）
-function setFeedingRating(id, rating){
-  const f = (data.feedings || []).find(x => x.id === id);
-  if(!f) return;
-  f.rating = rating;
-  f.updatedAt = nowISO();
-  saveData();
-  toast(`已記錄：${ratingLabel(rating)}`);
-}
-
-// ============================ 紀錄列表 ============================
+// ============================ 紀錄 ============================
 let historyFilter = 'all';
-let expandedDays = new Set();
+const HISTORY_SEGS = [['all','全部'], ['abnormal','異常'], ['care','照護'], ['medical','就診'], ['weight','體重']];
+function setHistoryFilter(f){ historyFilter = f; render(); }
 
-function toggleDay(key){
-  if(expandedDays.has(key)) expandedDays.delete(key); else expandedDays.add(key);
-  render();
-}
-// 每天一張卡：異常事件直接展開（含照片），例行的事收成一行
-function viewHistoryByDay(onlyAbnormal){
+function historyDays(){
   const days = new Map();
-  const push = (key, bucket, val) => {
-    if(!days.has(key)) days.set(key, { syms:[], feeds:[], cares:[], others:[], check:null });
-    days.get(key)[bucket].push(val);
+  const get = k => {
+    if(!days.has(k)) days.set(k, { syms:[], cares:[], meds:[], wts:[], feeds:[], foodChanges:[] });
+    return days.get(k);
   };
-  for(const s of alive(data.symptoms)) push(logicalDayKey(s.timestamp), 'syms', s);
-  for(const f of alive(data.feedings)) push(logicalDayKey(f.timestamp), 'feeds', f);
-  for(const c of alive(data.careTasks.logs)) push(logicalDayKey(c.timestamp), 'cares', c);
-  for(const m of alive(data.medical)) push(m.date, 'others', { kind:'med', o:m });
-  for(const w of alive(data.weights)) push(w.date, 'others', { kind:'wt', o:w });
-  for(const c of (data.dailyChecks || [])){
-    if(!days.has(c.date)) days.set(c.date, { syms:[], feeds:[], cares:[], others:[], check:null });
-    days.get(c.date).check = c;
+  const f = historyFilter;
+  if(f === 'all' || f === 'abnormal') for(const s of alive(data.symptoms)) get(logicalDayKey(s.timestamp)).syms.push(s);
+  if(f === 'all' || f === 'care') for(const c of alive(data.careTasks.logs)) get(logicalDayKey(c.timestamp)).cares.push(c);
+  if(f === 'all' || f === 'medical') for(const m of alive(data.medical)) get(m.date).meds.push(m);
+  if(f === 'all' || f === 'weight') for(const w of alive(data.weights)) get(w.date).wts.push(w);
+  if(f === 'all'){
+    for(const x of alive(data.feedings)) get(logicalDayKey(x.timestamp)).feeds.push(x);
+    for(const h of (data.mainFood.history || [])) if(h.changedAt) get(logicalDayKey(h.changedAt)).foodChanges.push(h);
   }
+  return days;
+}
 
-  let keys = [...days.keys()].sort().reverse();
-  if(onlyAbnormal) keys = keys.filter(k => days.get(k).syms.length);
-  if(!keys.length){
-    return `<div class="empty">${onlyAbnormal ? '太好了，完全沒有異常紀錄 ✅' : '還沒有任何紀錄'}</div>${cloudRestoreHint()}`;
-  }
-
-  return keys.map(k => {
-    const d = days.get(k);
-    const abnormal = d.syms.length > 0;
-    const open = expandedDays.has(k);
-    const dt = new Date(k + 'T12:00:00');
-    const wd = ['週日','週一','週二','週三','週四','週五','週六'][dt.getDay()];
-    const badge = abnormal
-      ? `<span class="day-badge abn">⚠️ ${[...new Set(d.syms.map(symptomTypeLabel))].join('、')}</span>`
-      : `<span class="day-badge ok">✓ 正常</span>`;
-
-    // 例行摘要行
-    const chk = d.check;
-    const chkTxt = chk ? [chk.food && '🍚', chk.pee && '💧', chk.poop && '💩'].filter(Boolean).join(' ') : '';
-    const feedTxt = d.feeds.map(f => {
-      const p = productById(f.productId);
-      return `🥫 ${productLabel(p)}${f.rating ? `（${ratingLabel(f.rating)}）` : '（待評分）'}`;
-    }).join('　');
-    const careTxt = d.cares.map(c => {
-      const def = (data.careTasks.definitions || []).find(x => x.id === c.taskId);
-      return `✨ ${def ? def.name : c.taskId}`;
-    }).join('　');
-    const otherTxt = d.others.map(x => x.kind === 'wt' ? `⚖️ ${x.o.kg} kg` : `🏥 ${x.o.reason || '就診'}`).join('　');
-    const routine = [chkTxt, feedTxt, careTxt, otherTxt].filter(Boolean).join('　·　');
-
-    return `<div class="day-card ${abnormal ? 'abn' : ''}">
-      <div class="day-head" onclick="toggleDay('${k}')">
-        <span class="day-date">${dt.getMonth()+1}/${dt.getDate()} ${wd}</span>
-        ${badge}
-      </div>
-      ${d.syms.map(s => `<div class="ev" onclick="openSymptomEditModal('${s.id}')">
-        <div class="ev-t">${fmtDT(s.timestamp).split(' ')[1] || ''} ${esc(symptomText(s))}
-          <span class="ev-edit">✏️ 編輯</span></div>
-        ${s.notes ? `<div class="ev-n">${esc(s.notes)}</div>` : ''}
-        ${symptomPhotosHtml(s)}
-      </div>`).join('')}
-      ${routine ? `<div class="day-routine" onclick="toggleDay('${k}')">${routine}</div>` : ''}
-      ${open ? `<div class="day-detail">
-        ${d.feeds.map(f => {
-          const p = productById(f.productId);
-          return `<div class="h-item" style="margin:6px 0">
-            <div style="cursor:pointer;flex:1" onclick="openFeedingEditModal('${f.id}')">
-              <div class="h-main">${(p && p.category === 'treat') ? '<span class="tag treat">零食</span>' : '<span class="tag">罐頭</span>'}${esc(productLabel(p))}${f.rating ? '｜' + RATINGS[f.rating] : '｜⏳ 待評分'}</div>
-              <div class="h-sub">${fmtDT(f.timestamp)}${f.recordedBy ? '｜by ' + f.recordedBy : ''}</div>
-            </div>
-            <button class="del" onclick="deleteRecord('feedings','${f.id}')">🗑️</button>
-          </div>`;
-        }).join('')}
-        ${d.cares.map(c => {
-          const def = (data.careTasks.definitions || []).find(x => x.id === c.taskId);
-          return `<div class="h-item" style="margin:6px 0">
-            <div><div class="h-main"><span class="tag care">照護</span>${esc(def ? def.name : c.taskId)}</div>
-            <div class="h-sub">${fmtDT(c.timestamp)}${c.recordedBy ? '｜by ' + c.recordedBy : ''}</div></div>
-            <button class="del" onclick="deleteRecord('careLogs','${c.id}')">🗑️</button>
-          </div>`;
-        }).join('')}
-        ${d.others.map(x => x.kind === 'wt'
-          ? `<div class="h-item" style="margin:6px 0"><div><div class="h-main"><span class="tag wt">體重</span>${x.o.kg} kg</div>
-             <div class="h-sub">${fmtDate(x.o.date)}</div></div>
-             <button class="del" onclick="deleteRecord('weights','${x.o.id}')">🗑️</button></div>`
-          : `<div class="h-item" style="margin:6px 0"><div><div class="h-main"><span class="tag med">醫療</span>${esc(x.o.reason || '就診')}</div>
-             <div class="h-sub">${esc(medWhen(x.o))}${x.o.clinic ? '｜' + esc(x.o.clinic) : ''}</div>${medAttButtonHtml(x.o)}</div>
-             <button class="del" onclick="deleteRecord('medical','${x.o.id}')">🗑️</button></div>`).join('')}
-      </div>` : ''}
-    </div>`;
-  }).join('');
+function symptomRowHtml(s, opts = {}){
+  const g = symGroup(s);
+  const foods = (s.relatedFoods || []).filter(Boolean);
+  const visits = alive(data.medical).filter(m => (m.linkedSymptoms || []).includes(s.id));
+  const meta = [opts.withDate ? `${fmtSlash(s.timestamp)} ${fmtHM(s.timestamp)}` : fmtHM(s.timestamp), byLabel(s.recordedBy)].filter(Boolean).join(' · ');
+  return `<button class="row" onclick="openSymptomEditModal('${s.id}')">
+    <span class="ico ${opts.groupColor ? '' : 'red'}" ${opts.groupColor ? `style="background:color-mix(in srgb, ${g.color} 15%, transparent);color:${g.color}"` : ''}>${icon('alert')}</span>
+    <div class="row-main">
+      <div class="row-t">${esc(symptomText(s))}</div>
+      <div class="row-s">${esc(meta)}</div>
+      ${s.notes ? `<div class="row-n">${esc(s.notes)}</div>` : ''}
+      ${foods.length || visits.length ? `<div class="tags">${foods.map(x => `<span class="tag food">${icon('food')}${esc(x)}</span>`).join('')}${visits.map(m =>
+        `<span class="tag link">${icon('vet')}${fmtSlash(m.date)} ${esc(medTitle(m))}</span>`).join('')}</div>` : ''}
+      ${symptomPhotosHtml(s, 'thumbs')}
+    </div>
+    <span class="row-r no-print">${icon('chevronRight')}</span>
+  </button>`;
+}
+function medRowHtml(m){
+  const media = medMediaOf(m).length, files = medFilesOf(m).length;
+  const linked = (m.linkedSymptoms || []).length;
+  return `<button class="row" onclick="openMedicalForm('${m.id}')">
+    <span class="ico plum">${icon('vet')}</span>
+    <div class="row-main">
+      <div class="row-t">${esc(medTitle(m))}</div>
+      <div class="row-s">${esc([m.time ? fmtClock(m.time) + (m.timeEnd ? '–' + fmtClock(m.timeEnd).slice(3) : '') : '', m.clinic].filter(Boolean).join(' · '))}</div>
+      ${(media || files || linked) ? `<div class="tags">
+        ${media + files ? `<span class="tag">${icon('clip')}${media + files} 個檔案</span>` : ''}
+        ${linked ? `<span class="tag link">${icon('link')}關聯 ${linked} 筆症狀</span>` : ''}</div>` : ''}
+    </div>
+    <span class="row-r">${icon('chevronRight')}</span>
+  </button>`;
 }
 
 function viewHistory(){
-  const filters = [
-    ['all','全部'], ['abnormal','⚠️ 只看異常'], ['can','罐頭'], ['treat','零食'],
-    ['care','照護'], ['medical','醫療'], ['weight','體重']
-  ];
-  const bar = `
-  <h1 style="font-size:20px;margin:6px 0 12px">📋 所有紀錄</h1>
-  <div class="filter-bar">
-    ${filters.map(([k,l]) => `<button class="chip ${historyFilter===k?'on':''}" onclick="setHistoryFilter('${k}')">${l}</button>`).join('')}
-  </div>`;
-  // 全部／只看異常 → 按天分組；選特定分類 → 傳統平鋪清單
-  if(historyFilter === 'all' || historyFilter === 'abnormal')
-    return bar + viewHistoryByDay(historyFilter === 'abnormal');
+  const days = historyDays();
+  const keys = [...days.keys()].filter(k => {
+    const d = days.get(k);
+    return d.syms.length + d.cares.length + d.meds.length + d.wts.length + d.feeds.length + d.foodChanges.length;
+  }).sort().reverse();
+  const symTotal = alive(data.symptoms).length;
 
-  const items = buildHistoryItems().filter(i => i.cat === historyFilter);
-  return bar + `
-  ${historyFilter === 'medical' ? '<div id="labChartsHolder"></div>' : ''}
-  ${items.length ? items.map(i => `
-    <div class="h-item">
-      <div ${i.src === 'feedings' ? `style="cursor:pointer;flex:1" onclick="openFeedingEditModal('${i.id}')"` : ''}>
-        <div class="h-main">${i.tag}${i.title}</div>
-        <div class="h-sub">${i.sub}</div>
-        ${i.extra || ''}
+  let html = `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">${symTotal} 筆症狀 · ${alive(data.careTasks.logs).length} 次照護</div>
+      <h1 class="large">紀錄</h1>
+    </div>
+  </div>
+  <div class="seg">${HISTORY_SEGS.map(([k, l]) =>
+    `<button class="${historyFilter === k ? 'on' : ''}" onclick="setHistoryFilter('${k}')">${l}</button>`).join('')}</div>`;
+
+  if(!keys.length){
+    return html + `<div class="empty">${icon(historyFilter === 'abnormal' ? 'heart' : 'records')}${historyFilter === 'abnormal' ? '沒有異常紀錄' : '還沒有紀錄'}</div>${cloudRestoreHint()}`;
+  }
+  let lastMonth = '';
+  for(const k of keys){
+    const d = days.get(k);
+    const dt = dkDate(k);
+    const month = `${dt.getFullYear()}年${dt.getMonth()+1}月`;
+    if(month !== lastMonth){ html += `<div class="month-h">${month}</div>`; lastMonth = month; }
+    const rows = [];
+    d.syms.sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1)).forEach(s => rows.push(symptomRowHtml(s)));
+    d.meds.forEach(m => rows.push(medRowHtml(m)));
+    d.wts.forEach(w => rows.push(`<button class="row" onclick="openWeightModal('${w.id}')">
+      <span class="ico blue">${icon('scale')}</span>
+      <div class="row-main"><div class="row-t">體重</div><div class="row-s">${esc(byLabel(w.recordedBy))}</div></div>
+      <span class="row-r"><span class="row-v">${w.kg} kg</span>${icon('chevronRight')}</span></button>`));
+    if(d.cares.length){
+      const cs = d.cares.sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+      const who = [...new Set(cs.map(c => c.recordedBy).filter(Boolean))].join('、');
+      rows.push(`<button class="row" onclick="openCareDayModal('${k}')">
+        <span class="ico green">${icon('sparkle')}</span>
+        <div class="row-main"><div class="row-t">照護 ${cs.length > 1 ? `<span class="muted" style="font-weight:500">${cs.length} 項</span>` : ''}</div>
+          <div class="row-n" style="margin-top:2px">${esc(cs.map(c => careName(c.taskId)).join('・'))}</div>
+          ${who ? `<div class="row-s">${esc(who)}</div>` : ''}</div>
+        <span class="row-r">${icon('chevronRight')}</span></button>`);
+    }
+    if(d.feeds.length){
+      rows.push(`<button class="row" onclick="openFeedDayModal('${k}')">
+        <span class="ico amber">${icon('food')}</span>
+        <div class="row-main"><div class="row-t">罐頭</div>
+          <div class="row-n" style="margin-top:2px">${esc(d.feeds.map(x => productLabel(productById(x.productId))).join('、'))}</div>
+          <div class="row-s">舊版紀錄</div></div>
+        <span class="row-r">${icon('chevronRight')}</span></button>`);
+    }
+    d.foodChanges.forEach(h => rows.push(`<div class="row"><span class="ico amber">${icon('food')}</span>
+      <div class="row-main"><div class="row-t">換主食</div><div class="row-s">${esc(`${h.brand || ''} ${h.flavor || ''}`.trim())}</div></div></div>`));
+    html += `<div class="day-h"><span>${dt.getMonth()+1}月${dt.getDate()}日<span class="wd">${WD[dt.getDay()]}</span></span>
+      ${d.syms.length && historyFilter === 'all' ? `<span class="badge red">${d.syms.length} 筆異常</span>` : ''}</div>
+      <div class="list">${rows.join('')}</div>`;
+  }
+  return html;
+}
+
+// ============================ 看診 ============================
+let vetShowAllSyms = false;
+function viewVet(){
+  const p = data.petInfo;
+  const w = latestWeight();
+  const syms = alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1));
+  const meds = alive(data.medical).sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1));
+  const deworm = lastCareLog('deworm');
+  const mf = data.mainFood || {};
+  const shown = vetShowAllSyms ? syms : syms.slice(0, 8);
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">給獸醫師看</div>
+      <h1 class="large">看診</h1>
+      <div class="head-sub">${esc([p.name, p.breed, p.sex, p.neutered === true ? '已結紮' : (p.neutered === false ? '未結紮' : ''), ageString(p.birthDate)].filter(Boolean).join(' · '))}${w ? ` · ${w.kg} kg` : ''}</div>
+    </div>
+    <button class="head-btn no-print" onclick="window.print()" aria-label="列印">${icon('printer')}</button>
+  </div>
+
+  ${syms.length ? `
+  <div class="sec-title" style="margin-top:8px">症狀時間軸</div>
+  <div class="sec-note">同類症狀在同一列，直線是就診日</div>
+  <div class="tl-wrap">${symptomTimelineSvg(syms, meds)}${symptomLegendHtml(syms)}</div>
+
+  <div class="sec-title">症狀紀錄<span class="more" style="color:var(--text2)">${syms.length} 筆</span></div>
+  <div class="list">${shown.map(s => symptomRowHtml(s, { withDate:true, groupColor:true })).join('')}</div>
+  ${syms.length > shown.length ? `<button class="btn sec small no-print" onclick="vetShowAllSyms=true;render()">顯示全部 ${syms.length} 筆</button>` : ''}
+  ` : ''}
+
+  <div class="sec-title">檢查與就診<span class="more no-print" onclick="openMedicalModal()" style="cursor:pointer">新增</span></div>
+  ${meds.length ? meds.map(medCardHtml).join('') : `<div class="card muted">還沒有就診紀錄</div>`}
+
+  <div class="sec-title">體重</div>
+  <div class="card">
+    ${alive(data.weights).length >= 2 ? '<div class="chart-box"><canvas id="vetWeightChart"></canvas></div>' : ''}
+    <div class="muted" style="margin-top:6px">${w ? `最近一次 ${w.kg} kg（${fmtDate(w.date)}${w.recordedBy && !USERS.includes(w.recordedBy) ? '，' + esc(w.recordedBy) : ''}）` : '還沒有體重紀錄'}</div>
+  </div>
+
+  <div class="sec-title">基本資料</div>
+  <div class="card">
+    <div class="kv"><div class="k">生日</div><div class="v">${fmtDate(p.birthDate)}（${ageString(p.birthDate)}）</div></div>
+    ${p.clinic ? `<div class="kv"><div class="k">常去醫院</div><div class="v">${esc(p.clinic)}${p.chartNo ? `<br><span class="muted">病歷號 ${esc(p.chartNo)}</span>` : ''}</div></div>` : ''}
+    <div class="kv"><div class="k">主食乾糧</div><div class="v">${mf.brand || mf.flavor ? `${esc(`${mf.brand} ${mf.flavor}`.trim())}，自動餵食器每日 ${mf.mealsPerDay} 餐 × ${mf.gramsPerMeal || 10}g` : '未設定'}</div></div>
+    <div class="kv"><div class="k">驅蟲藥</div><div class="v">${deworm ? `最後施用 ${fmtDate(deworm.timestamp)}（${daysSince(deworm.timestamp)} 天前）` : '無紀錄'}</div></div>
+  </div>
+
+  <div id="labChartsHolder"></div>
+
+  <button class="btn sec no-print" onclick="window.print()">${icon('printer')}列印或存成 PDF</button>`;
+}
+
+function medCardHtml(m){
+  const wd = WD[new Date(m.date + 'T12:00').getDay()];
+  const reps = medReportsOf(m);
+  const media = medMediaOf(m).length, files = medFilesOf(m).length;
+  const labN = Object.keys(m.labValues || {}).length;
+  const oor = medOutOfRange(m);
+  const refN = medRefCount(m);
+  const linked = (m.linkedSymptoms || []).map(id => (data.symptoms || []).find(s => s.id === id && !s.deleted)).filter(Boolean)
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  const time = m.time ? `${fmtClock(m.time)}${m.timeEnd ? '–' + fmtClock(m.timeEnd).slice(3) : ''}` : '';
+  return `<div class="med-card">
+    <div class="tile-h"><span class="ico plum">${icon('vet')}</span><span class="grow">${esc(medTitle(m))}</span>
+      <button class="link-btn no-print" onclick="openMedicalForm('${m.id}')">編輯</button></div>
+    <div class="med-date" style="margin-top:12px">${fmtDate(m.date)}<span style="font-size:15px;color:var(--text2);font-weight:600"> ${wd}</span></div>
+    <div class="med-meta">${esc([time, m.clinic].filter(Boolean).join(' · '))}</div>
+    ${m.reason && m.reason !== medTitle(m) ? `<div class="med-reason">${esc(m.reason)}</div>` : ''}
+    ${linked.length ? `<div class="tags" style="margin-top:10px">${linked.map(s =>
+      `<span class="tag link">${icon('link')}${fmtSlash(s.timestamp)} ${esc(symptomText(s))}</span>`).join('')}</div>` : ''}
+    ${oor.length ? `<div class="med-flag">${icon('alert')}<div>超出參考範圍 ${oor.length} 項：${oor.map(o =>
+        `${esc(o.k)} ${o.v}${o.u ? ' ' + esc(o.u) : ''}（參考 ${esc(o.r[2] || `${o.r[0]}–${o.r[1]}`)}）${o.dir}`).join('；')}</div></div>`
+      : (refN ? `<div class="med-flag med-ok">${icon('check')}<div>有參考範圍的 ${refN} 項都在範圍內</div></div>` : '')}
+    ${m.diagnosis ? `<div class="med-diag">${esc(m.diagnosis)}</div>` : ''}
+    ${m.treatment ? `<div class="kv" style="margin-top:6px"><div class="k">處置用藥</div><div class="v">${esc(m.treatment)}</div></div>` : ''}
+    <div class="btn-row no-print">
+      ${reps.length === 1 ? `<button class="pbtn" onclick="downloadMedReport('${m.id}')">${icon('download')}報告 PDF</button>` : ''}
+      ${reps.length > 1 ? `<button class="pbtn" onclick="downloadMedReports('${m.id}')">${icon('download')}報告 ${reps.length} 份（ZIP）</button>` : ''}
+      ${labN ? `<button class="pbtn gray" onclick="openLabModal('${m.id}')">${icon('flask')}檢驗數值 ${labN} 項</button>` : ''}
+      ${media + files ? `<button class="pbtn gray" onclick="openMedAttachments('${m.id}')">${icon('clip')}影像與檔案 ${media + files}</button>` : ''}
+      ${media ? `<button class="pbtn gray" onclick="downloadMedPackage('${m.id}')">${icon('download')}全部下載</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// 症狀時間軸（SVG）：一列一類症狀、橫軸是月份
+function symptomTimelineSvg(syms, meds){
+  const W = 360, L = 78, R = 12, top = 26, rowH = 30, bottom = 26;
+  const groups = SYM_GROUPS.filter(g => syms.some(s => symGroup(s) === g));
+  const H = top + groups.length * rowH + bottom;
+  const times = [...syms.map(s => new Date(s.timestamp).getTime()), ...meds.map(m => dkDate(m.date).getTime())];
+  const first = new Date(Math.min(...times));
+  const start = new Date(first.getFullYear(), first.getMonth(), 1).getTime();
+  const endD = new Date(); const end = new Date(endD.getFullYear(), endD.getMonth() + 1, 1).getTime();
+  const x = t => L + (t - start) / (end - start) * (W - L - R);
+  let svg = `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="症狀時間軸">`;
+  // 月份格線
+  for(let d = new Date(start); d.getTime() < end; d.setMonth(d.getMonth() + 1)){
+    const xx = x(d.getTime()), xn = x(new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime());
+    svg += `<line x1="${xx}" y1="${top - 6}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--sep);stroke-width:1"/>`;
+    svg += `<text x="${(xx + xn) / 2}" y="${H - 8}" text-anchor="middle" font-size="11">${d.getMonth() + 1}月</text>`;
+  }
+  // 就診日（標籤太近時只標最新的那次）
+  const labelXs = [];
+  meds.forEach(m => {
+    const xx = x(dkDate(m.date).getTime());
+    const crowded = labelXs.some(lx => Math.abs(lx - xx) < 74);
+    svg += `<line x1="${xx}" y1="${top - 8}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--plum);stroke-width:1.5;stroke-dasharray:3 3"/>`;
+    const anchor = xx > W - 46 ? 'end' : (xx < L + 40 ? 'start' : 'middle');
+    const tx = anchor === 'end' ? Math.min(xx + 4, W) : (anchor === 'start' ? xx - 4 : xx);
+    if(!crowded){
+      labelXs.push(xx);
+      svg += `<text x="${tx}" y="${top - 12}" text-anchor="${anchor}" font-size="10.5" style="fill:var(--plum);font-weight:600">${fmtSlash(m.date)} ${esc(medTitle(m)).slice(0, 4)}</text>`;
+    }
+  });
+  // 各列
+  groups.forEach((g, i) => {
+    const y = top + i * rowH + rowH / 2;
+    svg += `<text x="0" y="${y + 4}" font-size="12" style="fill:var(--text);font-weight:600">${g.label.length > 5 ? g.label.split('／')[0] : g.label}</text>`;
+    svg += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" style="stroke:var(--sep);stroke-width:1"/>`;
+    // 日期很近的點上下錯開，才看得出是兩次
+    const pts = syms.filter(s => symGroup(s) === g).sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1))
+      .map(s => ({ s, cx: x(new Date(s.timestamp).getTime()) }));
+    const clusters = [];
+    pts.forEach(p => {
+      const c = clusters[clusters.length - 1];
+      if(c && p.cx - c[c.length - 1].cx < 9) c.push(p); else clusters.push([p]);
+    });
+    clusters.forEach(c => c.forEach((p, k) => {
+      const cy = y + (k - (c.length - 1) / 2) * 9;
+      svg += `<circle cx="${p.cx}" cy="${cy}" r="5.5" style="fill:${g.color};stroke:var(--card);stroke-width:1.5"><title>${fmtSlash(p.s.timestamp)} ${esc(symptomText(p.s))}</title></circle>`;
+    }));
+  });
+  return svg + '</svg>';
+}
+function symptomLegendHtml(syms){
+  return `<div class="tl-legend">${SYM_GROUPS.map(g => {
+    const list = syms.filter(s => symGroup(s) === g);
+    if(!list.length) return '';
+    return `<span><i style="background:${g.color}"></i>${g.label} ${list.length} 次 · 最近 ${fmtSlash(list[0].timestamp)}</span>`;
+  }).join('')}</div>`;
+}
+
+// 檢驗數值（含參考範圍、超出範圍標紅）
+function openLabModal(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const refs = m.labRefs || {}, units = m.labUnits || {};
+  const rows = Object.entries(m.labValues || {}).map(([k, v]) => {
+    const r = refs[k];
+    const cls = r && typeof v === 'number' ? (v > r[1] ? 'hi' : (v < r[0] ? 'lo' : '')) : '';
+    return `<tr class="${cls}"><td>${esc(k)}</td>
+      <td class="lv">${esc(v)}${cls === 'hi' ? ' ↑' : (cls === 'lo' ? ' ↓' : '')}</td>
+      <td class="lr">${units[k] ? esc(units[k]) : ''}</td>
+      <td class="lr">${r ? esc(r[2] || `${r[0]}–${r[1]}`) : '—'}</td></tr>`;
+  }).join('');
+  openModal(`${modalHead('檢驗數值')}
+    <div class="sheet-note">${fmtDate(m.date)} · ${esc(medTitle(m))}　紅色＝超出參考範圍</div>
+    <div class="card" style="padding:6px 12px"><table class="lab-table">${rows}</table></div>`);
+}
+
+// ============================ 新增（＋） ============================
+function openAddSheet(){
+  openModal(`${modalHead('新增紀錄')}
+    <div class="action-list">
+      <button class="action" onclick="closeModal();openSymptomModal()"><span class="ico red">${icon('alert')}</span><b>症狀</b><span>嘔吐、拉肚子、便血…</span></button>
+      <button class="action" onclick="closeModal();openCareModal()"><span class="ico green">${icon('sparkle')}</span><b>照護</b><span>一次勾多項</span></button>
+      <button class="action" onclick="closeModal();openWeightModal()"><span class="ico blue">${icon('scale')}</span><b>體重</b><span>${latestWeight() ? `上次 ${latestWeight().kg} kg` : '記錄體重'}</span></button>
+      <button class="action" onclick="closeModal();openMedicalModal()"><span class="ico plum">${icon('vet')}</span><b>就診</b><span>檢查、看醫生</span></button>
+    </div>`);
+}
+
+// ============================ 相簿頁首 ============================
+function viewAlbum(){
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">兩人共用的 Drive 資料夾</div>
+      <h1 class="large">相簿</h1>
+    </div>
+    <button class="head-btn" onclick="document.getElementById('albumUpload').click()" aria-label="上傳照片" style="color:var(--accent)">${icon('upload')}</button>
+  </div>
+  <input type="file" id="albumUpload" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this)">
+  <div id="carouselHolder"></div>
+  <div class="muted" id="albumStatus" style="margin:4px 4px 14px">載入中…</div>
+  <div id="albumGroups"></div>`;
+}
+
+// ============================ 設定 ============================
+function viewSettings(){
+  const p = data.petInfo;
+  const mf = data.mainFood;
+  const defs = alive(data.careTasks.definitions);
+  return `
+  <div class="page-head">
+    <div><div class="eyebrow">Codyapp</div><h1 class="large">設定</h1></div>
+  </div>
+
+  <div class="set-sec" style="margin-top:4px">
+    <div class="t">這台裝置的記錄者</div>
+    <div class="seg-big">${USERS.map(u => `<button class="${me() === u ? 'on' : ''}" onclick="setUser('${u}')">${u}</button>`).join('')}</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">雲端同步</div>
+    <div class="card">
+      <div class="sync-status" id="syncStatus" style="margin-top:0">${syncStatusText()}</div>
+      <button class="btn small" onclick="connectAndSync()">${icon('refresh')}登入並同步</button>
+      <details>
+        <summary>進階：Client ID 與資料夾</summary>
+        <label class="f">OAuth Client ID</label>
+        <input id="gClientId" placeholder="xxxxx.apps.googleusercontent.com" value="${esc(device.clientId || '')}">
+        <label class="f">共用資料夾 ID</label>
+        <input id="gFolderId" placeholder="Drive 資料夾網址 /folders/ 後面那串" value="${esc(device.folderId || '')}">
+        <button class="btn sec small" onclick="saveDriveSettings()">儲存同步設定</button>
+        <div class="muted" style="margin-top:10px">兩人各自用自己的 Google 帳號登入，共同讀寫共用資料夾裡的 ${DATA_FILENAME}。新的檢查資料可以整理成「.cody.json」放進共用資料夾的 medical/，同步時會自動收進 App。</div>
+      </details>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">寵物資料</div>
+    <div class="card">
+      <label class="photo-pick">${icon('camera')}更換大頭照<input type="file" accept="image/*" id="petPhotoInput" onchange="handlePetPhoto(this)"></label>
+      <label class="f">名字</label><input id="petName" value="${esc(p.name)}">
+      <div class="row2">
+        <div><label class="f">生日</label><input id="petBirth" type="date" value="${esc(p.birthDate)}"></div>
+        <div><label class="f">品種</label><input id="petBreed" value="${esc(p.breed)}"></div>
       </div>
-      <button class="del" onclick="deleteRecord('${i.src}','${i.id}')">🗑️</button>
-    </div>`).join('')
-    : `<div class="empty">沒有符合的紀錄</div>${cloudRestoreHint()}`}`;
-}
-// 這台裝置沒資料、但有設定雲端時，提示可從 Drive 還原（換裝置/加到主畫面常見）
-function cloudRestoreHint(){
-  const noData = !alive(data.feedings).length && !alive(data.symptoms).length &&
-                 !alive(data.weights).length && !alive(data.medical).length &&
-                 !alive(data.careTasks.logs).length;
-  if(!noData || !device.folderId) return '';
-  return `<div class="card" style="margin-top:12px;text-align:center">
-    <div class="muted" style="margin-bottom:10px">這台裝置目前沒有紀錄。<br>如果你之前在別的裝置記過，資料還在雲端，按下面就能還原 👇</div>
-    <button class="btn small" style="margin:0" onclick="currentView='settings';render();setTimeout(connectAndSync,150)">☁️ 從 Google Drive 還原資料</button>
-  </div>`;
-}
-function setHistoryFilter(f){ historyFilter = f; render(); }
+      <div class="row2">
+        <div><label class="f">性別</label><select id="petSex">${['', '公', '母'].map(x => `<option value="${x}" ${(p.sex || '') === x ? 'selected' : ''}>${x || '未填'}</option>`).join('')}</select></div>
+        <div><label class="f">結紮</label><select id="petNeutered">${[['', '未填'], ['yes', '已結紮'], ['no', '未結紮']].map(([v, l]) =>
+          `<option value="${v}" ${(p.neutered === true ? 'yes' : (p.neutered === false ? 'no' : '')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <label class="f">常去醫院</label><input id="petClinic" value="${esc(p.clinic || '')}" placeholder="醫院名稱、地址、電話">
+      <label class="f">病歷號</label><input id="petChartNo" value="${esc(p.chartNo || '')}">
+      <button class="btn small" onclick="savePetInfo()">儲存</button>
+    </div>
+  </div>
 
-function buildHistoryItems(){
-  const items = [];
-  for(const f of alive(data.feedings)){
-    const p = productById(f.productId);
-    const isTreat = p && p.category === 'treat';
-    items.push({
-      id:f.id, src:'feedings', ts:f.timestamp, cat:isTreat ? 'treat' : 'can',
-      tag:isTreat ? '<span class="tag treat">零食</span>' : '<span class="tag">罐頭</span>',
-      title:esc(productLabel(p)) + (f.rating ? '｜' + RATINGS[f.rating] : ''),
-      sub:[fmtDT(f.timestamp), f.replacedLastMeal ? '取代一餐乾糧' : '', f.rating ? '' : '⏳ 待評分', f.notes, f.recordedBy && `by ${f.recordedBy}`].filter(Boolean).join('｜')
-    });
-  }
-  for(const s of alive(data.symptoms)){
-    items.push({
-      id:s.id, src:'symptoms', ts:s.timestamp, cat:'symptom',
-      tag:'<span class="tag sym">症狀</span>',
-      title:esc(symptomText(s)),
-      sub:[fmtDT(s.timestamp), s.notes, s.recordedBy && `by ${s.recordedBy}`].filter(Boolean).join('｜')
-    });
-  }
-  for(const l of alive(data.careTasks.logs)){
-    const def = (data.careTasks.definitions || []).find(d => d.id === l.taskId);
-    items.push({
-      id:l.id, src:'careLogs', ts:l.timestamp, cat:'care',
-      tag:'<span class="tag care">照護</span>',
-      title:esc(def ? def.name : l.taskId),
-      sub:[fmtDT(l.timestamp), l.notes, l.recordedBy && `by ${l.recordedBy}`].filter(Boolean).join('｜')
-    });
-  }
-  for(const m of alive(data.medical)){
-    const labs = Object.entries(m.labValues || {}).map(([k,v]) => `${k}: ${v}`).join('、');
-    items.push({
-      id:m.id, src:'medical', ts:m.date, cat:'medical',
-      tag:'<span class="tag med">醫療</span>',
-      title:esc(m.reason || '就診'),
-      sub:[medWhen(m), m.clinic, m.diagnosis && `診斷：${m.diagnosis}`, m.treatment && `處置：${m.treatment}`,
-           labs, m.cost != null && m.cost !== '' && `費用 $${m.cost}`,
-           m.nextDue && `下次：${fmtDate(m.nextDue)}`, m.recordedBy && `by ${m.recordedBy}`].filter(Boolean).join('\n'),
-      extra: medAttButtonHtml(m)
-    });
-  }
-  for(const w of alive(data.weights)){
-    items.push({
-      id:w.id, src:'weights', ts:w.date, cat:'weight',
-      tag:'<span class="tag wt">體重</span>',
-      title:`${w.kg} kg`,
-      sub:[fmtDate(w.date), w.recordedBy && `by ${w.recordedBy}`].filter(Boolean).join('｜')
-    });
-  }
-  for(const h of (data.mainFood.history || [])){
-    items.push({
-      id:h.id || h.changedAt, src:'foodHistory', ts:h.changedAt, cat:'can',
-      tag:'<span class="tag">主食</span>',
-      title:`換糧：${esc(h.brand)} ${esc(h.flavor)}`,
-      sub:fmtDate(h.changedAt)
-    });
-  }
-  return items.sort((a,b) => (a.ts > b.ts ? -1 : 1));
+  <div class="set-sec">
+    <div class="t">主食乾糧</div>
+    <div class="card">
+      <div class="row2">
+        <div><label class="f" style="margin-top:0">品牌</label><input id="mfBrand" value="${esc(mf.brand)}"></div>
+        <div><label class="f" style="margin-top:0">口味</label><input id="mfFlavor" value="${esc(mf.flavor)}"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f">每日餐數</label><div class="unit-in"><input id="mfMeals" type="number" min="1" max="12" value="${mf.mealsPerDay}"><span>餐</span></div></div>
+        <div><label class="f">每餐</label><div class="unit-in"><input id="mfGrams" type="number" min="1" max="200" step="1" value="${mf.gramsPerMeal || 10}"><span>g</span></div></div>
+      </div>
+      <button class="btn small" onclick="saveMainFood()">儲存</button>
+      ${(mf.history || []).length ? `<details><summary>換糧歷史（${mf.history.length}）</summary>
+        ${mf.history.slice().reverse().map(h => `<div class="muted" style="padding:5px 0">${fmtDate(h.changedAt)}　${esc(h.brand)} ${esc(h.flavor)}</div>`).join('')}
+      </details>` : ''}
+    </div>
+    <div class="note">換品牌或口味時在這裡更新，會自動記下換糧日期，看診頁也會顯示。</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">照護項目與提醒週期</div>
+    <div class="card" style="padding-top:8px">
+      ${defs.map(d => `
+        <div class="care-def-row">
+          <input value="${esc(d.name)}" onchange="updateCareDef('${d.id}','name',this.value)">
+          <div class="unit-in"><input type="number" min="1" value="${d.cycleDays}" onchange="updateCareDef('${d.id}','cycleDays',this.value)"><span>天</span></div>
+          <button onclick="deleteCareDef('${d.id}')" aria-label="刪除">${icon('trash')}</button>
+        </div>`).join('')}
+      <button class="btn tint small" onclick="addCareDef()">${icon('plus')}新增照護項目</button>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">記錄日分界</div>
+    <div class="card">
+      <select id="dayStartSel" onchange="saveDayStart(this.value)">
+        ${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${dayStartHour() === h ? 'selected' : ''}>${h === 0 ? '午夜 0 點（不調整）' : `凌晨 ${h} 點`}</option>`).join('')}
+      </select>
+    </div>
+    <div class="note">半夜記錄時，這個時間之前的紀錄算在前一天。現在記錄會算在 ${fmtDate(logicalToday())}。</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">備份</div>
+    <div class="card">
+      <button class="btn sec small" style="margin-top:0" onclick="exportJSON()">${icon('download')}匯出 JSON 備份</button>
+      <button class="btn sec small" onclick="document.getElementById('importFile').click()">${icon('upload')}匯入 JSON（合併）</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importJSON(this)">
+      <button class="btn danger small" onclick="resetAll()">清除這台裝置的資料</button>
+    </div>
+  </div>
+
+  <div class="muted" style="text-align:center;margin-top:24px">Codyapp v2.0</div>`;
 }
 
 function deleteRecord(src, id){
-  if(!confirm('確定要刪除這筆紀錄嗎？')) return;
+  if(!confirm('確定要刪除這筆紀錄嗎？')) return false;
   const mark = arr => {
     const it = (arr || []).find(x => x.id === id);
     if(it){ it.deleted = true; it.updatedAt = nowISO(); }
@@ -1070,115 +1395,16 @@ function deleteRecord(src, id){
   else if(src === 'careLogs') mark(data.careTasks.logs);
   else if(src === 'medical') mark(data.medical);
   else if(src === 'weights') mark(data.weights);
-  else if(src === 'foodHistory'){
-    data.mainFood.history = (data.mainFood.history || []).filter(h => (h.id || h.changedAt) !== id);
-    data.mainFood.updatedAt = nowISO();
-  }
   saveData();
   toast('已刪除');
-}
-
-// ============================ 看診模式 ============================
-function viewVet(){
-  const cutoff = new Date(Date.now() - 30 * 86400000).toISOString();
-  const syms = alive(data.symptoms).filter(s => s.timestamp >= cutoff)
-    .sort((a,b) => (a.timestamp > b.timestamp ? -1 : 1));
-  const feeds = alive(data.feedings).filter(f => f.timestamp >= cutoff)
-    .sort((a,b) => (a.timestamp > b.timestamp ? -1 : 1));
-  const deworm = lastCareLog('deworm');
-  const meds = alive(data.medical).sort((a,b) => (a.date > b.date ? -1 : 1));
-  const lastMed = meds[0];
-  const w = latestWeight();
-  const p = data.petInfo;
-
-  return `
-  <h1 style="font-size:20px;margin:6px 0 4px">🩺 看診摘要</h1>
-  <div class="muted" style="margin-bottom:12px">${esc(p.name)}｜${esc(p.breed)}｜${ageString(p.birthDate)}｜生日 ${fmtDate(p.birthDate)}${w ? `｜目前體重 ${w.kg} kg` : ''}<br>產生於 ${fmtDT(nowISO())}</div>
-
-  ${checkupCardHtml()}
-
-  <div class="card vet-sec">
-    <h3>基本狀態</h3>
-    ${(() => {
-      const mf = data.mainFood || {};
-      if(!mf.brand && !mf.flavor) return '<div class="vet-line"><div class="d">主食乾糧</div><div>未設定</div></div>';
-      const meals = mf.mealsPerDay || 0, g = mf.gramsPerMeal || 10;
-      const total = meals * g;
-      return `<div class="vet-line"><div class="d">主食乾糧</div><div>${esc(`${mf.brand} ${mf.flavor}`)}（自動餵食器）</div></div>
-      <div class="vet-line"><div class="d">乾糧食量</div><div>每日 ${meals} 餐 × ${g}g = <b>${total}g/日</b>${
-        meals > 1 ? `；<span class="muted">餵罐頭當天關掉一餐 → ${(meals - 1) * g}g + 罐頭一份</span>` : ''}</div></div>`;
-    })()}
-    ${(() => {
-      // 近 30 天實際餵罐頭天數，讓獸醫評估平均攝取
-      const cutoff = new Date(Date.now() - 30 * 86400000).toISOString();
-      const cans = alive(data.feedings).filter(f => {
-        const pr = productById(f.productId);
-        return f.timestamp >= cutoff && (!pr || pr.category !== 'treat');
-      });
-      if(!cans.length) return '';
-      const days = new Set(cans.map(f => logicalDayKey(f.timestamp))).size;
-      const replaced = cans.filter(f => f.replacedLastMeal).length;
-      return `<div class="vet-line"><div class="d">罐頭頻率</div><div>近 30 天 ${cans.length} 份／共 ${days} 天有餵${replaced ? `（其中 ${replaced} 份取代一餐乾糧）` : ''}</div></div>`;
-    })()}
-    <div class="vet-line"><div class="d">驅蟲藥</div><div>${deworm ? `最後施用 ${fmtDate(deworm.timestamp)}（${daysSince(deworm.timestamp)} 天前）` : '無紀錄'}</div></div>
-    ${(() => {
-      const cutoffDate = new Date(Date.now() - 30 * 86400000);
-      const p = n => String(n).padStart(2,'0');
-      const cd = `${cutoffDate.getFullYear()}-${p(cutoffDate.getMonth()+1)}-${p(cutoffDate.getDate())}`;
-      const checks = (data.dailyChecks || []).filter(c => c.date >= cd);
-      if(!checks.length) return '';
-      const full = checks.filter(c => c.food && c.pee && c.poop).length;
-      return `<div class="vet-line"><div class="d">每日檢查</div><div>近 30 天記錄 ${checks.length} 天，其中 ${full} 天飲食排泄全正常</div></div>`;
-    })()}
-  </div>
-
-  <div class="card vet-sec">
-    <h3>最近 30 天症狀時間軸（${syms.length} 筆）</h3>
-    ${syms.length ? syms.map(s => `<div class="vet-line"><div class="d">${fmtDT(s.timestamp)}</div>
-        <div>${esc(symptomText(s))}
-        ${s.notes ? `<span class="muted"> ${esc(s.notes)}</span>` : ''}
-        ${symptomPhotosHtml(s, 'vet-photos')}</div></div>`).join('')
-      : '<div class="muted">最近 30 天無症狀紀錄 ✅</div>'}
-  </div>
-
-  <div class="card vet-sec">
-    <h3>體重曲線</h3>
-    ${alive(data.weights).length >= 2 ? '<div class="chart-box"><canvas id="vetWeightChart"></canvas></div>'
-      : `<div class="muted">${w ? `目前 ${w.kg} kg（${fmtDate(w.date)}）` : '無體重紀錄'}</div>`}
-  </div>
-
-  <div class="card vet-sec">
-    <h3>最近 30 天飲食（罐頭／零食，${feeds.length} 筆）</h3>
-    ${feeds.length ? feeds.map(f => {
-      const prod = productById(f.productId);
-      const cat = prod && prod.category === 'treat' ? '零食' : '罐頭';
-      const proteins = prod && prod.proteins && prod.proteins.length ? `｜${prod.proteins.join('/')}` : '';
-      return `<div class="vet-line"><div class="d">${fmtDT(f.timestamp)}</div>
-        <div>[${cat}] ${esc(productLabel(prod))}${esc(proteins)}${f.rating ? '｜' + RATINGS[f.rating] : ''}</div></div>`;
-    }).join('') : '<div class="muted">無紀錄</div>'}
-  </div>
-
-  <div class="card vet-sec">
-    <h3>上次就診</h3>
-    ${lastMed ? `
-      <div class="vet-line"><div class="d">${esc(medWhen(lastMed))}</div><div>${esc(lastMed.reason || '')}｜${esc(lastMed.clinic || '')}</div></div>
-      ${lastMed.diagnosis ? `<div class="vet-line"><div class="d">診斷</div><div>${esc(lastMed.diagnosis)}</div></div>` : ''}
-      ${lastMed.treatment ? `<div class="vet-line"><div class="d">處置用藥</div><div>${esc(lastMed.treatment)}</div></div>` : ''}
-      ${Object.keys(lastMed.labValues || {}).length ? `<div class="vet-line"><div class="d">檢驗</div><div>${Object.entries(lastMed.labValues).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('、')}</div></div>` : ''}
-      ${lastMed.nextDue ? `<div class="vet-line"><div class="d">下次回診</div><div>${fmtDate(lastMed.nextDue)}</div></div>` : ''}
-      ${medAttButtonHtml(lastMed)}
-    ` : '<div class="muted">無就診紀錄</div>'}
-  </div>
-
-  <div id="labChartsHolder"></div>
-
-  <button class="btn sec no-print" onclick="window.print()">🖨️ 列印／存成 PDF</button>`;
+  return true;
 }
 
 // ============================ 就診影像與檔案 ============================
 // 就診紀錄的 attachments：[{group, kind:'image'|'video'|'pdf'|'doc'|'dicom'|'folder', label, fileId?, thumbId?, url?}]
 // 影像（JPG/MP4）放在共用資料夾 medical/ 底下，用 Drive API 取檔；其他檔案只存連結（DICOM 原始檔給醫師用）
-const ATT_ICONS = { pdf:'📄', doc:'📝', dicom:'🩻', folder:'📁' };
+const ATT_ICONS = { pdf:'file', doc:'records', dicom:'scan', folder:'folder' };
+function attIconHtml(kind){ return `<span class="ico gray">${icon(ATT_ICONS[kind] || 'link')}</span>`; }
 const medBlobCache = new Map();   // fileId → objectURL，同一次開啟期間重複使用
 let medAttList = [];
 let medViewerIdx = 0;
@@ -1219,13 +1445,13 @@ function saveBlobWithFallback(blob, name, title){
   link.href = url; link.download = name;
   document.body.appendChild(link); link.click(); link.remove();
   openModal(`${modalHead(title)}
-    <div class="muted" style="margin-bottom:12px">✅ 已準備好「${esc(name)}」（${(blob.size / 1048576).toFixed(1)} MB）。如果沒有自動開始下載，點下面按鈕存檔。</div>
-    <a class="btn" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none">💾 存檔</a>`);
+    <div class="sheet-note" style="margin-bottom:12px">已準備好「${esc(name)}」（${(blob.size / 1048576).toFixed(1)} MB）。如果沒有自動開始下載，點下面按鈕存檔。</div>
+    <a class="btn" href="${url}" download="${esc(name)}" >${icon('download')}存檔</a>`);
 }
 function downloadFailedModal(title, err, links){
   openModal(`${modalHead(title)}
-    <div class="muted" style="margin-bottom:12px">下載沒成功（${esc(err && err.message || String(err))}）。可以改從 Drive 開啟後下載；若是還沒登入，到「設定」按「登入並同步」。</div>
-    ${links.filter(a => a && a.url).map(a => `<a class="att-link" href="${esc(a.url)}" target="_blank" rel="noopener"><span>${ATT_ICONS[a.kind] || '🔗'}</span><span>在 Drive 開啟：${esc(a.label || '')}</span></a>`).join('')}`);
+    <div class="sheet-note" style="margin-bottom:12px">下載沒成功（${esc(err && err.message || String(err))}）。可以改從 Drive 開啟後下載；若是還沒登入，到「設定」按「登入並同步」。</div>
+    ${links.filter(a => a && a.url).map(a => `<a class="att-link" href="${esc(a.url)}" target="_blank" rel="noopener">${attIconHtml(a.kind)}<span>在 Drive 開啟：${esc(a.label || '')}</span></a>`).join('')}`);
 }
 // 一鍵下載健檢報告 PDF
 async function downloadMedReport(id){
@@ -1234,13 +1460,13 @@ async function downloadMedReport(id){
   if(!a) return;
   const fileId = a.fileId || driveIdFromUrl(a.url);
   const name = a.filename || `Cody_${(m.date || '').replace(/-/g, '')}_健檢報告.pdf`;
-  toast('⬇ 下載中…');
+  toast('下載中…');
   try{
     if(!fileId) throw new Error('找不到檔案');
     const bytes = await driveFileBytes(fileId);
-    saveBlobWithFallback(new Blob([bytes], { type:'application/pdf' }), name, '⬇ 下載健檢報告');
+    saveBlobWithFallback(new Blob([bytes], { type:'application/pdf' }), name, '下載報告');
   }catch(e){
-    downloadFailedModal('⬇ 下載健檢報告', e, [a]);
+    downloadFailedModal('下載報告', e, [a]);
   }
 }
 // 一鍵下載全部：報告 PDF＋X光／超音波影像，打包成一個 ZIP（DICOM 原始檔太大，不打包）
@@ -1248,18 +1474,18 @@ function safeFileName(t){ return String(t || '').replace(/[\\/:*?"<>|]/g, '_').t
 async function downloadMedPackage(id){
   const m = alive(data.medical).find(x => x.id === id);
   if(!m) return;
-  const base = `Cody_${(m.date || '').replace(/-/g, '')}_健檢`;
-  const rep = medReportOf(m);
+  const base = `Cody_${(m.date || '').replace(/-/g, '')}_${safeFileName(medTitle(m))}`;
+  const reps = medReportsOf(m).filter(a => a.fileId || driveIdFromUrl(a.url));
   const jobs = [];
-  if(rep && (rep.fileId || driveIdFromUrl(rep.url)))
-    jobs.push({ fileId: rep.fileId || driveIdFromUrl(rep.url), name: `${base}/${base}報告.pdf` });
+  reps.forEach((a, i) => jobs.push({ fileId: a.fileId || driveIdFromUrl(a.url),
+    name: `${base}/${safeFileName(a.filename || (reps.length > 1 ? (a.label || `報告${i + 1}`) + '.pdf' : `${base}報告.pdf`))}` }));
   medMediaOf(m).forEach(a => jobs.push({
     fileId: a.fileId,
     name: `${base}/${safeFileName(a.group || '影像')}/${safeFileName(a.label)}.${a.kind === 'video' ? 'mp4' : 'jpg'}`
   }));
   if(!jobs.length) return;
-  openModal(`${modalHead('⬇ 下載全部健檢檔案')}
-    <div class="muted">報告＋X 光＋超音波影像打包成一個 ZIP，檔案較大，建議用 Wi-Fi。</div>
+  openModal(`${modalHead('下載全部檔案')}
+    <div class="sheet-note">報告、X 光、超音波影像打包成一個 ZIP，檔案較大，建議用 Wi-Fi。</div>
     <div id="pkgProgress" style="margin:14px 0 4px;font-weight:600">準備中…</div>`);
   const prog = t => { const el = $('#pkgProgress'); if(el) el.textContent = t; };
   try{
@@ -1275,9 +1501,9 @@ async function downloadMedPackage(id){
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
     prog('打包中…');
-    saveBlobWithFallback(makeZip(files), `${base}.zip`, '⬇ 下載全部健檢檔案');
+    saveBlobWithFallback(makeZip(files), `${base}.zip`, '下載全部檔案');
   }catch(e){
-    downloadFailedModal('⬇ 下載全部健檢檔案', e, medFilesOf(m).filter(a => a.kind === 'folder' || a.kind === 'pdf'));
+    downloadFailedModal('下載全部檔案', e, medFilesOf(m).filter(a => a.kind === 'folder' || a.kind === 'pdf'));
   }
 }
 // 最簡 ZIP（不壓縮；JPG／MP4／PDF 本來就壓縮過），檔名用 UTF-8，中文在 iPhone「檔案」、Mac、Windows 都能正常解開
@@ -1325,14 +1551,74 @@ function makeZip(files){
   end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
   return new Blob([...parts, ...central, end.buffer], { type:'application/zip' });
 }
-// 一次性資料補正：只補缺的欄位，補完照常同步到雲端（其他裝置也會套用同一份）
+
+// 一次性資料補正：只補缺的欄位／缺的紀錄，補完照常同步到雲端（其他裝置也會套用同一份）
 // （寫成 function 內的清單：啟動時就會被呼叫，早於這段程式碼的位置）
 function applyDataFixes(){
+  // 6/20 健檢：血液報告的單位與參考區間（只有報告列出的項目）
+  const REF_0620 = {
+    RBC:['M/μL','6.54–12.20'], HCT:['%','30.3–52.3'], HGB:['g/dL','9.8–16.2'], MCV:['fL','35.9–53.1'], MCH:['pg','11.8–17.3'],
+    MCHC:['g/dL','28.1–35.8'], RDW:['%','15.0–27.0'], '%RETIC':['%'], RETIC:['K/μL','3.0–50.0'], 'RETIC-HGB':['pg','13.2–20.8'],
+    WBC:['K/μL','2.87–17.02'], '%NEU':['%'], '%LYM':['%'], '%MONO':['%'], '%EOS':['%'], '%BASO':['%'],
+    NEU:['K/μL','2.30–10.29'], LYM:['K/μL','0.92–6.88'], MONO:['K/μL','0.05–0.67'], EOS:['K/μL','0.17–1.57'], BASO:['K/μL','0.01–0.26'],
+    PLT:['K/μL','151–600'], MPV:['fL','11.4–21.6'], PCT:['%','0.17–0.86'], GLU:['mg/dL','74–159'], SDMA:['μg/dL','0–14'],
+    CREA:['mg/dL','0.8–2.4'], BUN:['mg/dL','16–36'], TP:['g/dL','5.7–8.9'], ALB:['g/dL','2.2–4.0'], GLOB:['g/dL','2.8–5.1'],
+    ALT:['U/L','12–130'], ALKP:['U/L','14–111'], Na:['mmol/L','150–165'], K:['mmol/L','3.5–5.8'], Cl:['mmol/L','112–129'],
+    'Osm Calc':['mmol/kg'], '左腎長(cm)':['cm'], '右腎長(cm)':['cm']
+  };
+  const split = ref => {
+    const units = {}, refs = {};
+    for(const [k, v] of Object.entries(ref)){
+      if(v[0]) units[k] = v[0];
+      if(v[1]){ const [lo, hi] = v[1].split('–').map(Number); refs[k] = [lo, hi, v[1]]; }
+    }
+    return { units, refs };
+  };
+  const r0620 = split(REF_0620);
   const fixes = [
     // 6/20 健檢時間：X 光 14:15 開始、超音波 15:12 結束（血檢報告 14:29–14:50）
-    { medicalId:'med-20260620-shangqun', set:{ time:'14:15', timeEnd:'15:12' } }
+    { medicalId:'med-20260620-shangqun', set:{ time:'14:15', timeEnd:'15:12', title:'年度健康檢查',
+      labUnits:r0620.units, labRefs:r0620.refs } }
   ];
+  // 12/19 追加檢查（12/12、12/16 拉肚子與便血之後去追蹤）
+  const seeds = {
+    medical: [{
+      id:'med-20261219-shangqun', date:'2026-12-19', time:'15:53', timeEnd:'16:02',
+      title:'追加檢查',
+      reason:'追加檢查：糞便 PCR、胰臟脂肪酶 fPL、發炎指數 SAA（12/12、12/16 拉肚子與便血後追蹤）',
+      clinic:'上群動物醫院 吳明軒醫師',
+      diagnosis:'糞便 PCR：梨形鞭毛蟲、毛滴蟲皆陰性（Ct 0）。\n胰臟脂肪酶 fPL 1.0 U/L（參考 0.0–4.4）。\n發炎指數 fSAA <5.0 µg/mL，判讀 Normal（<5 正常、5–10 灰色區、>10 異常）。\n醫院體重 4.75 kg。\nPCR 報告註明：結果只供醫師參考，不能單獨用來確診或排除疾病。',
+      treatment:'', labValues:{ 'Pancreatic Lipase':1.0 }, labUnits:{ 'Pancreatic Lipase':'U/L' },
+      labRefs:{ 'Pancreatic Lipase':[0, 4.4, '0.0–4.4'] }, cost:null, nextDue:'', photoUrls:[],
+      linkedSymptoms:['mxka3imevjb9hj','mxkawsonyo89ay','mxpl5i3ne8c61r'],
+      attachments:[
+        { group:'單據', kind:'image', label:'發炎指數 SAA 單據', fileId:'1l2QVJ7lSz66pGt0K_4gA6ZVYwOFTJJRA', thumbId:'1MEZA13y0UGy-uwyL1uLKqVY7IDlZJUjf' },
+        { group:'檔案', kind:'pdf', label:'糞便 PCR 檢測報告（PDF）', fileId:'1zfr6i-gIpVnCX6CN-WjXf244yfpVJbcc', filename:'Cody_20261219_糞便PCR檢測報告.pdf', url:'https://drive.google.com/file/d/1zfr6i-gIpVnCX6CN-WjXf244yfpVJbcc/view' },
+        { group:'檔案', kind:'pdf', label:'胰臟脂肪酶 fPL 報告（PDF）', fileId:'1-_hcI9DOlaloVdb4uLWUvjoFkwYNOaWL', filename:'Cody_20261219_胰臟脂肪酶fPL報告.pdf', url:'https://drive.google.com/file/d/1-_hcI9DOlaloVdb4uLWUvjoFkwYNOaWL/view' },
+        { group:'檔案', kind:'folder', label:'Drive 檢查資料夾', url:'https://drive.google.com/drive/folders/1mJo4ikoYPqwuJLgKgsNYORO72YP-za8I' }
+      ],
+      recordedBy:'Jerry', updatedAt:'2026-12-19T14:00:00.000Z'
+    }],
+    weights: [
+      { id:'wt-20261219', date:'2026-12-19', kg:4.75, recordedBy:'上群動物醫院', updatedAt:'2026-12-19T14:00:00.000Z' }
+    ]
+  };
   let changed = false;
+  // 寵物基本資料（交接文件：公、已結紮、上群動物醫院病歷號 016563）
+  const pi = data.petInfo || {};
+  const piFix = { sex:'公', neutered:true, clinic:'上群動物醫院（台北市大安區延吉街 72-20 號，02-2775-3007）', chartNo:'016563' };
+  for(const [k, v] of Object.entries(piFix)){
+    if(pi[k] == null || pi[k] === ''){ pi[k] = v; changed = true; }
+  }
+  // 缺的紀錄才補（已存在、包括被刪除的，都不動）
+  for(const [coll, list] of Object.entries(seeds)){
+    data[coll] = data[coll] || [];
+    for(const rec of list){
+      if(data[coll].some(x => x.id === rec.id)) continue;
+      data[coll].push(JSON.parse(JSON.stringify(rec)));
+      changed = true;
+    }
+  }
   for(const fx of fixes){
     const m = (data.medical || []).find(x => x.id === fx.medicalId && !x.deleted);
     if(!m) continue;
@@ -1340,30 +1626,43 @@ function applyDataFixes(){
     for(const [k, v] of Object.entries(fx.set)){
       if(m[k] == null || m[k] === ''){ m[k] = v; touched = true; }
     }
-    if(touched){ m.updatedAt = nowISO(); changed = true; }
+    // 不更新 updatedAt：補正每次合併後都會重新套用，這樣還沒同步的裝置不會用舊資料蓋掉另一台的新編輯
+    if(touched) changed = true;
   }
   return changed;
 }
-function latestCheckup(){
-  return alive(data.medical)
-    .filter(m => medReportOf(m) || /健檢|健康檢查/.test(m.reason || ''))
-    .sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1))[0];
+
+// ---- 自動收進新的檢查資料：共用資料夾 medical/ 底下的 *.cody.json ----
+// 檔案內容與 cody-data.json 同格式（可以只放 medical、weights 等部分），依 id＋更新時間合併，重複讀不會重複新增
+async function driveSubfolderId(name){
+  const key = name + 'FolderId';
+  if(device[key]) return device[key];
+  const q = encodeURIComponent(`'${device.folderId}' in parents and name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  const id = ((await resp.json()).files || [])[0];
+  if(!id) return '';
+  device[key] = id.id;
+  saveDevice();
+  return id.id;
 }
-function checkupCardHtml(){
-  const m = latestCheckup();
-  if(!m) return '';
-  const rep = medReportOf(m);
-  const ago = ageString(m.date).replace(/^0 歲 /, '').replace(/ 0 個月$/, '');
-  return `<div class="card vet-sec checkup-card">
-    <h3>最近一次健檢</h3>
-    <div class="checkup-when">${esc(medWhen(m))}</div>
-    <div class="muted">${esc(m.clinic || '')}${m.clinic ? '｜' : ''}距今 ${ago === '0 個月' ? daysSince(m.date) + ' 天' : ago}</div>
-    <div class="checkup-actions no-print">
-      ${rep ? `<button class="btn" onclick="downloadMedReport('${m.id}')">⬇ 下載健檢報告（PDF）</button>` : ''}
-      ${medMediaOf(m).length ? `<button class="btn sec" onclick="downloadMedPackage('${m.id}')">⬇ 下載全部（報告＋X 光＋超音波，ZIP）</button>` : ''}
-      ${medAttButtonHtml(m)}
-    </div>
-  </div>`;
+async function importMedicalJsons(){
+  const folderId = await driveSubfolderId('medical');
+  if(!folderId) return 0;
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  const files = ((await resp.json()).files || []).filter(f => /\.cody\.json$/i.test(f.name || ''));
+  device.importSeen = device.importSeen || {};
+  let n = 0;
+  for(const f of files){
+    if(device.importSeen[f.id] === f.modifiedTime) continue;
+    try{
+      const incoming = await driveDownload(f.id);
+      if(incoming && typeof incoming === 'object'){ data = mergeData(data, incoming); n++; }
+      device.importSeen[f.id] = f.modifiedTime;
+    }catch(e){ console.warn('匯入失敗', f.name, e); }
+  }
+  if(n) saveDevice();
+  return n;
 }
 
 function medMediaOf(m){ return (m.attachments || []).filter(a => a.kind === 'image' || a.kind === 'video'); }
@@ -1372,7 +1671,7 @@ function medAttButtonHtml(m){
   const n = medMediaOf(m).length, f = medFilesOf(m).length;
   if(!n && !f) return '';
   const parts = [n && `${n} 個影像`, f && `${f} 個檔案`].filter(Boolean).join('・');
-  return `<button class="att-btn no-print" onclick="event.stopPropagation();openMedAttachments('${m.id}')">📎 影像與檔案（${parts}）</button>`;
+  return `<button class="pbtn gray no-print" onclick="event.stopPropagation();openMedAttachments('${m.id}')">${icon('clip')}影像與檔案（${parts}）</button>`;
 }
 async function driveBlobURL(fileId){
   if(medBlobCache.has(fileId)) return medBlobCache.get(fileId);
@@ -1389,19 +1688,19 @@ function openMedAttachments(id){
   medAttList.forEach((a, i) => { const g = a.group || '影像'; (groups[g] = groups[g] || []).push(i); });
   const files = medFilesOf(m);
   openModal(`
-    ${modalHead('📎 ' + fmtDate(m.date) + ' 影像與檔案')}
-    <div class="muted" id="attStatus" style="margin:-4px 0 12px">${esc(m.reason || '')}${m.clinic ? '｜' + esc(m.clinic) : ''}</div>
+    ${modalHead('影像與檔案')}
+    <div class="sheet-note" id="attStatus">${esc(m.reason || '')}${m.clinic ? '｜' + esc(m.clinic) : ''}</div>
     ${Object.entries(groups).map(([g, idxs]) => `
       <div class="album-day-h">${esc(g)}・${idxs.length}</div>
-      <div class="album-grid">${idxs.map(i => {
+      <div class="att-grid">${idxs.map(i => {
         const a = medAttList[i];
         return `<div class="att-tile"><button class="album-thumb" onclick="openMedViewer(${i})">
-            <img data-thumb="${esc(a.thumbId || a.fileId)}" alt="">${a.kind === 'video' ? '<span class="att-play">▶</span>' : ''}
+            <img data-thumb="${esc(a.thumbId || a.fileId)}" alt="">${a.kind === 'video' ? `<span class="att-play">${icon('play')}</span>` : ''}
           </button><div class="att-cap">${esc(a.label || '')}</div></div>`;
       }).join('')}</div>`).join('')}
     ${files.length ? `<div class="album-day-h">檔案</div>
       ${files.map(a => `<a class="att-link" href="${esc(a.url || '#')}" target="_blank" rel="noopener">
-        <span>${ATT_ICONS[a.kind] || '🔗'}</span><span>${esc(a.label || a.url || '')}</span></a>`).join('')}` : ''}
+        ${attIconHtml(a.kind)}<span>${esc(a.label || a.url || '')}</span></a>`).join('')}` : ''}
   `);
   loadAttThumbs();
 }
@@ -1427,12 +1726,12 @@ function openMedViewer(i){
     el.id = 'medViewer';
     el.className = 'viewer-back';
     el.innerHTML = `
-      <div class="viewer-top"><span id="medViewerCounter"></span><button class="viewer-btn" onclick="closeMedViewer()">✕</button></div>
-      <button class="viewer-arrow prev" onclick="medViewerNav(-1,event)">‹</button>
+      <div class="viewer-top"><span id="medViewerCounter"></span><button class="viewer-btn" onclick="closeMedViewer()">${icon('x')}</button></div>
+      <button class="viewer-arrow prev" onclick="medViewerNav(-1,event)">${icon('chevronLeft')}</button>
       <div class="viewer-img" id="medViewerBody"></div>
-      <button class="viewer-arrow next" onclick="medViewerNav(1,event)">›</button>
+      <button class="viewer-arrow next" onclick="medViewerNav(1,event)">${icon('chevronRight')}</button>
       <div class="viewer-bottom"><span class="viewer-date" id="medViewerLabel"></span>
-        <a class="viewer-btn" id="medViewerOpen" target="_blank" rel="noopener" title="在 Drive 開啟（可放大）">↗</a></div>`;
+        <a class="viewer-btn" id="medViewerOpen" target="_blank" rel="noopener" title="在 Drive 開啟（可放大）">${icon('external')}</a></div>`;
     el.addEventListener('touchstart', e => { medTouchX = e.changedTouches[0].clientX; }, { passive:true });
     el.addEventListener('touchend', e => {
       if(medTouchX === null || e.target.tagName === 'VIDEO') { medTouchX = null; return; }
@@ -1460,7 +1759,7 @@ async function loadMedViewer(){
       ? `<video src="${url}" controls autoplay loop muted playsinline></video>`
       : `<img src="${url}" alt="">`;
   }catch(e){
-    body.innerHTML = `<div class="viewer-loading">❌ ${esc(e.message)}</div>`;
+    body.innerHTML = `<div class="viewer-loading">無法載入：${esc(e.message)}</div>`;
   }
 }
 function medViewerNav(dir, ev){
@@ -1478,18 +1777,6 @@ function closeMedViewer(){
 }
 
 // ============================ 相簿（Drive photos/） ============================
-function viewAlbum(){
-  return `
-  <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px">
-    <h1 style="font-size:20px">📷 Cody 相簿</h1>
-    <button class="btn small" style="margin:0;width:auto;padding:9px 16px" onclick="document.getElementById('albumUpload').click()">＋ 上傳</button>
-  </div>
-  <input type="file" id="albumUpload" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this)">
-  <div id="carouselHolder"></div>
-  <div class="muted" id="albumStatus" style="margin:4px 2px 12px">照片以原圖存放在共用 Drive 的 photos/ 資料夾，兩人都看得到</div>
-  <div id="albumGroups"></div>`;
-}
-
 // 相簿狀態
 let albumPhotos = [];
 let albumTimer = null;
@@ -1552,10 +1839,10 @@ async function uploadPhotos(input){
       });
     }
     input.value = '';
-    toast(`已上傳 ${files.length} 張照片 ☁️`);
+    toast(`已上傳 ${files.length} 張照片`);
     loadAlbum();
   }catch(e){
-    if(status) status.textContent = '❌ 上傳失敗：' + e.message;
+    if(status) status.textContent = '上傳失敗：' + e.message;
   }
 }
 async function loadAlbum(){
@@ -1619,7 +1906,7 @@ function buildAlbumGroups(){
       ${groups[k].map(idx => {
         const f = albumPhotos[idx];
         return `<button class="album-thumb" onclick="openViewer(${idx})">
-          ${f.thumbnailLink ? `<img src="${esc(thumbUrl(f,400))}" loading="lazy" alt="">` : '📷'}
+          ${f.thumbnailLink ? `<img src="${esc(thumbUrl(f,400))}" loading="lazy" alt="">` : icon('album')}
         </button>`;
       }).join('')}
     </div>`).join('');
@@ -1646,7 +1933,7 @@ async function loadViewerPhoto(){
     if($('#viewerImg') && albumPhotos[viewerIdx] === f)   // 使用者可能已切下一張
       $('#viewerImg').innerHTML = `<img src="${viewerURL}" alt="">`;
   }catch(e){
-    if($('#viewerImg')) $('#viewerImg').innerHTML = `<div class="viewer-loading">❌ ${esc(e.message)}</div>`;
+    if($('#viewerImg')) $('#viewerImg').innerHTML = `<div class="viewer-loading">無法載入：${esc(e.message)}</div>`;
   }
 }
 function viewerNav(dir, ev){
@@ -1683,133 +1970,18 @@ function viewerTouchEnd(e){
   viewerTouchX = null;
 }
 
-// ============================ 設定 ============================
-function viewSettings(){
-  const p = data.petInfo;
-  const mf = data.mainFood;
-  const defs = alive(data.careTasks.definitions);
-  return `
-  <h1 style="font-size:20px;margin:6px 0 12px">⚙️ 設定</h1>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">👤 記錄者</h3>
-    <div class="muted">目前這台裝置的記錄者身分</div>
-    <div class="chips" style="margin-top:8px">
-      ${USERS.map(u => `<button class="chip big ${me()===u?'on':''}" onclick="setUser('${u}')">${u}</button>`).join('')}
-    </div>
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">🌙 記錄日分界</h3>
-    <div class="muted">半夜才記錄當天狀況時，在這個時間之前記的都算「前一天」，
-      避免凌晨打勾被算成隔天。</div>
-    <label class="f">凌晨幾點後才算新的一天</label>
-    <select id="dayStartSel" onchange="saveDayStart(this.value)">
-      ${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${dayStartHour()===h?'selected':''}>${h === 0 ? '午夜 0 點（不調整）' : `凌晨 ${h} 點`}</option>`).join('')}
-    </select>
-    <div class="muted" style="margin-top:6px">現在記錄會算在：<b>${fmtDate(logicalToday())}</b></div>
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">🐱 寵物資料</h3>
-    <label class="f">大頭照</label>
-    <input type="file" accept="image/*" id="petPhotoInput" onchange="handlePetPhoto(this)">
-    <label class="f">名字</label>
-    <input id="petName" value="${esc(p.name)}">
-    <label class="f">生日</label>
-    <input id="petBirth" type="date" value="${esc(p.birthDate)}">
-    <label class="f">品種</label>
-    <input id="petBreed" value="${esc(p.breed)}">
-    <button class="btn small" onclick="savePetInfo()">儲存寵物資料</button>
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">🍚 主食乾糧</h3>
-    <div class="muted">換品牌／口味時在這裡更新，系統會自動記下換糧事件</div>
-    <label class="f">品牌</label>
-    <input id="mfBrand" value="${esc(mf.brand)}">
-    <label class="f">口味</label>
-    <input id="mfFlavor" value="${esc(mf.flavor)}">
-    <div class="row2">
-      <div><label class="f">每日餐數（餵食器）</label>
-        <input id="mfMeals" type="number" min="1" max="12" value="${mf.mealsPerDay}"></div>
-      <div><label class="f">每餐克數 (g)</label>
-        <input id="mfGrams" type="number" min="1" max="200" step="1" value="${mf.gramsPerMeal || 10}"></div>
-    </div>
-    <div class="muted">目前設定：每日 ${mf.mealsPerDay} 餐 × ${mf.gramsPerMeal || 10}g = <b>${(mf.mealsPerDay || 0) * (mf.gramsPerMeal || 10)}g/日</b>；餵罐頭當天關掉一餐 → ${Math.max(0, (mf.mealsPerDay || 0) - 1) * (mf.gramsPerMeal || 10)}g + 罐頭</div>
-    <button class="btn small" onclick="saveMainFood()">儲存主食設定</button>
-    ${(mf.history || []).length ? `<details><summary>換糧歷史（${mf.history.length}）</summary>
-      ${mf.history.slice().reverse().map(h => `<div class="muted" style="padding:4px 0">${fmtDate(h.changedAt)}｜${esc(h.brand)} ${esc(h.flavor)}</div>`).join('')}
-    </details>` : ''}
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">🥫 產品庫管理</h3>
-    <div class="muted">點產品可補外包裝照、改品牌口味或刪除（刪除不影響已記錄的紀錄）</div>
-    ${['can','treat'].map(cat => {
-      const items = alive(data.productLibrary).filter(p => p.category === cat);
-      if(!items.length) return '';
-      return `<div class="muted" style="margin:10px 0 4px;font-weight:500">${cat === 'can' ? '🥫 罐頭' : '🍖 零食'}（${items.length}）</div>
-      <div class="prod-grid">
-        ${items.map(p => `<button type="button" class="prod-card" onclick="openProductEditModal('${p.id}')">
-          ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="prod-noimg">${cat === 'can' ? '🥫' : '🍖'}</div>`}
-          <span>${esc(productLabel(p))}</span>
-        </button>`).join('')}
-      </div>`;
-    }).join('') || '<div class="muted" style="margin-top:8px">產品庫還是空的，記錄罐頭／零食時新增產品即可</div>'}
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">🧼 照護項目與週期</h3>
-    ${defs.map(d => `
-      <div class="care-def-row">
-        <input value="${esc(d.name)}" onchange="updateCareDef('${d.id}','name',this.value)">
-        <input type="number" min="1" value="${d.cycleDays}" onchange="updateCareDef('${d.id}','cycleDays',this.value)" title="週期天數">
-        <button onclick="deleteCareDef('${d.id}')">🗑️</button>
-      </div>`).join('')}
-    <div class="muted" style="margin-top:6px">中間欄位為提醒週期（天）</div>
-    <button class="btn small sec" onclick="addCareDef()">＋ 新增照護項目</button>
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">☁️ Google Drive 雙人同步</h3>
-    <div class="muted">Jerry 與 Phoebe 各自用自己的 Google 帳號登入，共同讀寫共用資料夾裡的 ${DATA_FILENAME}</div>
-    <label class="f">OAuth Client ID</label>
-    <input id="gClientId" placeholder="xxxxx.apps.googleusercontent.com" value="${esc(device.clientId || '')}">
-    <label class="f">共用資料夾 ID</label>
-    <input id="gFolderId" placeholder="Drive 資料夾網址 /folders/ 後面那串" value="${esc(device.folderId || '')}">
-    <button class="btn small" onclick="saveDriveSettings()">儲存同步設定</button>
-    <button class="btn small sec" onclick="connectAndSync()">🔄 登入並同步</button>
-    <div class="sync-status" id="syncStatus">${syncStatusText()}</div>
-    <details>
-      <summary>首次設定說明</summary>
-      <div class="muted" style="margin-top:6px">
-        1. 到 <b>Google Cloud Console</b> 建立專案，啟用 <b>Google Drive API</b>。<br>
-        2. 建立 <b>OAuth 用戶端 ID</b>（網頁應用程式），「已授權的 JavaScript 來源」加入本站網址（如 https://jerry-6969.github.io）。<br>
-        3. OAuth 同意畫面維持「測試中」，把 Jerry 和 Phoebe 的 Gmail 加入測試使用者。<br>
-        4. Jerry 在 Drive 建一個資料夾並分享給 Phoebe（編輯權限），把資料夾網址 /folders/ 後面的 ID 貼到上面。<br>
-        5. 兩人各自在自己手機上填入相同的 Client ID 與資料夾 ID，按「登入並同步」。
-      </div>
-    </details>
-  </div>
-
-  <div class="card set-block">
-    <h3 style="font-size:15px">💾 備份</h3>
-    <button class="btn small sec" onclick="exportJSON()">⬇️ 匯出 JSON 備份</button>
-    <button class="btn small sec" onclick="document.getElementById('importFile').click()">⬆️ 匯入 JSON（合併）</button>
-    <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importJSON(this)">
-    <button class="btn small danger" onclick="resetAll()">清除本機所有資料</button>
-  </div>
-
-  <div class="muted" style="text-align:center;margin-top:18px">Codyapp v1.0 · 為 Cody 而做 🐾</div>`;
-}
-
+// ============================ 設定動作 ============================
 function setUser(u){ device.user = u; saveDevice(); render(); toast(`記錄者：${u}`); autoSyncOnLoad(); }
 
 function savePetInfo(){
   data.petInfo.name = $('#petName').value.trim() || 'Cody';
   data.petInfo.birthDate = $('#petBirth').value || '2024-02-26';
   data.petInfo.breed = $('#petBreed').value.trim();
+  data.petInfo.sex = $('#petSex').value;
+  const nv = $('#petNeutered').value;
+  data.petInfo.neutered = nv === 'yes' ? true : (nv === 'no' ? false : null);
+  data.petInfo.clinic = $('#petClinic').value.trim();
+  data.petInfo.chartNo = $('#petChartNo').value.trim();
   data.petInfo.updatedAt = nowISO();
   saveData();
   toast('已儲存寵物資料');
@@ -1928,25 +2100,75 @@ function resetAll(){
 }
 
 // ============================ Modal 系統 ============================
+let modalCloseTimer = null;
 function openModal(html){
-  $('#modalBox').innerHTML = html;
+  clearTimeout(modalCloseTimer);
+  $('#modalBack').classList.remove('closing');
+  const box = $('#modalBox');
+  box.innerHTML = html;
+  box.scrollTop = 0;
+  box.style.transform = '';
   $('#modalBack').classList.add('show');
+  document.documentElement.classList.add('locked');
 }
-function closeModal(){
-  $('#modalBack').classList.remove('show');
-  $('#modalBox').innerHTML = '';
+function closeModal(immediate){
+  const back = $('#modalBack');
+  if(!back.classList.contains('show')) return;
+  document.documentElement.classList.remove('locked');
+  clearTimeout(modalCloseTimer);
+  const finish = () => {
+    back.classList.remove('show', 'closing');
+    const box = $('#modalBox');
+    box.innerHTML = ''; box.style.transform = ''; box.style.transition = '';
+  };
+  if(immediate === true){ finish(); return; }
+  back.classList.add('closing');
+  modalCloseTimer = setTimeout(finish, 200);
 }
+// 往下滑關閉表單（在最上面時才生效）
+(() => {
+  const box = $('#modalBox');
+  if(!box) return;
+  let y0 = null, dy = 0;
+  box.addEventListener('touchstart', e => {
+    y0 = box.scrollTop <= 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive:true });
+  box.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    box.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+  }, { passive:true });
+  box.addEventListener('touchend', () => {
+    if(y0 === null) return;
+    y0 = null;
+    box.style.transition = 'transform .2s ease';
+    if(dy > 110){
+      box.style.transform = 'translateY(100%)';
+      setTimeout(() => closeModal(true), 190);
+    }else{
+      box.style.transform = '';
+      setTimeout(() => { box.style.transition = ''; }, 210);
+    }
+  });
+})();
+window.addEventListener('beforeprint', () => {
+  if(currentView === 'vet' && !vetShowAllSyms){ vetShowAllSyms = true; render(); }
+});
+window.addEventListener('scroll', () => {
+  const t = $('#topbar');
+  if(t) t.classList.toggle('show', window.scrollY > 52);
+}, { passive:true });
 $('#modalBack') && document.addEventListener('click', e => {
   if(e.target === $('#modalBack')) closeModal();
 });
 function modalHead(title){
-  return `<h3>${title}<button class="x" onclick="closeModal()">✕</button></h3>`;
+  return `<div class="sheet-h"><h3>${title}</h3><button class="x" onclick="closeModal()" aria-label="關閉">${icon('x')}</button></div>`;
 }
 function chipGroupHtml(name, options, selected, multi = false){
   return `<div class="chips" data-chips="${name}" data-multi="${multi ? 1 : 0}">
     ${Object.entries(options).map(([k,l]) =>
       `<button type="button" class="chip ${ (multi ? (selected||[]).includes(k) : selected === k) ? 'on' : ''}"
-        data-val="${k}" onclick="toggleChip(this)">${l}</button>`).join('')}
+        data-val="${esc(k)}" onclick="toggleChip(this)">${esc(l)}</button>`).join('')}
   </div>`;
 }
 function toggleChip(btn){
@@ -1980,8 +2202,7 @@ function chipValue(name){
   return on ? on.dataset.val : null;
 }
 
-// ============================ 罐頭／零食 ============================
-// 多品牌輪流餵：快選清單依「最近餵食時間」排序，常餵/剛餵的一眼可見
+// ============================ 產品庫（舊資料，供食物建議） ============================
 function lastFedAt(productId){
   let last = '';
   for(const f of alive(data.feedings))
@@ -1994,116 +2215,6 @@ function productsByRecentUse(category){
     .map(p => ({ p, t: lastFedAt(p.id) }))
     .sort((a, b) => (a.t < b.t ? 1 : (a.t > b.t ? -1 : 0)))
     .map(x => x.p);
-}
-function lastFedText(productId){
-  const t = lastFedAt(productId);
-  if(!t) return '沒餵過';
-  const days = Math.floor((Date.now() - new Date(t).getTime()) / 86400000);
-  return days <= 0 ? '今天餵過' : `上次 ${days} 天前`;
-}
-
-let feedingCategory = 'can';
-function openFeedingModal(category){
-  feedingCategory = category;
-  const label = category === 'can' ? '🥫 記錄罐頭' : '🍖 記錄零食';
-  const lib = productsByRecentUse(category);
-  openModal(`
-    ${modalHead(label)}
-    <label class="f">選擇產品（最近餵過的排前面）</label>
-    ${lib.length ? `<div class="prod-grid" data-chips="feedProduct" data-multi="0">
-      ${lib.map(p => `<button type="button" class="prod-card" data-val="${p.id}" onclick="toggleChip(this)">
-        ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="prod-noimg">${category === 'can' ? '🥫' : '🍖'}</div>`}
-        <span>${esc(productLabel(p))}</span>
-        <span class="prod-last">${lastFedText(p.id)}</span>
-      </button>`).join('')}
-    </div>` : '<div class="muted">產品庫還是空的，先新增第一個產品吧</div>'}
-    <button class="btn small sec" type="button" onclick="toggleNewProduct()">＋ 新增產品</button>
-    <div id="newProductBox" style="display:${lib.length ? 'none' : 'block'}">
-      <label class="f">📷 外包裝照片（拍照或從相簿選，之後就能看圖快選）</label>
-      <input type="file" accept="image/*" id="npPhoto">
-      <div class="row2">
-        <div><label class="f">品牌（選填）</label><input id="npBrand"></div>
-        <div><label class="f">口味（選填）</label><input id="npFlavor"></div>
-      </div>
-      <label class="f">主要蛋白質（可複選）</label>
-      ${chipGroupHtml('npProteins', Object.fromEntries(PROTEINS.map(p => [p,p])), [], true)}
-      <label class="f">成分備註</label>
-      <input id="npIngredients" placeholder="例：無穀、含南瓜">
-    </div>
-    <label class="f">日期時間</label>
-    <input type="datetime-local" id="feedTime" value="${localInputNow()}">
-    <label class="f">賞臉評分（現在不知道可以留空，晚點在首頁一鍵補）</label>
-    ${chipGroupHtml('feedRating', RATINGS, null)}
-    ${category === 'can' ? `
-    <label class="f" style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)">
-      <input type="checkbox" id="feedReplace" style="width:20px;height:20px"> 取代一餐乾糧（關掉餵食器一餐）
-    </label>` : ''}
-    <label class="f">備註</label>
-    <input id="feedNotes" placeholder="選填">
-    <button class="btn" onclick="saveFeeding()">儲存${category === 'can' ? '罐頭' : '零食'}紀錄</button>
-  `);
-}
-function toggleNewProduct(){
-  const box = $('#newProductBox');
-  box.style.display = box.style.display === 'none' ? 'block' : 'none';
-}
-function openProductEditModal(id){
-  const p = productById(id);
-  if(!p) return;
-  const catLabel = p.category === 'can' ? '罐頭' : '零食';
-  openModal(`
-    ${modalHead(`✏️ 編輯${catLabel}產品`)}
-    <label class="f">📷 外包裝照片</label>
-    <div id="epPhotoPreview" class="ep-photo">
-      ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="prod-noimg" style="width:100px">${p.category === 'can' ? '🥫' : '🍖'}</div>`}
-    </div>
-    <input type="file" accept="image/*" id="epPhoto" onchange="previewEpPhoto(this)">
-    <div class="muted">選新照片會取代舊的；不選則保留原照片</div>
-    <div class="row2">
-      <div><label class="f">品牌</label><input id="epBrand" value="${esc(p.brand || '')}"></div>
-      <div><label class="f">口味</label><input id="epFlavor" value="${esc(p.flavor || '')}"></div>
-    </div>
-    <label class="f">主要蛋白質（可複選）</label>
-    ${chipGroupHtml('epProteins', Object.fromEntries(PROTEINS.map(x => [x,x])), p.proteins || [], true)}
-    <label class="f">成分備註</label>
-    <input id="epIngredients" value="${esc(p.ingredients || '')}">
-    <button class="btn" onclick="saveProductEdit('${id}')">儲存變更</button>
-    <button class="btn sec danger" onclick="deleteProduct('${id}')">🗑️ 刪除此產品</button>
-  `);
-}
-function previewEpPhoto(input){
-  const file = input.files && input.files[0];
-  if(!file) return;
-  const url = URL.createObjectURL(file);
-  const box = $('#epPhotoPreview');
-  if(box) box.innerHTML = `<img src="${url}" alt="">`;
-}
-async function saveProductEdit(id){
-  const p = productById(id);
-  if(!p) return;
-  const photoFile = $('#epPhoto') && $('#epPhoto').files[0];
-  if(photoFile){
-    try{ p.photo = await fileToResizedDataURL(photoFile, 400, 0.8); }
-    catch(e){ alert('照片讀取失敗，請重試'); return; }
-  }
-  p.brand = $('#epBrand').value.trim();
-  p.flavor = $('#epFlavor').value.trim();
-  p.proteins = chipValue('epProteins') || [];
-  p.ingredients = $('#epIngredients').value.trim();
-  p.updatedAt = nowISO();
-  saveData();
-  closeModal();
-  toast('已更新產品');
-}
-function deleteProduct(id){
-  const p = productById(id);
-  if(!p) return;
-  if(!confirm(`確定刪除產品「${productLabel(p)}」？\n（已記錄的餵食紀錄仍會保留顯示，只是不再出現在快選清單）`)) return;
-  p.deleted = true;
-  p.updatedAt = nowISO();
-  saveData();
-  closeModal();
-  toast('已刪除產品');
 }
 function fileToResizedDataURL(file, maxSize, quality){
   return new Promise((resolve, reject) => {
@@ -2121,105 +2232,6 @@ function fileToResizedDataURL(file, maxSize, quality){
     img.src = URL.createObjectURL(file);
   });
 }
-async function saveFeeding(){
-  let productId = chipValue('feedProduct');
-  const npBrand = $('#npBrand') ? $('#npBrand').value.trim() : '';
-  const npFlavor = $('#npFlavor') ? $('#npFlavor').value.trim() : '';
-  const npPhotoFile = $('#npPhoto') && $('#npPhoto').files[0];
-  const newBoxVisible = $('#newProductBox') && $('#newProductBox').style.display !== 'none';
-
-  if(newBoxVisible && (npBrand || npFlavor || npPhotoFile)){
-    let photo = '';
-    if(npPhotoFile){
-      try{ photo = await fileToResizedDataURL(npPhotoFile, 400, 0.8); }
-      catch(e){ alert('照片讀取失敗，請重試'); return; }
-    }
-    const prod = {
-      id: uid(), category: feedingCategory, brand: npBrand, flavor: npFlavor,
-      proteins: chipValue('npProteins') || [], ingredients: $('#npIngredients').value.trim(),
-      photo,
-      updatedAt: nowISO()
-    };
-    data.productLibrary.push(prod);
-    productId = prod.id;
-  }
-  if(!productId){ alert('請選擇產品，或拍外包裝／填品牌新增產品'); return; }
-
-  const timeVal = $('#feedTime').value;
-  data.feedings.push({
-    id: uid(),
-    timestamp: timeVal ? new Date(timeVal).toISOString() : nowISO(),
-    productId,
-    rating: chipValue('feedRating') || '',
-    replacedLastMeal: !!($('#feedReplace') && $('#feedReplace').checked),
-    notes: $('#feedNotes').value.trim(),
-    recordedBy: me(),
-    updatedAt: nowISO()
-  });
-  saveData();
-  closeModal();
-  toast('已記錄 🎉');
-}
-
-// 編輯既有餵食紀錄（開罐頭先記，晚點回來補評分／改品項時間）
-function openFeedingEditModal(id){
-  const f = (data.feedings || []).find(x => x.id === id);
-  if(!f) return;
-  const prod = productById(f.productId);
-  const category = (prod && prod.category) || 'can';
-  const lib = productsByRecentUse(category);
-  const localVal = (() => {
-    const d = new Date(f.timestamp), p = n => String(n).padStart(2,'0');
-    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  })();
-  openModal(`
-    ${modalHead(`✏️ 編輯${category === 'can' ? '罐頭' : '零食'}紀錄`)}
-    <label class="f">產品</label>
-    <div class="prod-grid" data-chips="efProduct" data-multi="0">
-      ${lib.map(p => `<button type="button" class="prod-card ${p.id === f.productId ? 'on' : ''}" data-val="${p.id}" onclick="toggleChip(this)">
-        ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="prod-noimg">${category === 'can' ? '🥫' : '🍖'}</div>`}
-        <span>${esc(productLabel(p))}</span>
-      </button>`).join('')}
-    </div>
-    <label class="f">日期時間</label>
-    <input type="datetime-local" id="efTime" value="${localVal}">
-    <label class="f">賞臉評分</label>
-    ${chipGroupHtml('efRating', RATINGS, f.rating || null)}
-    ${category === 'can' ? `
-    <label class="f" style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)">
-      <input type="checkbox" id="efReplace" style="width:20px;height:20px" ${f.replacedLastMeal ? 'checked' : ''}> 取代一餐乾糧（關掉餵食器一餐）
-    </label>` : ''}
-    <label class="f">備註</label>
-    <input id="efNotes" value="${esc(f.notes || '')}" placeholder="選填">
-    <button class="btn" onclick="saveFeedingEdit('${id}')">儲存變更</button>
-    <button class="btn sec danger" onclick="deleteFeedingFromEdit('${id}')">🗑️ 刪除這筆紀錄</button>
-  `);
-}
-function saveFeedingEdit(id){
-  const f = (data.feedings || []).find(x => x.id === id);
-  if(!f) return;
-  const pid = chipValue('efProduct');
-  if(pid) f.productId = pid;
-  const timeVal = $('#efTime').value;
-  if(timeVal) f.timestamp = new Date(timeVal).toISOString();
-  f.rating = chipValue('efRating') || '';
-  if($('#efReplace')) f.replacedLastMeal = $('#efReplace').checked;
-  f.notes = $('#efNotes').value.trim();
-  f.updatedAt = nowISO();
-  saveData();
-  closeModal();
-  toast('已更新紀錄');
-}
-function deleteFeedingFromEdit(id){
-  if(!confirm('確定刪除這筆餵食紀錄？')) return;
-  const f = (data.feedings || []).find(x => x.id === id);
-  if(!f) return;
-  f.deleted = true;
-  f.updatedAt = nowISO();
-  saveData();
-  closeModal();
-  toast('已刪除');
-}
 
 // ============================ 症狀 ============================
 // 症狀表單：新增與編輯共用（editingSymptomId 有值＝編輯既有紀錄）
@@ -2234,45 +2246,423 @@ function openSymptomEditModal(id){
   const s = (data.symptoms || []).find(x => x.id === id);
   if(s) openSymptomForm(s);
 }
+// 「可能相關的食物」建議：以前填過的、產品庫裡的罐頭、目前主食
+function foodSuggestions(){
+  const out = [];
+  alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1))
+    .forEach(s => (s.relatedFoods || []).forEach(f => out.push(f)));
+  productsByRecentUse('can').concat(productsByRecentUse('treat')).forEach(p => {
+    const t = `${p.brand || ''} ${p.flavor || ''}`.trim();
+    if(t) out.push(t);
+  });
+  const mf = data.mainFood || {};
+  if(mf.brand || mf.flavor) out.push(`${`${mf.brand || ''} ${mf.flavor || ''}`.trim()} 乾糧`);
+  return [...new Set(out.map(x => x.trim()).filter(Boolean))].slice(0, 10);
+}
+function foodChipsHtml(selected){
+  const opts = [...new Set([...selected, ...foodSuggestions()])];
+  if(!opts.length) return '';
+  return `<div class="chips" data-chips="symFoods" data-multi="1" style="margin-bottom:8px">${opts.map(f =>
+    `<button type="button" class="chip sm ${selected.includes(f) ? 'on' : ''}" data-val="${esc(f)}" onclick="toggleChip(this)">${esc(f)}</button>`).join('')}</div>`;
+}
 function openSymptomForm(s, presetType){
   editingSymptomId = s ? s.id : null;
   keptSymPhotos = s ? [...(s.photos || [])] : [];
   const type = s ? s.type : (presetType || null);
   openModal(`
-    ${modalHead(s ? '✏️ 編輯症狀' : '🤒 記錄症狀')}
-    <label class="f">症狀類型</label>
-    ${chipGroupHtml('symType', { ...SYMPTOM_TYPES, other:'✏️ 其他（自己寫）' }, type)}
+    ${modalHead(s ? '編輯症狀' : '記錄症狀')}
+    <label class="f" style="margin-top:10px">症狀</label>
+    ${chipGroupHtml('symType', { ...SYMPTOM_TYPES, other:'其他（自己寫）' }, type)}
     <div id="symOtherBox" style="display:${type === 'other' ? 'block' : 'none'}">
       <label class="f">實際狀況</label>
-      <input id="symOther" value="${esc(s ? (s.customType || '') : '')}" placeholder="例如：打噴嚏、走路一跛一跛、眼睛分泌物多">
+      <input id="symOther" value="${esc(s ? (s.customType || '') : '')}" placeholder="例如：大便流血、打噴嚏">
     </div>
     <div id="vomitContentBox" style="display:${type === 'vomit' ? 'block' : 'none'}">
-      <label class="f">嘔吐內容物</label>
+      <label class="f">吐了什麼</label>
       ${chipGroupHtml('vomitContent', VOMIT_CONTENTS, s ? (s.vomitContent || null) : null)}
     </div>
     <div id="urineContentBox" style="display:${type === 'urine' ? 'block' : 'none'}">
-      <label class="f">排尿異常狀況</label>
+      <label class="f">排尿狀況</label>
       ${chipGroupHtml('urineContent', URINE_CONTENTS, s ? (s.urineContent || null) : null)}
     </div>
-    <label class="f">📷 照片（可拍照或從相簿選，最多 3 張，給醫生對照用）</label>
-    <div id="symKeptPhotos" class="sym-preview"></div>
-    <input type="file" accept="image/*" multiple id="symPhotos" onchange="previewSymPhotos(this)">
+    <label class="f">可能相關的食物</label>
+    ${foodChipsHtml(s ? (s.relatedFoods || []) : [])}
+    <input id="symFoodNew" placeholder="其他食物，多個用「、」隔開">
+    <label class="f">照片（最多 3 張，給醫生對照）</label>
+    <div id="symKeptPhotos" class="sym-preview" style="margin:0 0 8px"></div>
+    <label class="photo-pick">${icon('camera')}拍照或選照片<input type="file" accept="image/*" multiple id="symPhotos" onchange="previewSymPhotos(this)"></label>
     <div id="symPhotoPreview" class="sym-preview"></div>
-    <label class="f">日期時間</label>
+    <label class="f">時間</label>
     <input type="datetime-local" id="symTime" value="${s ? toLocalInput(s.timestamp) : localInputNow()}">
     <label class="f">備註</label>
-    <input id="symNotes" value="${esc(s ? (s.notes || '') : '')}" placeholder="選填，例如：吐完精神還好">
-    <button class="btn" onclick="saveSymptom()">${s ? '儲存變更' : '儲存症狀紀錄'}</button>
-    ${s ? `<button class="btn sec danger" onclick="deleteSymptomFromEdit('${s.id}')">🗑️ 刪除這筆紀錄</button>` : ''}
+    <textarea id="symNotes" rows="2" placeholder="選填，例如：吐完精神還好">${esc(s ? (s.notes || '') : '')}</textarea>
+    <button class="btn" onclick="saveSymptom()">${s ? '儲存變更' : '儲存'}</button>
+    ${s ? `<button class="btn danger" onclick="deleteSymptomFromEdit('${s.id}')">${icon('trash')}刪除這筆紀錄</button>` : ''}
   `);
   renderKeptSymPhotos();
 }
+async function saveSymptom(){
+  const type = chipValue('symType');
+  if(!type){ alert('請選擇症狀'); return; }
+  const customType = type === 'other' ? ($('#symOther').value || '').trim() : '';
+  if(type === 'other' && !customType){ alert('請寫一下實際狀況'); $('#symOther').focus(); return; }
+  const timeVal = $('#symTime').value;
+  const room = Math.max(0, 3 - keptSymPhotos.length);
+  const files = $('#symPhotos') ? [...($('#symPhotos').files || [])].slice(0, room) : [];
+  const photos = [];
+  for(const file of files){
+    try{
+      const photoId = uid();
+      // 小縮圖存進同步資料（離線也看得到、Phoebe 同步後立刻看得到）
+      photos.push({ id:photoId, thumb: await fileToResizedDataURL(file, 220, 0.7), fileId:'' });
+      // 原圖暫存本機，連線後自動上傳 Drive（不塞進 cody-data.json 以免膨脹）
+      queuePendingPhoto(photoId, await fileToResizedDataURL(file, 1600, 0.82));
+    }catch(e){ console.error('照片處理失敗', e); }
+  }
+  const typed = ($('#symFoodNew').value || '').split(/[、,，\n]/).map(x => x.trim()).filter(Boolean);
+  const relatedFoods = [...new Set([...(chipValue('symFoods') || []), ...typed])];
+  const fields = {
+    timestamp: timeVal ? new Date(timeVal).toISOString() : nowISO(),
+    type,
+    vomitContent: type === 'vomit' ? (chipValue('vomitContent') || '') : '',
+    urineContent: type === 'urine' ? (chipValue('urineContent') || '') : '',
+    customType,
+    relatedFoods,
+    notes: $('#symNotes').value.trim(),
+    updatedAt: nowISO()
+  };
+  const existing = editingSymptomId && (data.symptoms || []).find(x => x.id === editingSymptomId);
+  if(existing){
+    // 被移除的舊照片：一併清掉本機待上傳的原圖
+    const keptIds = new Set(keptSymPhotos.map(ph => ph.id));
+    (existing.photos || []).forEach(ph => { if(!keptIds.has(ph.id)) dropPendingPhoto(ph.id); });
+    Object.assign(existing, fields, { photos: [...keptSymPhotos, ...photos] });
+  }else{
+    data.symptoms.push({ id: uid(), ...fields, photos, recordedBy: me() });
+  }
+  editingSymptomId = null;
+  keptSymPhotos = [];
+  saveData();
+  closeModal();
+  toast(existing ? '已更新' : (photos.length ? `已記錄（${photos.length} 張照片）` : '已記錄'));
+  if(photos.length) uploadPendingPhotos();
+}
+
+// ============================ 照護（一次勾多項） ============================
+let careSel = new Set();
+function openCareModal(preselectId){
+  careSel = new Set(preselectId ? [preselectId] : []);
+  const defs = alive(data.careTasks.definitions);
+  openModal(`
+    ${modalHead('記錄照護')}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 0">
+      <span class="sheet-note" style="margin:0">勾選做了的項目，一次存好</span>
+      <button class="link-btn" onclick="careSelectAll()">全選</button>
+    </div>
+    <div class="check-list">
+      ${defs.map(d => {
+        const s = careStatus(d);
+        return `<button type="button" class="check-row ${careSel.has(d.id) ? 'on' : ''}" data-care="${d.id}" onclick="toggleCareSel('${d.id}')">
+          <span class="box">${icon('check')}</span>
+          <span class="ico green">${icon(careIcon(d))}</span>
+          <span class="cr-main"><span class="cr-t">${esc(d.name)}</span><br>
+            <span class="cr-s ${s.cls}">${s.days === null ? '還沒記錄過' : `上次 ${s.days} 天前`} · 每 ${d.cycleDays} 天</span></span>
+        </button>`;
+      }).join('')}
+    </div>
+    <label class="f">時間</label>
+    <input type="datetime-local" id="careTime" value="${localInputNow()}">
+    <label class="f">備註</label>
+    <input id="careNotes" placeholder="選填">
+    <button class="btn" id="careSaveBtn" onclick="saveCareLog()"></button>
+  `);
+  updateCareBtn();
+}
+function toggleCareSel(id){
+  if(careSel.has(id)) careSel.delete(id); else careSel.add(id);
+  const el = document.querySelector(`[data-care="${id}"]`);
+  if(el) el.classList.toggle('on', careSel.has(id));
+  updateCareBtn();
+}
+function careSelectAll(){
+  const defs = alive(data.careTasks.definitions);
+  const all = defs.every(d => careSel.has(d.id));
+  careSel = new Set(all ? [] : defs.map(d => d.id));
+  document.querySelectorAll('[data-care]').forEach(el => el.classList.toggle('on', careSel.has(el.dataset.care)));
+  updateCareBtn();
+}
+function updateCareBtn(){
+  const b = $('#careSaveBtn');
+  if(!b) return;
+  b.innerHTML = careSel.size ? `${icon('check')}完成 ${careSel.size} 項` : '勾選做了的項目';
+  b.classList.toggle('off', !careSel.size);
+}
+function saveCareLog(){
+  if(!careSel.size){ alert('請勾選做了的項目'); return; }
+  const timeVal = $('#careTime').value;
+  const ts = timeVal ? new Date(timeVal).toISOString() : nowISO();
+  const notes = $('#careNotes').value.trim();
+  const ids = alive(data.careTasks.definitions).map(d => d.id).filter(id => careSel.has(id));
+  ids.forEach(taskId => data.careTasks.logs.push({
+    id: uid(), taskId, timestamp: ts, notes, recordedBy: me(), updatedAt: nowISO()
+  }));
+  careSel = new Set();
+  saveData();
+  closeModal();
+  toast(`${ids.map(careName).join('、')} 完成`);
+}
+// 紀錄頁點「照護」：看這一天記了哪些，記錯可以刪
+function openCareDayModal(dayKey){
+  const logs = alive(data.careTasks.logs).filter(l => logicalDayKey(l.timestamp) === dayKey)
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  if(!logs.length){ closeModal(); return; }
+  openModal(`${modalHead(`${fmtMD(dayKey)}的照護`)}
+    <div class="list" style="margin-top:10px">${logs.map(l => {
+      const def = (data.careTasks.definitions || []).find(d => d.id === l.taskId) || { id:l.taskId, name:l.taskId };
+      return `<div class="row"><span class="ico green">${icon(careIcon(def))}</span>
+        <div class="row-main"><div class="row-t">${esc(def.name)}</div>
+          <div class="row-s">${fmtHM(l.timestamp)}${l.recordedBy ? ' · ' + esc(l.recordedBy) : ''}${l.notes ? ' · ' + esc(l.notes) : ''}</div></div>
+        <button class="row-r" style="color:var(--danger)" onclick="deleteCareLog('${l.id}','${dayKey}')" aria-label="刪除">${icon('trash')}</button></div>`;
+    }).join('')}</div>`);
+}
+function deleteCareLog(id, dayKey){
+  const l = (data.careTasks.logs || []).find(x => x.id === id);
+  if(!l || !confirm(`刪除這筆「${careName(l.taskId)}」？`)) return;
+  l.deleted = true; l.updatedAt = nowISO();
+  saveData();
+  toast('已刪除');
+  openCareDayModal(dayKey);
+}
+
+// ============================ 舊版罐頭紀錄（只看、可刪） ============================
+function openFeedDayModal(dayKey){
+  const feeds = alive(data.feedings).filter(f => logicalDayKey(f.timestamp) === dayKey);
+  if(!feeds.length){ closeModal(); return; }
+  openModal(`${modalHead(`${fmtMD(dayKey)}的罐頭`)}
+    <div class="sheet-note">舊版的餵食紀錄，保留給看診時參考</div>
+    <div class="list">${feeds.map(f => {
+      const p = productById(f.productId);
+      return `<div class="row">${p && p.photo ? `<img src="${p.photo}" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">` : `<span class="ico amber">${icon('food')}</span>`}
+        <div class="row-main"><div class="row-t">${esc(productLabel(p))}</div>
+          <div class="row-s">${fmtHM(f.timestamp)}${f.rating ? ' · ' + RATINGS[f.rating] : ''}${f.recordedBy ? ' · ' + esc(f.recordedBy) : ''}</div></div>
+        <button class="row-r" style="color:var(--danger)" onclick="if(deleteRecord('feedings','${f.id}')) openFeedDayModal('${dayKey}')" aria-label="刪除">${icon('trash')}</button></div>`;
+    }).join('')}</div>`);
+}
+
+// ============================ 體重 ============================
+function openWeightModal(id){
+  const w0 = id ? alive(data.weights).find(x => x.id === id) : null;
+  const last = latestWeight();
+  openModal(`
+    ${modalHead(w0 ? '編輯體重' : '記錄體重')}
+    <label class="f" style="margin-top:10px">體重</label>
+    <div class="unit-in"><input type="number" id="wtKg" step="0.01" min="0" inputmode="decimal" value="${w0 ? w0.kg : ''}" placeholder="${last ? `上次 ${last.kg}` : '例：4.5'}"><span>kg</span></div>
+    <label class="f">日期</label>
+    <input type="date" id="wtDate" value="${w0 ? w0.date : todayInput()}">
+    <button class="btn" onclick="saveWeight(${w0 ? `'${w0.id}'` : ''})">儲存</button>
+    ${w0 ? `<button class="btn danger" onclick="if(deleteRecord('weights','${w0.id}')) closeModal()">${icon('trash')}刪除</button>` : ''}
+  `);
+  if(!w0) setTimeout(() => { const el = $('#wtKg'); if(el) el.focus(); }, 300);
+}
+function saveWeight(id){
+  const kg = parseFloat($('#wtKg').value);
+  if(!kg || kg <= 0){ alert('請輸入體重'); return; }
+  const fields = { date: $('#wtDate').value || todayInput(), kg: Math.round(kg * 100) / 100, updatedAt: nowISO() };
+  const w0 = id && (data.weights || []).find(x => x.id === id);
+  if(w0) Object.assign(w0, fields);
+  else data.weights.push({ id: uid(), ...fields, recordedBy: me() });
+  saveData();
+  closeModal();
+  toast(w0 ? '已更新體重' : '已記錄體重');
+}
+
+// ============================ 就診（新增／編輯） ============================
+let editingMedId = null;
+function openMedicalModal(){ openMedicalForm(null); }
+function openMedicalForm(id){
+  const m = id ? alive(data.medical).find(x => x.id === id) : null;
+  editingMedId = m ? m.id : null;
+  const date = m ? m.date : todayInput();
+  // 可關聯的症狀：就診日前 60 天內，加上已關聯的
+  const since = new Date(dkDate(date).getTime() - 60 * 86400000).toISOString();
+  const until = new Date(dkDate(date).getTime() + 86400000).toISOString();
+  const linked = new Set(m ? (m.linkedSymptoms || []) : []);
+  const cand = alive(data.symptoms).filter(s => linked.has(s.id) || (s.timestamp >= since && s.timestamp <= until))
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  const symOpts = Object.fromEntries(cand.map(s => [s.id, `${fmtSlash(s.timestamp)} ${symptomText(s)}`]));
+  const att = m ? (m.attachments || []).length : 0;
+  openModal(`
+    ${modalHead(m ? '編輯就診' : '記錄就診')}
+    <div class="row2">
+      <div><label class="f" style="margin-top:10px">日期</label><input type="date" id="medDate" value="${date}"></div>
+      <div><label class="f" style="margin-top:10px">標題</label><input id="medTitle" value="${esc(m ? (m.title || '') : '')}" placeholder="例：年度健檢"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">開始時間</label><input type="time" id="medTime" value="${m ? (m.time || '') : ''}"></div>
+      <div><label class="f">結束時間</label><input type="time" id="medTimeEnd" value="${m ? (m.timeEnd || '') : ''}"></div>
+    </div>
+    <label class="f">就診原因</label>
+    <input id="medReason" value="${esc(m ? (m.reason || '') : '')}" placeholder="例：拉肚子、年度健檢">
+    <label class="f">醫院／醫師</label>
+    <input id="medClinic" value="${esc(m ? (m.clinic || '') : '')}" placeholder="例：上群動物醫院 吳醫師">
+    ${cand.length ? `<label class="f">關聯的症狀</label>${chipGroupHtml('medSyms', symOpts, [...linked], true)}` : ''}
+    <label class="f">檢查結果與診斷</label>
+    <textarea id="medDiagnosis" rows="4">${esc(m ? (m.diagnosis || '') : '')}</textarea>
+    <label class="f">處置／用藥</label>
+    <textarea id="medTreatment" rows="2">${esc(m ? (m.treatment || '') : '')}</textarea>
+    <label class="f">檢驗數值</label>
+    <div id="labRows"></div>
+    <button class="btn tint small" type="button" onclick="addLabRow()">${icon('plus')}新增一項</button>
+    <div class="row2">
+      <div><label class="f">費用</label><input type="number" id="medCost" inputmode="numeric" value="${m && m.cost != null ? m.cost : ''}"></div>
+      <div><label class="f">下次回診</label><input type="date" id="medNextDue" value="${m ? (m.nextDue || '') : ''}"></div>
+    </div>
+    ${att ? `<div class="sheet-note" style="margin-top:14px">${icon('clip')} 這筆有 ${att} 個影像與檔案，編輯時會保留</div>` : ''}
+    <button class="btn" onclick="saveMedical()">${m ? '儲存變更' : '儲存'}</button>
+    ${m ? `<button class="btn danger" onclick="if(deleteRecord('medical','${m.id}')) closeModal()">${icon('trash')}刪除這筆就診</button>` : ''}
+  `);
+  const labs = m ? Object.entries(m.labValues || {}) : [];
+  if(labs.length) labs.forEach(([k, v]) => addLabRow(k, v)); else addLabRow();
+}
+function addLabRow(k, v){
+  const row = document.createElement('div');
+  row.className = 'kv-row';
+  row.innerHTML = `<input placeholder="項目（BUN）" class="lab-k" value="${esc(k || '')}">
+                   <input placeholder="數值" type="number" step="any" inputmode="decimal" class="lab-v" value="${v == null ? '' : esc(v)}">
+                   <button type="button" onclick="this.parentElement.remove()" aria-label="移除">${icon('x')}</button>`;
+  $('#labRows').appendChild(row);
+}
+function saveMedical(){
+  const labValues = {};
+  document.querySelectorAll('#labRows .kv-row').forEach(r => {
+    const k = r.querySelector('.lab-k').value.trim();
+    const v = r.querySelector('.lab-v').value;
+    if(k && v !== '') labValues[k] = parseFloat(v);
+  });
+  const cost = $('#medCost').value;
+  const fields = {
+    date: $('#medDate').value || todayInput(),
+    title: $('#medTitle').value.trim(),
+    time: $('#medTime').value || '',
+    timeEnd: $('#medTimeEnd').value || '',
+    reason: $('#medReason').value.trim(),
+    clinic: $('#medClinic').value.trim(),
+    diagnosis: $('#medDiagnosis').value.trim(),
+    treatment: $('#medTreatment').value.trim(),
+    labValues,
+    linkedSymptoms: chipValue('medSyms') || [],
+    cost: cost === '' ? null : parseFloat(cost),
+    nextDue: $('#medNextDue').value || '',
+    updatedAt: nowISO()
+  };
+  const m = editingMedId && (data.medical || []).find(x => x.id === editingMedId);
+  if(m) Object.assign(m, fields);
+  else data.medical.push({ id: uid(), ...fields, photoUrls: [], attachments: [], recordedBy: me() });
+  editingMedId = null;
+  saveData();
+  closeModal();
+  toast(m ? '已更新就診紀錄' : '已記錄就診');
+}
+
+// 一筆就診有多份報告：打包成一個 ZIP
+async function downloadMedReports(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const reps = medReportsOf(m).filter(a => a.fileId || driveIdFromUrl(a.url));
+  if(!reps.length) return;
+  if(reps.length === 1) return downloadMedReport(id);
+  const base = `Cody_${(m.date || '').replace(/-/g, '')}_${safeFileName(medTitle(m))}報告`;
+  openModal(`${modalHead('下載報告')}
+    <div class="sheet-note">${reps.length} 份 PDF 打包成一個 ZIP</div>
+    <div id="pkgProgress" style="margin:14px 2px 4px;font-weight:600">準備中…</div>`);
+  try{
+    await getAccessToken();
+    const files = [];
+    for(const a of reps){
+      files.push({ name: `${base}/${safeFileName(a.filename || (a.label || '報告') + '.pdf')}`,
+                   data: await driveFileBytes(a.fileId || driveIdFromUrl(a.url)) });
+      const el = $('#pkgProgress'); if(el) el.textContent = `下載中 ${files.length} / ${reps.length}`;
+    }
+    saveBlobWithFallback(makeZip(files), `${base}.zip`, '下載報告');
+  }catch(e){
+    downloadFailedModal('下載報告', e, reps);
+  }
+}
+
+// ============================ 圖表 ============================
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function afterRender(){
+  if(currentView === 'album') loadAlbum();
+  if(typeof Chart === 'undefined') return;   // 離線且 CDN 未載入時，略過圖表、其餘功能照常
+  const accent = cssVar('--blue') || '#3B6FB6', gridCol = cssVar('--sep') || '#ddd', tickCol = cssVar('--text2') || '#888';
+  if(Chart.defaults){
+    if(Chart.defaults.font) Chart.defaults.font.family = cssVar('--font') || 'sans-serif';
+    Chart.defaults.color = tickCol;
+  }
+  const baseOpts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ y:{ grid:{ color:gridCol }, border:{ display:false }, ticks:{ color:tickCol, maxTicksLimit:5 } },
+             x:{ grid:{ display:false }, border:{ display:false }, ticks:{ color:tickCol } } }
+  };
+  const weights = alive(data.weights).sort((a,b) => (a.date < b.date ? -1 : 1));
+  const el = document.getElementById('vetWeightChart');
+  if(el && weights.length >= 2){
+    const ctx = el.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 170);
+    grad.addColorStop(0, accent + '33'); grad.addColorStop(1, accent + '00');
+    charts.push(new Chart(el, {
+      type:'line',
+      data:{ labels: weights.map(w => fmtSlash(w.date)),
+        datasets:[{ data: weights.map(w => w.kg), borderColor: accent, backgroundColor: grad, fill:true,
+          tension:.35, borderWidth:2.5, pointRadius:4, pointBackgroundColor: accent, pointBorderColor: cssVar('--card') || '#fff', pointBorderWidth:2 }] },
+      options:{ ...baseOpts, animation:false, scales:{ ...baseOpts.scales,
+        y:{ ...baseOpts.scales.y, ticks:{ ...baseOpts.scales.y.ticks, callback: v => v + ' kg' } } } }
+    }));
+  }
+  renderLabCharts();
+}
+function labSeries(){
+  const meds = alive(data.medical).sort((a,b) => (a.date < b.date ? -1 : 1));
+  const series = {};
+  for(const m of meds){
+    for(const [k,v] of Object.entries(m.labValues || {})){
+      if(typeof v !== 'number' || isNaN(v)) continue;
+      (series[k] = series[k] || []).push({ date:m.date, value:v });
+    }
+  }
+  return series;
+}
+function renderLabCharts(){
+  const holder = document.getElementById('labChartsHolder');
+  if(!holder) return;
+  const series = labSeries();
+  const keys = Object.keys(series).filter(k => series[k].length >= 2);
+  if(!keys.length){ holder.innerHTML = ''; return; }
+  const col = cssVar('--plum') || '#8A5A9E', gridCol = cssVar('--sep'), tick = cssVar('--text2');
+  holder.innerHTML = `<div class="sec-title">檢驗數值趨勢</div>` + keys.map((k,i) =>
+    `<div class="card"><span style="font-size:15px;font-weight:600">${esc(k)}</span>
+     <div class="lab-chart"><canvas id="labChart_${i}"></canvas></div></div>`).join('');
+  keys.forEach((k,i) => {
+    charts.push(new Chart(document.getElementById(`labChart_${i}`), {
+      type:'line',
+      data:{ labels: series[k].map(p => fmtSlash(p.date)),
+        datasets:[{ data: series[k].map(p => p.value), borderColor: col, tension:.25, borderWidth:2,
+          pointRadius:3.5, pointBackgroundColor: col }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+        scales:{ y:{ grid:{ color:gridCol }, border:{ display:false }, ticks:{ color:tick } },
+                 x:{ grid:{ display:false }, border:{ display:false }, ticks:{ color:tick } } } }
+    }));
+  });
+}
+
+// ---- 症狀照片 ----
 function renderKeptSymPhotos(){
   const box = $('#symKeptPhotos');
   if(!box) return;
   box.innerHTML = keptSymPhotos.map(ph => `<div class="sym-kept">
       <img src="${ph.thumb}" onclick="openSymptomPhoto('${ph.id}')" alt="">
-      <button type="button" onclick="removeKeptSymPhoto('${ph.id}')" title="移除這張">✕</button>
+      <button type="button" onclick="removeKeptSymPhoto('${ph.id}')" title="移除這張">${icon('x')}</button>
     </div>`).join('');
 }
 function removeKeptSymPhoto(id){
@@ -2301,49 +2691,6 @@ function deleteSymptomFromEdit(id){
   saveData();
   closeModal();
   toast('已刪除');
-}
-async function saveSymptom(){
-  const type = chipValue('symType');
-  if(!type){ alert('請選擇症狀類型'); return; }
-  const customType = type === 'other' ? ($('#symOther').value || '').trim() : '';
-  if(type === 'other' && !customType){ alert('請寫一下實際狀況'); $('#symOther').focus(); return; }
-  const timeVal = $('#symTime').value;
-  const room = Math.max(0, 3 - keptSymPhotos.length);
-  const files = $('#symPhotos') ? [...($('#symPhotos').files || [])].slice(0, room) : [];
-  const photos = [];
-  for(const file of files){
-    try{
-      const photoId = uid();
-      // 小縮圖存進同步資料（離線也看得到、Phoebe 同步後立刻看得到）
-      photos.push({ id:photoId, thumb: await fileToResizedDataURL(file, 220, 0.7), fileId:'' });
-      // 原圖暫存本機，連線後自動上傳 Drive（不塞進 cody-data.json 以免膨脹）
-      queuePendingPhoto(photoId, await fileToResizedDataURL(file, 1600, 0.82));
-    }catch(e){ console.error('照片處理失敗', e); }
-  }
-  const fields = {
-    timestamp: timeVal ? new Date(timeVal).toISOString() : nowISO(),
-    type,
-    vomitContent: type === 'vomit' ? (chipValue('vomitContent') || '') : '',
-    urineContent: type === 'urine' ? (chipValue('urineContent') || '') : '',
-    customType,
-    notes: $('#symNotes').value.trim(),
-    updatedAt: nowISO()
-  };
-  const existing = editingSymptomId && (data.symptoms || []).find(x => x.id === editingSymptomId);
-  if(existing){
-    // 被移除的舊照片：一併清掉本機待上傳的原圖
-    const keptIds = new Set(keptSymPhotos.map(ph => ph.id));
-    (existing.photos || []).forEach(ph => { if(!keptIds.has(ph.id)) dropPendingPhoto(ph.id); });
-    Object.assign(existing, fields, { photos: [...keptSymPhotos, ...photos] });
-  }else{
-    data.symptoms.push({ id: uid(), ...fields, photos, recordedBy: me() });
-  }
-  editingSymptomId = null;
-  keptSymPhotos = [];
-  saveData();
-  closeModal();
-  toast(existing ? '已更新症狀紀錄' : (photos.length ? `已記錄症狀（${photos.length} 張照片）` : '已記錄症狀'));
-  if(photos.length) uploadPendingPhotos();
 }
 
 // ---- 症狀照片：原圖暫存本機 → 連線後補傳 Drive ----
@@ -2413,7 +2760,7 @@ async function openSymptomPhoto(photoId){
   const ph = findSymptomPhoto(photoId);
   if(!ph) return;
   const local = pendingPhotos()[photoId];
-  openModal(`${modalHead('📷 症狀照片')}
+  openModal(`${modalHead('症狀照片')}
     <div id="symPhotoBox"><img src="${local || ph.thumb}" style="width:100%;border-radius:12px" alt=""></div>
     <div class="muted" id="symPhotoNote" style="margin-top:8px">${ph.fileId ? '載入原圖中…' : (local ? '原圖在本機，連線後會自動備份到 Drive' : '')}</div>`);
   if(!ph.fileId || local) return;
@@ -2431,208 +2778,8 @@ async function openSymptomPhoto(photoId){
 }
 function symptomPhotosHtml(s, cls){
   if(!(s.photos || []).length) return '';
-  return `<div class="${cls || 'ev-photos'}">${s.photos.map(ph =>
+  return `<div class="${cls || 'thumbs'}">${s.photos.map(ph =>
     `<img src="${ph.thumb}" onclick="event.stopPropagation();openSymptomPhoto('${ph.id}')" alt="">`).join('')}</div>`;
-}
-
-// ============================ 照護 ============================
-function openCareModal(preselectId){
-  const defs = alive(data.careTasks.definitions);
-  const opts = Object.fromEntries(defs.map(d => [d.id, d.name]));
-  openModal(`
-    ${modalHead('🧼 記錄照護')}
-    <label class="f">照護項目</label>
-    ${chipGroupHtml('careTask', opts, preselectId || null)}
-    <label class="f">日期時間</label>
-    <input type="datetime-local" id="careTime" value="${localInputNow()}">
-    <label class="f">備註</label>
-    <input id="careNotes" placeholder="選填">
-    <button class="btn" onclick="saveCareLog()">完成 ✓ 計時重新開始</button>
-  `);
-}
-function saveCareLog(){
-  const taskId = chipValue('careTask');
-  if(!taskId){ alert('請選擇照護項目'); return; }
-  const timeVal = $('#careTime').value;
-  data.careTasks.logs.push({
-    id: uid(),
-    taskId,
-    timestamp: timeVal ? new Date(timeVal).toISOString() : nowISO(),
-    notes: $('#careNotes').value.trim(),
-    recordedBy: me(),
-    updatedAt: nowISO()
-  });
-  saveData();
-  closeModal();
-  const def = data.careTasks.definitions.find(d => d.id === taskId);
-  toast(`${def ? def.name : '照護'} 完成 ✓`);
-}
-
-// ============================ 體重 ============================
-function openWeightModal(){
-  const w = latestWeight();
-  openModal(`
-    ${modalHead('⚖️ 記錄體重')}
-    <label class="f">體重（kg）</label>
-    <input type="number" id="wtKg" step="0.1" min="0" inputmode="decimal" placeholder="${w ? `上次 ${w.kg}` : '例：4.5'}">
-    <label class="f">日期</label>
-    <input type="date" id="wtDate" value="${todayInput()}">
-    <button class="btn" onclick="saveWeight()">儲存體重</button>
-  `);
-}
-function saveWeight(){
-  const kg = parseFloat($('#wtKg').value);
-  if(!kg || kg <= 0){ alert('請輸入體重'); return; }
-  data.weights.push({
-    id: uid(),
-    date: $('#wtDate').value || todayInput(),
-    kg: Math.round(kg * 10) / 10,
-    recordedBy: me(),
-    updatedAt: nowISO()
-  });
-  saveData();
-  closeModal();
-  toast('已記錄體重');
-}
-
-// ============================ 醫療 ============================
-function openMedicalModal(){
-  openModal(`
-    ${modalHead('🏥 記錄就診')}
-    <div class="row2">
-      <div><label class="f">就診日期</label><input type="date" id="medDate" value="${todayInput()}"></div>
-      <div><label class="f">時間（選填）</label><input type="time" id="medTime"></div>
-    </div>
-    <label class="f">就診原因</label>
-    <input id="medReason" placeholder="例：年度健檢、嘔吐">
-    <label class="f">醫院／醫師</label>
-    <input id="medClinic" placeholder="例：小動物醫院 王醫師">
-    <label class="f">診斷</label>
-    <input id="medDiagnosis">
-    <label class="f">處置／用藥</label>
-    <textarea id="medTreatment" rows="2"></textarea>
-    <label class="f">檢驗指數（如 BUN、CREA、ALT）</label>
-    <div id="labRows"></div>
-    <button class="btn small sec" type="button" onclick="addLabRow()">＋ 新增指數</button>
-    <div class="row2">
-      <div><label class="f">費用（選填）</label><input type="number" id="medCost" inputmode="numeric"></div>
-      <div><label class="f">下次回診／疫苗</label><input type="date" id="medNextDue"></div>
-    </div>
-    <label class="f">照片連結（檢驗報告，每行一個網址）</label>
-    <textarea id="medPhotos" rows="2" placeholder="選填，可貼 Drive 照片連結"></textarea>
-    <button class="btn" onclick="saveMedical()">儲存就診紀錄</button>
-  `);
-  addLabRow();
-}
-function addLabRow(){
-  const row = document.createElement('div');
-  row.className = 'kv-row';
-  row.innerHTML = `<input placeholder="指數名 (BUN)" class="lab-k">
-                   <input placeholder="數值" type="number" step="any" inputmode="decimal" class="lab-v">
-                   <button type="button" onclick="this.parentElement.remove()">✕</button>`;
-  $('#labRows').appendChild(row);
-}
-function saveMedical(){
-  const labValues = {};
-  document.querySelectorAll('#labRows .kv-row').forEach(r => {
-    const k = r.querySelector('.lab-k').value.trim();
-    const v = r.querySelector('.lab-v').value;
-    if(k && v !== '') labValues[k] = parseFloat(v);
-  });
-  const cost = $('#medCost').value;
-  data.medical.push({
-    id: uid(),
-    date: $('#medDate').value || todayInput(),
-    time: $('#medTime').value || '',
-    reason: $('#medReason').value.trim(),
-    clinic: $('#medClinic').value.trim(),
-    diagnosis: $('#medDiagnosis').value.trim(),
-    treatment: $('#medTreatment').value.trim(),
-    labValues,
-    cost: cost === '' ? null : parseFloat(cost),
-    nextDue: $('#medNextDue').value || '',
-    photoUrls: $('#medPhotos').value.split('\n').map(s => s.trim()).filter(Boolean),
-    recordedBy: me(),
-    updatedAt: nowISO()
-  });
-  saveData();
-  closeModal();
-  toast('已記錄就診');
-}
-
-// ============================ Charts ============================
-function afterRender(){
-  if(currentView === 'album') loadAlbum();
-  if(typeof Chart === 'undefined') return;   // 離線且 CDN 未載入時，略過圖表、其餘功能照常
-  const accent = '#8B9E7E', accentFill = 'rgba(139,158,126,.14)', gridCol = '#EAE3D9', tickCol = '#8C8378';
-  if(Chart.defaults){
-    if(Chart.defaults.font) Chart.defaults.font.family = '-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
-    Chart.defaults.color = tickCol;
-  }
-  const baseOpts = {
-    responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{ display:false } },
-    scales:{ y:{ grid:{ color:gridCol }, ticks:{ color:tickCol } },
-             x:{ grid:{ display:false }, ticks:{ color:tickCol } } }
-  };
-  const weights = alive(data.weights).sort((a,b) => (a.date < b.date ? -1 : 1));
-  for(const cid of ['weightChart','vetWeightChart']){
-    const el = document.getElementById(cid);
-    if(el && weights.length >= 2){
-      charts.push(new Chart(el, {
-        type:'line',
-        data:{
-          labels: weights.map(w => fmtShortDate(w.date)),
-          datasets:[{ data: weights.map(w => w.kg), borderColor: accent,
-            backgroundColor: accentFill, fill:true, tension:.35, borderWidth:2.5,
-            pointRadius:3, pointBackgroundColor: accent }]
-        },
-        options:{ ...baseOpts,
-          scales:{ ...baseOpts.scales,
-            y:{ ...baseOpts.scales.y, title:{ display:true, text:'kg', color:tickCol } } } }
-      }));
-    }
-  }
-  // 檢驗指數趨勢圖（醫療紀錄頁籤：放在紀錄列表最上方 → 改放在看診模式? 規格：同一指數跨次就診自動畫趨勢）
-  renderLabCharts();
-}
-
-function labSeries(){
-  const meds = alive(data.medical).sort((a,b) => (a.date < b.date ? -1 : 1));
-  const series = {};
-  for(const m of meds){
-    for(const [k,v] of Object.entries(m.labValues || {})){
-      if(typeof v !== 'number' || isNaN(v)) continue;
-      (series[k] = series[k] || []).push({ date:m.date, value:v });
-    }
-  }
-  return series;
-}
-function renderLabCharts(){
-  const holder = document.getElementById('labChartsHolder');
-  if(!holder) return;
-  const series = labSeries();
-  const keys = Object.keys(series).filter(k => series[k].length >= 2);
-  if(!keys.length){ holder.innerHTML = ''; return; }
-  const labCol = '#8C8378', gridCol = '#EAE3D9';
-  holder.innerHTML = `<h2>檢驗指數趨勢</h2>` + keys.map((k,i) =>
-    `<div class="card" style="margin-bottom:10px"><span style="font-size:14px;font-weight:500">${esc(k)}</span>
-     <div class="lab-chart"><canvas id="labChart_${i}"></canvas></div></div>`).join('');
-  keys.forEach((k,i) => {
-    const el = document.getElementById(`labChart_${i}`);
-    charts.push(new Chart(el, {
-      type:'line',
-      data:{
-        labels: series[k].map(p => fmtShortDate(p.date)),
-        datasets:[{ data: series[k].map(p => p.value), borderColor: labCol,
-          backgroundColor:'rgba(140,131,120,.10)', fill:true, tension:.25, borderWidth:2,
-          pointRadius:3, pointBackgroundColor: labCol }]
-      },
-      options:{ responsive:true, maintainAspectRatio:false,
-        plugins:{ legend:{ display:false } },
-        scales:{ y:{ grid:{ color:gridCol }, ticks:{ color:labCol } }, x:{ grid:{ display:false }, ticks:{ color:labCol } } } }
-    }));
-  });
 }
 
 // ============================ Google Drive 同步 ============================
@@ -2646,8 +2793,8 @@ function syncStatusText(){
   if(syncing) return '同步中…';
   if(!device.clientId || !device.folderId) return '尚未設定（填入 Client ID 與資料夾 ID）';
   const last = data.metadata.lastSync ? `｜上次同步 ${fmtDT(data.metadata.lastSync)}` : '';
-  if(hasUnsyncedChanges()) return `⚠️ 有紀錄尚未備份到雲端${last}`;
-  if(accessToken && Date.now() < tokenExpiry) return `✅ 已連接${last}`;
+  if(hasUnsyncedChanges()) return `有紀錄還沒備份到雲端${last}`;
+  if(accessToken && Date.now() < tokenExpiry) return `已連接${last}`;
   return data.metadata.lastSync ? `已備份${last}` : '未登入';
 }
 function setSyncStatus(text, cls){
@@ -2745,6 +2892,7 @@ async function syncNow(opts = {}){
     if(file){
       const remote = await driveDownload(file.id);
       data = mergeData(data, remote);
+      try{ await importMedicalJsons(); }catch(e){ console.warn('檢查資料匯入略過', e); }
       applyDataFixes();
       data.metadata.lastSync = stamp;
       await driveUpdate(file.id, JSON.stringify(data, null, 2));
@@ -2756,14 +2904,14 @@ async function syncNow(opts = {}){
     localStorage.setItem(LS_KEY, JSON.stringify(data));
     syncing = false;
     render();
-    setSyncStatus(`✅ 同步完成 ${fmtDT(data.metadata.lastSync)}`, 'ok');
-    if(!opts.silent) toast('☁️ 已同步 Google Drive');
+    setSyncStatus(`同步完成 ${fmtDT(data.metadata.lastSync)}`, 'ok');
+    if(!opts.silent) toast('已同步 Google Drive');
     uploadPendingPhotos();   // 順道補傳離線時拍的症狀原圖
   }catch(e){
     syncing = false;
     data.metadata.lastSync = (JSON.parse(localStorage.getItem(LS_KEY) || '{}').metadata || {}).lastSync || '';
     console.error(e);
-    if(!opts.silent) setSyncStatus('❌ ' + e.message, 'err');
+    if(!opts.silent) setSyncStatus('同步失敗：' + e.message, 'err');
     else setSyncStatus(syncStatusText());
   }
   if(syncQueued){ syncQueued = false; setTimeout(() => syncNow({ silent:true }), 800); }
@@ -2811,19 +2959,27 @@ function autoSyncOnLoad(){
 }
 
 // ============================ init ============================
+const TABS = { home:['home','首頁'], history:['records','紀錄'], vet:['vet','看診'], album:['album','相簿'] };
 document.querySelectorAll('#tabs button').forEach(b => {
-  b.addEventListener('click', () => { currentView = b.dataset.v; render(); });
+  const [ic, label] = TABS[b.dataset.v];
+  b.innerHTML = `${icon(ic)}<span>${label}</span>`;
+  b.addEventListener('click', () => {
+    if(b.dataset.v === 'history') historyFilter = 'all';   // 從導覽列進紀錄頁：回到「全部」
+    go(b.dataset.v);
+  });
 });
+$('#fab').innerHTML = icon('plus');
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 render();
 autoSyncOnLoad();   // 返回的裝置：一開 App 就自動把雲端資料合併回來
 
 // 首次使用：選擇記錄者
 if(!device.user){
   openModal(`
-    ${modalHead('👋 歡迎使用 Codyapp')}
-    <div class="muted">請選擇這台裝置的記錄者，之後每筆紀錄都會標記是誰記的（可在設定頁更改）。</div>
-    <div class="chips" style="margin-top:14px">
-      ${USERS.map(u => `<button class="chip big" style="flex:1;text-align:center" onclick="setUser('${u}');closeModal()">${u}</button>`).join('')}
+    ${modalHead('歡迎使用 Codyapp')}
+    <div class="sheet-note">選擇這台裝置的記錄者，之後每筆紀錄都會標記是誰記的（可以在設定裡改）。</div>
+    <div class="seg-big" style="margin-top:14px">
+      ${USERS.map(u => `<button onclick="setUser('${u}');closeModal()">${u}</button>`).join('')}
     </div>
   `);
 }
