@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F4F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cody">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Cody</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#F4F3F0; --card:#FFFFFF; --card2:#F3F2EF; --text:#1D1D1F; --text2:#6E6E73; --text3:#A1A1A6;
+    --sep:rgba(60,60,67,.13); --fill:rgba(118,118,128,.12);
+    --accent:#3A7A66; --accent-fill:#3A7A66; --accent-soft:#E5F0EB; --accent-ink:#22503F;
+    --danger:#D2513F; --danger-soft:#FBEBE7; --danger-ink:#9B3324;
+    --warn:#C98419; --warn-soft:#FBF0DC; --warn-ink:#80520A;
+    --blue:#3B6FB6; --blue-soft:#E7EEF8; --blue-ink:#25497D;
+    --plum:#8A5A9E; --plum-soft:#F2EAF5;
+    --glass:rgba(255,255,255,.64); --glass-brd:rgba(255,255,255,.9);
+    --glass-shadow:0 12px 32px rgba(30,30,30,.12), 0 1px 3px rgba(30,30,30,.06), inset 0 1px 0 rgba(255,255,255,.7);
+    --tile-shadow:0 1px 2px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.03);
+    --r-tile:24px; --r-card:20px; --r-ctl:14px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    --font-num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans CJK TC",sans-serif;
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --text:#F5F5F7; --text2:#98989F; --text3:#636366;
+      --sep:rgba(84,84,88,.5); --fill:rgba(118,118,128,.24);
+      --accent:#5DB497; --accent-fill:#2F7D66; --accent-soft:rgba(93,180,151,.16); --accent-ink:#8ED6BD;
+      --danger:#FF6B57; --danger-soft:rgba(255,107,87,.16); --danger-ink:#FF9B8C;
+      --warn:#F0A73B; --warn-soft:rgba(240,167,59,.16); --warn-ink:#F7C677;
+      --blue:#6FA2EC; --blue-soft:rgba(111,162,236,.16); --blue-ink:#A9C8F5;
+      --plum:#C08ED6; --plum-soft:rgba(192,142,214,.16);
+      --glass:rgba(44,44,48,.6); --glass-brd:rgba(255,255,255,.12);
+      --glass-shadow:0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      --tile-shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100svh;padding-top:env(safe-area-inset-top);
+    padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  }
+  main{max-width:440px;margin:0 auto;padding:10px 16px 24px;}
+  h1,h2,h3{margin:0;}
+  button{font-family:inherit;font-size:inherit;border:none;background:none;color:inherit;cursor:pointer;padding:0;}
+  button:active{transform:scale(.98);}
+  a{color:var(--accent);}
+  svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block;}
+  .muted{color:var(--text2);font-size:14px;}
+  .num{font-family:var(--font-num);font-variant-numeric:tabular-nums;}
+
+  /* ---------- 頁首（大標題） ---------- */
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:10px 4px 18px;}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.01em;}
+  h1.large{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.12;margin-top:2px;}
+  .head-sub{font-size:14px;color:var(--text2);margin-top:4px;}
+  .head-btn{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:grid;place-items:center;
+    background:var(--card);box-shadow:var(--tile-shadow);overflow:hidden;color:var(--text2);}
+  .head-btn img{width:100%;height:100%;object-fit:cover;}
+  .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:20px;font-weight:700;letter-spacing:-.012em;margin:28px 4px 10px;}
+  .sec-title .more{font-size:15px;font-weight:500;color:var(--accent);}
+  .sec-note{font-size:13px;color:var(--text2);margin:-4px 4px 10px;}
+
+  /* ---------- 便當格 ---------- */
+  .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .tile{display:block;width:100%;text-align:left;background:var(--card);border-radius:var(--r-tile);
+    padding:16px;box-shadow:var(--tile-shadow);position:relative;overflow:hidden;color:var(--text);}
+  .tile.span2{grid-column:span 2;}
+  .tile.tall{grid-row:span 2;}
+  .tile-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text2);}
+  .tile-h .grow{flex:1;}
+  .tile-h .aside{font-size:13px;font-weight:600;}
+  .ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:0 0 28px;}
+  .ico svg.i{width:17px;height:17px;}
+  .ico.green{background:var(--accent-soft);color:var(--accent);}
+  .ico.red{background:var(--danger-soft);color:var(--danger);}
+  .ico.amber{background:var(--warn-soft);color:var(--warn);}
+  .ico.blue{background:var(--blue-soft);color:var(--blue);}
+  .ico.plum{background:var(--plum-soft);color:var(--plum);}
+  .ico.gray{background:var(--fill);color:var(--text2);}
+  .big-num{font-family:var(--font-num);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-top:12px;}
+  .big-num small{font-size:17px;font-weight:600;color:var(--text2);margin-left:3px;letter-spacing:0;}
+  .tile-title{font-size:19px;font-weight:700;line-height:1.3;margin-top:12px;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tile-sub{font-size:13px;color:var(--text2);margin-top:4px;}
+  .tile-text{font-size:14px;color:var(--text);margin-top:6px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tile .chev{position:absolute;right:14px;top:16px;color:var(--text3);}
+  .tile.photo{padding:0;min-height:236px;background:var(--card2);}
+  .tile.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .tile.photo .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text3);}
+  .tile.photo .ph-empty svg.i{width:44px;height:44px;stroke-width:1.4;}
+  .photo-cap{position:absolute;left:10px;right:10px;bottom:10px;border-radius:16px;padding:9px 12px;color:#fff;
+    background:rgba(30,30,30,.28);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.28);}
+  .photo-cap b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;}
+  .photo-cap span{font-size:12px;opacity:.9;}
+
+  /* 照護格 */
+  .care-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .care-cell{background:var(--card2);border-radius:16px;padding:10px 10px 11px;text-align:left;min-width:0;}
+  .care-cell .cc-top{display:flex;align-items:center;justify-content:space-between;color:var(--text2);}
+  .care-cell .cc-top svg.i{width:17px;height:17px;}
+  .care-cell .dd{font-family:var(--font-num);font-size:22px;font-weight:700;line-height:1;letter-spacing:-.02em;}
+  .care-cell .dd small{font-size:12px;font-weight:600;color:var(--text2);margin-left:2px;}
+  .care-cell .nm{font-size:13px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meter{height:4px;border-radius:2px;background:var(--fill);margin-top:7px;overflow:hidden;}
+  .meter i{display:block;height:100%;border-radius:2px;background:var(--accent);}
+  .care-cell.warn .dd,.care-cell.warn .cc-top{color:var(--warn);} .care-cell.warn .meter i{background:var(--warn);}
+  .care-cell.due .dd,.care-cell.due .cc-top{color:var(--danger);} .care-cell.due .meter i{background:var(--danger);}
+  .care-cell.none .dd{color:var(--text3);}
+
+  /* ---------- 清單（分組卡片） ---------- */
+  .list{background:var(--card);border-radius:var(--r-card);overflow:hidden;box-shadow:var(--tile-shadow);}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;position:relative;width:100%;text-align:left;color:var(--text);}
+  .row + .row::before{content:'';position:absolute;top:0;left:58px;right:0;height:.5px;background:var(--sep);}
+  .row .ico{width:32px;height:32px;flex-basis:32px;border-radius:10px;margin-top:1px;}
+  .row-main{flex:1;min-width:0;}
+  .row-t{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.005em;}
+  .row-s{font-size:13px;color:var(--text2);margin-top:2px;}
+  .row-n{font-size:14px;color:var(--text);margin-top:5px;line-height:1.45;white-space:pre-wrap;}
+  .row-r{align-self:center;color:var(--text3);display:flex;align-items:center;gap:6px;font-size:15px;}
+  .row-v{font-family:var(--font-num);font-weight:600;color:var(--text);font-size:16px;}
+  .day-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:24px 6px 8px;
+    font-size:14px;font-weight:700;color:var(--text);}
+  .day-h .wd{color:var(--text2);font-weight:500;margin-left:4px;}
+  .month-h{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:30px 4px 0;}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .badge.red{background:var(--danger-soft);color:var(--danger-ink);}
+  .badge.green{background:var(--accent-soft);color:var(--accent-ink);}
+  .badge.amber{background:var(--warn-soft);color:var(--warn-ink);}
+  .badge.blue{background:var(--blue-soft);color:var(--blue-ink);}
+  .badge.gray{background:var(--fill);color:var(--text2);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;
+    background:var(--card2);color:var(--text2);max-width:100%;}
+  .tag svg.i{width:13px;height:13px;}
+  .tag.food{background:var(--warn-soft);color:var(--warn-ink);}
+  .tag.link{background:var(--blue-soft);color:var(--blue-ink);}
+  .thumbs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;background:var(--card2);}
+  .empty{padding:36px 20px;text-align:center;color:var(--text2);font-size:15px;}
+  .empty svg.i{width:36px;height:36px;margin:0 auto 10px;color:var(--text3);stroke-width:1.5;}
+
+  /* ---------- 分段控制 ---------- */
+  .seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;}
+  .seg button{flex:1;border-radius:9px;padding:7px 0;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;}
+  .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);}
+  @media (prefers-color-scheme: dark){ .seg button.on{background:#636366;} }
+  .seg button:active{transform:none;}
+
+  /* ---------- 選項晶片 ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{border-radius:999px;background:var(--card);color:var(--text);padding:9px 15px;font-size:15px;font-weight:500;
+    box-shadow:inset 0 0 0 .5px var(--sep);}
+  .chip.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+  .chip.big{padding:12px 18px;font-size:16px;}
+  .chip.sm{padding:7px 12px;font-size:14px;}
+
+  /* ---------- 按鈕、表單 ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:var(--r-ctl);
+    padding:14px;font-size:17px;font-weight:600;background:var(--accent-fill);color:#fff;margin-top:18px;min-height:52px;text-decoration:none;}
+  .btn.sec{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 .5px var(--sep);}
+  .btn.tint{background:var(--accent-soft);color:var(--accent-ink);}
+  .btn.danger{background:var(--danger-soft);color:var(--danger-ink);}
+  .btn.small{padding:11px 14px;font-size:15px;margin-top:10px;min-height:0;}
+  .btn svg.i{width:19px;height:19px;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .pbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600;
+    background:var(--accent-soft);color:var(--accent-ink);text-decoration:none;}
+  .pbtn.gray{background:var(--fill);color:var(--text);}
+  .pbtn svg.i{width:16px;height:16px;}
+  input,select,textarea{font-family:inherit;font-size:17px;color:var(--text);background:var(--card);border:none;
+    border-radius:12px;padding:12px 14px;width:100%;box-shadow:inset 0 0 0 .5px var(--sep);-webkit-appearance:none;appearance:none;}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px;}
+  input[type=file]{font-size:14px;padding:10px;}
+  input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--accent);}
+  label.f{display:block;margin:18px 4px 7px;font-size:13px;font-weight:600;color:var(--text2);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row2 label.f{margin-top:18px;}
+
+  /* ---------- 底部毛玻璃導覽 ---------- */
+  .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
+    border:.5px solid var(--glass-brd);box-shadow:var(--glass-shadow);}
+  .dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;pointer-events:none;}
+  .dock-in{max-width:440px;margin:0 auto;padding:0 14px;display:flex;gap:10px;align-items:center;}
+  .tabs{pointer-events:auto;flex:1;display:flex;height:64px;border-radius:32px;padding:5px;}
+  .tabs button{flex:1;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11px;font-weight:600;color:var(--text);transition:background .2s,color .2s;}
+  .tabs button svg.i{width:24px;height:24px;stroke-width:1.8;}
+  .tabs button.on{background:var(--fill);color:var(--accent);}
+  .tabs button:active{transform:scale(.94);}
+  .fab{pointer-events:auto;width:64px;height:64px;border-radius:50%;flex:0 0 64px;display:grid;place-items:center;color:#fff;
+    background:rgba(58,122,102,.9);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:.5px solid rgba(255,255,255,.35);
+    box-shadow:0 12px 30px rgba(58,122,102,.38),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);}
+  @media (prefers-color-scheme: dark){ .fab{background:rgba(47,125,102,.92);} }
+  .fab svg.i{width:28px;height:28px;stroke-width:2.2;}
+  .fab:active{transform:scale(.92);}
+
+  /* ---------- 底部表單（sheet） ---------- */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:50;align-items:flex-end;justify-content:center;}
+  .modal-back.show{display:flex;animation:fadeIn .2s ease;}
+  .modal{background:var(--bg);width:100%;max-width:440px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
+    border-radius:28px 28px 0 0;padding:6px 18px calc(26px + env(safe-area-inset-bottom));animation:sheetUp .32s cubic-bezier(.2,.85,.25,1);}
+  .modal::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--text3);opacity:.5;margin:2px auto 4px;}
+  @keyframes sheetUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+  .modal-back.closing{animation:fadeOut .2s ease forwards;}
+  .modal-back.closing .modal{animation:sheetDown .2s ease forwards;}
+  @keyframes fadeOut{to{opacity:0}}
+  @keyframes sheetDown{to{transform:translateY(30%);opacity:0}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;}
+  .sheet-h h3{font-size:21px;font-weight:700;letter-spacing:-.015em;}
+  .x{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text2);flex:0 0 32px;}
+  .x svg.i{width:16px;height:16px;stroke-width:2.4;}
+  .sheet-note{font-size:14px;color:var(--text2);margin:2px 2px 8px;}
+  .action-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .action{background:var(--card);border-radius:20px;padding:16px;text-align:left;box-shadow:var(--tile-shadow);}
+  .action .ico{width:40px;height:40px;border-radius:13px;}
+  .action .ico svg.i{width:22px;height:22px;}
+  .action b{display:block;font-size:17px;font-weight:700;margin-top:12px;}
+  .action span{font-size:13px;color:var(--text2);}
+  .check-list{background:var(--card);border-radius:var(--r-card);overflow:hidden;margin-top:6px;}
+  .check-row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;position:relative;}
+  .check-row + .check-row::before{content:'';position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--sep);}
+  .check-row .box{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--text3);display:grid;place-items:center;flex:0 0 26px;color:#fff;}
+  .check-row .box svg.i{width:15px;height:15px;stroke-width:3;opacity:0;}
+  .check-row.on .box{background:var(--accent);box-shadow:none;}
+  .check-row.on .box svg.i{opacity:1;}
+  .check-row .cr-main{flex:1;min-width:0;}
+  .check-row .cr-t{font-size:16px;font-weight:600;}
+  .check-row .cr-s{font-size:13px;color:var(--text2);}
+  .check-row .cr-s.due{color:var(--danger);} .check-row .cr-s.warn{color:var(--warn);}
+  .link-btn{font-size:15px;font-weight:600;color:var(--accent);}
+
+  /* ---------- 看診 ---------- */
+  .card{background:var(--card);border-radius:var(--r-card);padding:16px;box-shadow:var(--tile-shadow);}
+  .card + .card{margin-top:12px;}
+  .kv{display:flex;gap:12px;padding:10px 0;font-size:15px;}
+  .kv + .kv{border-top:.5px solid var(--sep);}
+  .kv .k{flex:0 0 84px;color:var(--text2);font-size:14px;}
+  .kv .v{flex:1;min-width:0;}
+  .med-card{background:var(--card);border-radius:var(--r-tile);padding:18px 16px 16px;box-shadow:var(--tile-shadow);}
+  .med-card + .med-card{margin-top:12px;}
+  .med-date{font-family:var(--font-num);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;}
+  .med-meta{font-size:14px;color:var(--text2);margin-top:3px;}
+  .med-reason{font-size:16px;font-weight:600;margin-top:12px;}
+  .med-diag{font-size:14px;line-height:1.6;color:var(--text);margin-top:6px;white-space:pre-wrap;}
+  .med-flag{display:flex;gap:10px;align-items:flex-start;background:var(--danger-soft);color:var(--danger-ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px;}
+  .med-flag svg.i{margin-top:2px;}
+  .med-ok{background:var(--accent-soft);color:var(--accent-ink);}
+  .tl-wrap{background:var(--card);border-radius:var(--r-tile);padding:14px 12px 10px;box-shadow:var(--tile-shadow);}
+  .tl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 4px 2px;font-size:13px;color:var(--text2);}
+  .tl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;}
+  .tl-svg{width:100%;height:auto;display:block;overflow:visible;}
+  .tl-svg text{font-family:var(--font);fill:var(--text2);}
+  .lab-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .lab-table td{padding:8px 4px;border-top:.5px solid var(--sep);vertical-align:top;}
+  .lab-table tr:first-child td{border-top:none;}
+  .lab-table .lv{font-family:var(--font-num);font-weight:600;text-align:right;white-space:nowrap;}
+  .lab-table .lr{color:var(--text2);text-align:right;white-space:nowrap;font-size:13px;}
+  .lab-table tr.hi .lv,.lab-table tr.lo .lv{color:var(--danger);}
+  .chart-box{position:relative;height:170px;margin-top:8px;}
+  .lab-chart{position:relative;height:150px;margin-top:8px;}
+
+  /* 同步提示 */
+  .sync-warn{display:flex;align-items:center;gap:10px;background:var(--warn-soft);color:var(--warn-ink);
+    border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14px;cursor:pointer;}
+  .sync-warn .grow{flex:1;}
+  .sync-warn b{font-weight:600;white-space:nowrap;}
+
+  /* toast */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));
+    background:rgba(28,28,30,.86);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500;z-index:60;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+    max-width:calc(100% - 40px);text-align:center;}
+  .toast.show{opacity:1;}
+
+  /* ---------- 設定 ---------- */
+  .set-sec{margin-top:26px;}
+  .set-sec > .t{font-size:13px;font-weight:600;color:var(--text2);margin:0 4px 8px;}
+  .set-sec .note{font-size:13px;color:var(--text2);margin:8px 4px 0;}
+  .care-def-row{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-top:8px;align-items:center;}
+  .care-def-row button{color:var(--danger);display:grid;place-items:center;height:44px;}
+  .unit-in{position:relative;}
+  .unit-in input{padding-right:30px;}
+  .unit-in span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text2);pointer-events:none;}
+  details{margin-top:12px;}
+  details summary{font-size:15px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;}
+  details summary::-webkit-details-marker{display:none;}
+  .sync-status{font-size:14px;margin-top:10px;color:var(--text2);}
+  .sync-status.ok{color:var(--accent);} .sync-status.err{color:var(--danger);}
+  .kv-row{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin-top:8px;align-items:center;}
+  .kv-row button{color:var(--danger);display:grid;place-items:center;height:44px;}
+  .seg-big{display:flex;gap:8px;}
+  .seg-big button{flex:1;border-radius:14px;padding:13px 0;font-size:16px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 .5px var(--sep);}
+  .seg-big button.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+
+  /* ---------- 相簿與檢視器 ---------- */
+  .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:18px;border-radius:18px;overflow:hidden;}
+  .album-thumb{aspect-ratio:1;overflow:hidden;background:var(--card2);padding:0;display:grid;place-items:center;color:var(--text3);}
+  .album-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .album-day-h{font-size:14px;font-weight:700;margin:6px 4px 8px;}
+  .carousel{position:relative;aspect-ratio:4/3;border-radius:var(--r-tile);overflow:hidden;background:var(--card2);margin-bottom:14px;}
+  .carousel .slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;}
+  .carousel .slide.active{opacity:1;}
+  .carousel .slide img{width:100%;height:100%;object-fit:cover;}
+  .carousel-date{position:absolute;left:12px;bottom:12px;color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;
+    background:rgba(30,30,30,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:.5px solid rgba(255,255,255,.25);}
+  .carousel-dots{position:absolute;right:14px;bottom:18px;display:flex;gap:5px;}
+  .carousel-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s;}
+  .carousel-dots i.on{background:#fff;}
+  .viewer-back{position:fixed;inset:0;background:#000;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  .viewer-back.show{display:flex;}
+  .viewer-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;color:#fff;font-size:14px;font-weight:600;}
+  .viewer-bottom{position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
+    padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);color:#fff;}
+  .viewer-date{font-size:14px;}
+  .viewer-btn{background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-decoration:none;}
+  .viewer-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+  .viewer-img img{max-width:100%;max-height:100%;object-fit:contain;}
+  .viewer-img .viewer-blur{position:absolute;filter:blur(14px);opacity:.5;max-width:80%;}
+  .viewer-loading{position:absolute;color:rgba(255,255,255,.85);font-size:14px;}
+  .viewer-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.12);color:#fff;
+    width:40px;height:56px;border-radius:12px;display:grid;place-items:center;}
+  .viewer-arrow.prev{left:8px;} .viewer-arrow.next{right:8px;}
+  .viewer-img video{max-width:100%;max-height:100%;background:#000;}
+  .album-thumb{position:relative;}
+  .new-badge{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--accent);
+    border-radius:999px;padding:2px 7px;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  .dup-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .dup-strip img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;background:var(--card2);flex:0 0 auto;}
+  .dup-strip figure{margin:0;flex:0 0 84px;}
+  .dup-strip figcaption{font-size:11.5px;color:var(--text2);margin-top:4px;line-height:1.35;}
+  .kv .k svg.i{color:var(--text2);}
+  .att-tile{min-width:0;}
+  .att-tile .album-thumb{position:relative;width:100%;background:#1c1c1e;border-radius:12px;}
+  .att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .att-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none;}
+  .att-play svg.i{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));}
+  .att-cap{font-size:12px;color:var(--text2);margin:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .att-link{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;
+    color:var(--text);text-decoration:none;font-size:15px;}
+  .att-link .ico{width:32px;height:32px;}
+  .sym-kept{position:relative;}
+  .sym-kept img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;}
+  .sym-kept button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);
+    display:grid;place-items:center;}
+  .sym-kept button svg.i{width:12px;height:12px;stroke-width:3;}
+  .sym-preview{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .sym-preview img{width:72px;height:72px;object-fit:cover;border-radius:12px;}
+  .photo-pick{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px;font-size:16px;font-weight:600;
+    background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--sep);cursor:pointer;}
+  .photo-pick input{display:none;}
+
+  /* 捲動後出現的毛玻璃標題列（同時遮住狀態列底下的內容） */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(env(safe-area-inset-top) + 46px);
+    padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:600;letter-spacing:-.01em;opacity:0;pointer-events:none;transition:opacity .2s;
+    border-radius:0;border-width:0 0 .5px 0;border-color:var(--sep);box-shadow:none;}
+  .topbar.show{opacity:1;}
+  html.locked,html.locked body{overflow:hidden;}
+  main.enter{animation:rise .3s cubic-bezier(.2,.8,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card input,.card select,.card textarea,.card .photo-pick{background-color:var(--card2);box-shadow:none;}
+  .card input:focus,.card select:focus,.card textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent);}
+  input[type=date],input[type=time],input[type=datetime-local]{min-height:48px;text-align:left;}
+  input::-webkit-date-and-time-value{text-align:left;}
+  .btn.off{background:var(--fill);color:var(--text2);}
+
+  @media print{
+    :root{--bg:#fff;--card:#fff;--card2:#f4f4f4;--text:#000;--text2:#555;--text3:#999;--sep:#ddd;--fill:#eee;
+      --accent:#2F6B58;--accent-soft:#E5F0EB;--accent-ink:#22503F;--danger:#C0392B;--danger-soft:#FBEBE7;--danger-ink:#9B3324;
+      --warn:#B87512;--warn-soft:#FBF0DC;--warn-ink:#80520A;--blue:#3B6FB6;--blue-soft:#E7EEF8;--blue-ink:#25497D;
+      --plum:#8A5A9E;--plum-soft:#F2EAF5;}
+    .topbar{display:none !important;}
+    body{padding:0;background:#fff;color:#000;}
+    .dock,.no-print,.toast{display:none !important;}
+    main{max-width:none;padding:0 2px;}
+    h1.large{font-size:26px;}
+    .page-head{margin-top:0;}
+    .card,.med-card,.tl-wrap,.list,.tile{box-shadow:none;border:.5px solid #ddd;}
+    .card,.med-card,.tl-wrap,.row{break-inside:avoid;}
+    .sec-title{break-after:avoid;margin-top:18px;}
+    .thumbs img{width:48px;height:48px;}
+    .row-r{display:none;}
+    .tl-svg{max-width:560px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar glass no-print" id="topbar"><span id="topbarTitle"></span></div>
+<main id="app"></main>
+
+<div class="dock no-print">
+  <div class="dock-in">
+    <nav class="tabs glass" id="tabs">
+      <button data-v="home"></button>
+      <button data-v="history"></button>
+      <button data-v="vet"></button>
+      <button data-v="album"></button>
+    </nav>
+    <button class="fab" id="fab" aria-label="新增紀錄" onclick="openAddSheet()"></button>
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack"><div class="modal" id="modalBox"></div></div>
+
+<div class="viewer-back" id="viewerBack" onclick="closeViewer()"
+     ontouchstart="viewerTouchStart(event)" ontouchend="viewerTouchEnd(event)">
+  <div class="viewer-top" onclick="event.stopPropagation()">
+    <span id="viewerCounter"></span>
+    <button class="viewer-btn" data-icon="x" onclick="closeViewer()"></button>
+  </div>
+  <button class="viewer-arrow prev" data-icon="chevronLeft" onclick="viewerNav(-1,event)"></button>
+  <div class="viewer-img" id="viewerImg" onclick="event.stopPropagation()"></div>
+  <button class="viewer-arrow next" data-icon="chevronRight" onclick="viewerNav(1,event)"></button>
+  <div class="viewer-bottom" onclick="event.stopPropagation()">
+    <span class="viewer-date" id="viewerDate"></span>
+    <button class="viewer-btn" data-icon="trash" onclick="deleteCurrentPhoto(event)"></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Codyapp v2 — Cody 的照護與看診紀錄
+   單一 HTML 檔、vanilla JS、localStorage + Google Drive 同步
+===================================================================== */
+
+// ---------------------------------------------------------------- consts
+const LS_KEY = 'codyapp-data';
+const LS_DEVICE = 'codyapp-device';   // 裝置層設定：記錄者、Drive clientId/folderId
+const DATA_FILENAME = 'cody-data.json';
+// 預設同步目標（Jerry 的共用資料夾），兩人手機免手動輸入；設定頁可覆蓋
+const DEFAULT_FOLDER_ID = '1rDVV4VHMutdH6p2C5FdP6avMuh8d8cw_';
+const DEFAULT_CLIENT_ID = '900627207011-6t50bvo8p37lsbmldoggknumrhkvckfs.apps.googleusercontent.com';
+
+const RATINGS = { ate_all:'吃光', half:'剩一半', refused:'聞了就走' };
+const SYMPTOM_TYPES = { vomit:'嘔吐', soft_stool:'軟便', diarrhea:'拉肚子', no_appetite:'拒食', urine:'排尿異常', itchy:'皮膚搔癢', other:'其他' };
+const VOMIT_CONTENTS = { hairball:'毛球', undigested:'未消化食物', yellow:'黃水', foam:'白沫', other:'其他' };
+const URINE_CONTENTS = { frequent:'頻尿', little:'尿量少', blood:'血尿', outside:'亂尿在外', other:'其他' };
+const USERS = ['Jerry','Phoebe'];
+
+// ---------------------------------------------------------------- icons（線條圖示，取代 emoji）
+const ICONS = {
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+  records:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+  vet:'<path d="M5 2.8H4a2 2 0 0 0-2 2V9a6 6 0 0 0 12 0V4.8a2 2 0 0 0-2-2h-1"/><path d="M8 15v.5a6 6 0 0 0 12 0V12"/><circle cx="20" cy="10" r="2"/>',
+  album:'<rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15.5-3.6-3.6a1.8 1.8 0 0 0-2.6 0L6 20.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+  chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+  settings:'<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+  alert:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5M12 16.2h.01"/>',
+  drop:'<path d="M12 21.5a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 12.5 5 14.5a7 7 0 0 0 7 7z"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M20 4 8.1 15.9"/>',
+  ear:'<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
+  tooth:'<path d="M7.5 3.5C5 3.5 3.5 5.4 3.5 7.6c0 2.6 1.2 3.9 1.9 6.3.7 2.6.9 6.6 2.4 6.6 1.6 0 1.6-3.9 2.4-5.4.4-.8 1.2-.8 1.6 0 .8 1.5.8 5.4 2.4 5.4 1.5 0 1.7-4 2.4-6.6.7-2.4 1.9-3.7 1.9-6.3 0-2.2-1.5-4.1-4-4.1-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>',
+  brush:'<path d="m9 12 8.1-8.1a2.8 2.8 0 1 1 4 4L13 16"/><path d="M7 15c-1.7 0-3 1.3-3 3 0 1.3-2.5 1.5-2 2 1.1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/>',
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+  sparkle:'<path d="M12 3.5 13.8 9 19.5 11 13.8 13 12 18.5 10.2 13 4.5 11 10.2 9z"/><path d="M19 3v3.5M17.2 4.8h3.6"/>',
+  scale:'<circle cx="12" cy="5.5" r="2.5"/><path d="M6.5 8.5a2 2 0 0 0-1.9 1.5L2.2 18.6A2 2 0 0 0 4.1 21h15.8a2 2 0 0 0 1.9-2.4L19.4 10a2 2 0 0 0-1.9-1.5z"/>',
+  food:'<path d="M3.5 2.5v6.5a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2.5M7 2.5v19"/><path d="M20.5 15V2.5a4.5 4.5 0 0 0-4.5 4.5v6a2 2 0 0 0 2 2h2.5zm0 0v6.5"/>',
+  file:'<path d="M14.5 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5.5M9 13h6M9 17h6"/>',
+  download:'<path d="M12 3.5v12M7 10.5l5 5 5-5"/><path d="M4 17v2.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+  upload:'<path d="M12 15.5v-12M7 8.5l5-5 5 5"/><path d="M4 17v2.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+  clip:'<path d="m21 11.5-8.8 8.8a5.7 5.7 0 0 1-8-8l8.6-8.6a3.8 3.8 0 0 1 5.4 5.4l-8.6 8.6a1.9 1.9 0 0 1-2.7-2.7l8-8"/>',
+  camera:'<path d="M14.5 4h-5L7.5 6.5H5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-2.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  trash:'<path d="M3.5 6h17M18.5 6v13.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V6M8.5 6V4.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V6"/>',
+  pencil:'<path d="M16.5 3.5a2.6 2.6 0 0 1 3.7 3.7L7.5 20l-4.5 1 1-4.5z"/>',
+  refresh:'<path d="M20.5 12a8.5 8.5 0 0 1-15 5.5M3.5 12a8.5 8.5 0 0 1 15-5.5"/><path d="M18.5 2.5v4h-4M5.5 21.5v-4h4"/>',
+  cloud:'<path d="M17.5 19H8a6 6 0 1 1 5.8-7.5h1.2a3.75 3.75 0 0 1 2.5 7.5z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  calendar:'<rect x="3.5" y="4.5" width="17" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3.5 10h17"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z"/>',
+  printer:'<path d="M6.5 9V3h11v6"/><path d="M6.5 17.5h-2a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-2"/><rect x="6.5" y="13.5" width="11" height="8" rx="1"/>',
+  folder:'<path d="M20 19.5a1.5 1.5 0 0 0 1.5-1.5V8.5A1.5 1.5 0 0 0 20 7h-7.6a1.5 1.5 0 0 1-1.3-.7L9.9 4.2A1.5 1.5 0 0 0 8.6 3.5H4A1.5 1.5 0 0 0 2.5 5v13A1.5 1.5 0 0 0 4 19.5z"/>',
+  scan:'<path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M7.5 12h9"/>',
+  link:'<path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.7-2.7a4.5 4.5 0 0 0-6.4-6.4L11.6 6.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+  external:'<path d="M14.5 3.5h6v6M10 14 20.5 3.5M18.5 13.5v5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h5"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  flask:'<path d="M9 2.5h6M10 2.5v6.5L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L14 9V2.5"/><path d="M7 15.5h10"/>',
+  heart:'<path d="M19.5 13.5c1.5-1.4 2-2.9 2-4.6A4.9 4.9 0 0 0 16.6 4c-1.8 0-3 .6-4.6 2.2C10.4 4.6 9.2 4 7.4 4A4.9 4.9 0 0 0 2.5 8.9c0 1.7.5 3.2 2 4.6L12 21z"/>',
+  cat:'<path d="M4 3.5 7.6 8a9 9 0 0 1 8.8 0L20 3.5V13a8 8 0 0 1-16 0z"/><path d="M9 13h.01M15 13h.01"/><path d="M10.8 16.2 12 17l1.2-.8"/>',
+  activity:'<path d="M21.5 12h-3.8l-2.8 8.5-5.8-17-2.8 8.5H2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'
+};
+function icon(name, cls){
+  return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
+}
+// 照護項目 → 圖示
+const CARE_ICON = { nail:'scissors', ear:'ear', teeth:'tooth', water:'drop', brush:'brush', deworm:'pill' };
+function careIcon(def){
+  if(CARE_ICON[def.id]) return CARE_ICON[def.id];
+  const n = def.name || '';
+  if(/指甲/.test(n)) return 'scissors';
+  if(/耳/.test(n)) return 'ear';
+  if(/牙/.test(n)) return 'tooth';
+  if(/水/.test(n)) return 'drop';
+  if(/梳|毛/.test(n)) return 'brush';
+  if(/藥|驅蟲|疫苗/.test(n)) return 'pill';
+  return 'sparkle';
+}
+
+// ---------------------------------------------------------------- utils
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const nowISO = () => new Date().toISOString();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const alive = arr => (arr || []).filter(x => !x.deleted);
+
+function fmtDT(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false});
+}
+function fmtDate(s){
+  if(!s) return '';
+  const d = new Date(s);
+  return d.toLocaleDateString('zh-TW', {year:'numeric', month:'numeric', day:'numeric'});
+}
+function fmtShortDate(s){
+  const d = new Date(s);
+  return d.toLocaleDateString('zh-TW', {month:'numeric', day:'numeric'});
+}
+function daysSince(iso){
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+}
+function daysUntil(dateStr){
+  const t = new Date(dateStr); t.setHours(0,0,0,0);
+  const n = new Date(); n.setHours(0,0,0,0);
+  return Math.round((t - n) / 86400000);
+}
+function ageString(birth){
+  const b = new Date(birth), n = new Date();
+  let months = (n.getFullYear() - b.getFullYear()) * 12 + (n.getMonth() - b.getMonth());
+  if(n.getDate() < b.getDate()) months--;
+  if(months < 0) months = 0;
+  return `${Math.floor(months / 12)} 歲 ${months % 12} 個月`;
+}
+function localInputNow(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function todayInput(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function dateKey(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function dayStartHour(){
+  const h = (data.settings || {}).dayStartHour;
+  return (typeof h === 'number' && h >= 0 && h <= 12) ? h : 4;
+}
+// 記錄日：凌晨 dayStartHour 之前算「前一天」，配合半夜才記錄的作息
+function logicalDayKey(dt){
+  const d = new Date(dt || Date.now());
+  if(d.getHours() < dayStartHour()) d.setDate(d.getDate() - 1);
+  return dateKey(d);
+}
+function logicalToday(){ return logicalDayKey(); }
+// 目前是否處於「昨晚延續」的時段（供 UI 提示用）
+function isPastMidnightSession(){ return logicalToday() !== todayInput(); }
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ---------------------------------------------------------------- data layer
+function defaultData(){
+  return {
+    metadata: { version:'1.0', lastSync:'' },
+    settings: { dayStartHour:4, updatedAt:'' },   // 凌晨 4 點前記錄算前一天
+    petInfo: { name:'Cody', birthDate:'2024-02-26', breed:'美國短毛貓', sex:'', neutered:null, clinic:'', chartNo:'', photoUrl:'', updatedAt:'' },
+    mainFood: { brand:'', flavor:'', mealsPerDay:5, gramsPerMeal:10, updatedAt:'', history:[] },
+    productLibrary: [],
+    feedings: [],
+    symptoms: [],
+    careTasks: {
+      definitions: [
+        { id:'nail',   name:'剪指甲', cycleDays:7,  updatedAt:'' },
+        { id:'ear',    name:'洗耳朵', cycleDays:7,  updatedAt:'' },
+        { id:'teeth',  name:'刷牙',   cycleDays:3,  updatedAt:'' },
+        { id:'water',  name:'換水',   cycleDays:1,  updatedAt:'' },
+        { id:'brush',  name:'梳毛',   cycleDays:3,  updatedAt:'' },
+        { id:'deworm', name:'驅蟲藥', cycleDays:30, updatedAt:'' }
+      ],
+      logs: []
+    },
+    medical: [],
+    weights: [],
+    dailyChecks: []
+  };
+}
+
+let data = loadData();
+let device = loadDevice();
+let currentView = 'home';
+let charts = [];
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultData();
+    const d = JSON.parse(raw);
+    return mergeData(defaultData(), d);   // 補齊缺欄位並保留資料
+  }catch(e){
+    console.error('讀取 localStorage 失敗', e);
+    return defaultData();
+  }
+}
+function loadDevice(){
+  let d;
+  try{ d = JSON.parse(localStorage.getItem(LS_DEVICE)) || {}; }
+  catch(e){ d = {}; }
+  if(!d.folderId && DEFAULT_FOLDER_ID) d.folderId = DEFAULT_FOLDER_ID;
+  if(!d.clientId && DEFAULT_CLIENT_ID) d.clientId = DEFAULT_CLIENT_ID;
+  return d;
+}
+function saveDevice(){ localStorage.setItem(LS_DEVICE, JSON.stringify(device)); }
+
+// 「本機有變更尚未上雲」的判定：跨重開仍有效（比對最後變更時間 vs 最後同步時間）
+function markLocalChange(){
+  device.lastLocalChange = nowISO();
+  saveDevice();
+}
+function hasUnsyncedChanges(){
+  const local = device.lastLocalChange || '';
+  const synced = (data.metadata || {}).lastSync || '';
+  return !!local && local > synced;
+}
+
+function saveData(opts = {}){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+  catch(e){
+    console.error('本機儲存失敗', e);
+    alert('手機儲存空間不足，這筆還沒存進手機。請先不要關閉 App，到「設定」按「登入並同步」，或先匯出備份。');
+  }
+  if(opts.fromSync !== true) markLocalChange();
+  if(opts.rerender !== false) render();
+  if(opts.sync !== false){ renewOnTap(); scheduleSync(); }   // 先存好才續期，跳視窗也不會弄丟紀錄
+}
+
+// 追加式合併：陣列以 id 去重、取 updatedAt/timestamp 較新者；物件取 updatedAt 較新者
+function mergeById(a = [], b = []){
+  const stamp = x => x.updatedAt || x.timestamp || x.changedAt || x.date || '';
+  const m = new Map();
+  for(const item of [...a, ...b]){
+    if(!item || !item.id) continue;
+    const prev = m.get(item.id);
+    if(!prev || stamp(item) >= stamp(prev)) m.set(item.id, item);
+  }
+  return [...m.values()];
+}
+function newerObj(a, b){
+  if(!b) return a;
+  if(!a) return b;
+  return (b.updatedAt || '') > (a.updatedAt || '') ? b : a;
+}
+function mergeData(base, incoming){
+  const d = defaultData();
+  const a = base || d, b = incoming || {};
+  const out = {};
+  out.metadata = { version:'1.0',
+    lastSync: [(a.metadata||{}).lastSync||'', (b.metadata||{}).lastSync||''].sort().pop() };
+  out.settings = { ...d.settings, ...newerObj(a.settings, b.settings) };
+  out.petInfo  = { ...d.petInfo,  ...newerObj(a.petInfo,  b.petInfo)  };
+  const mfA = a.mainFood || d.mainFood, mfB = b.mainFood;
+  out.mainFood = { ...d.mainFood, ...newerObj(mfA, mfB) };
+  // 換糧歷史：聯集去重
+  const hm = new Map();
+  [...(mfA.history||[]), ...((mfB||{}).history||[])].forEach(h => {
+    if(h) hm.set(h.id || (h.changedAt + '|' + h.brand + '|' + h.flavor), h);
+  });
+  out.mainFood.history = [...hm.values()].sort((x,y) => (x.changedAt||'') < (y.changedAt||'') ? -1 : 1);
+  out.productLibrary = mergeById(a.productLibrary, b.productLibrary);
+  out.feedings = mergeById(a.feedings, b.feedings);
+  out.symptoms = mergeById(a.symptoms, b.symptoms);
+  out.careTasks = {
+    definitions: mergeById((a.careTasks||{}).definitions || d.careTasks.definitions,
+                           (b.careTasks||{}).definitions),
+    logs: mergeById((a.careTasks||{}).logs, (b.careTasks||{}).logs)
+  };
+  out.medical = mergeById(a.medical, b.medical);
+  out.weights = mergeById(a.weights, b.weights);
+  out.dailyChecks = mergeDailyChecks(a.dailyChecks, b.dailyChecks);
+  return out;
+}
+// 每日檢查合併：同一天的勾選取「或」——兩人各勾各的不會互相蓋掉
+function mergeDailyChecks(a = [], b = []){
+  const m = new Map();
+  for(const c of [...(a||[]), ...(b||[])]){
+    if(!c || !c.id) continue;
+    const prev = m.get(c.id);
+    if(!prev){ m.set(c.id, {...c}); continue; }
+    const newer = (c.updatedAt||'') >= (prev.updatedAt||'') ? c : prev;
+    m.set(c.id, {...newer,
+      food: !!(prev.food || c.food),
+      pee:  !!(prev.pee  || c.pee),
+      poop: !!(prev.poop || c.poop)});
+  }
+  return [...m.values()];
+}
+
+// ---------------------------------------------------------------- helpers on data
+function me(){ return device.user || ''; }
+function productById(id){ return (data.productLibrary || []).find(p => p.id === id); }
+function productLabel(p){
+  if(!p) return '（未知產品）';
+  const t = `${p.brand || ''} ${p.flavor || ''}`.trim();
+  return t || (p.photo ? '未命名產品（有照片）' : '（未命名）');
+}
+function latestWeight(){
+  const ws = alive(data.weights).sort((a,b) => (a.date < b.date ? -1 : 1));
+  return ws.length ? ws[ws.length - 1] : null;
+}
+function lastCareLog(taskId){
+  const logs = alive(data.careTasks.logs).filter(l => l.taskId === taskId)
+    .sort((a,b) => (a.timestamp < b.timestamp ? -1 : 1));
+  return logs.length ? logs[logs.length - 1] : null;
+}
+function careStatus(def){
+  const last = lastCareLog(def.id);
+  if(!last) return { days:null, cls:'', txt:'尚未記錄' };
+  const days = daysSince(last.timestamp);
+  const ratio = days / def.cycleDays;
+  const cls = ratio >= 1 ? 'due' : (ratio >= 0.66 ? 'warn' : 'ok');
+  return { days, cls, txt:`已 ${days} 天` };
+}
+function symptomTypeLabel(s){
+  if(s.type === 'other' && s.customType) return s.customType;
+  return SYMPTOM_TYPES[s.type] || s.type;
+}
+function symptomText(s){
+  let t = symptomTypeLabel(s);
+  if(s.type === 'vomit' && s.vomitContent) t += `（${VOMIT_CONTENTS[s.vomitContent] || s.vomitContent}）`;
+  if(s.type === 'urine' && s.urineContent) t += `（${URINE_CONTENTS[s.urineContent] || s.urineContent}）`;
+  return t;
+}
+function todayCheck(){
+  return (data.dailyChecks || []).find(c => c.date === logicalToday());
+}
+function toggleDailyCheck(key){
+  const t = logicalToday();
+  data.dailyChecks = data.dailyChecks || [];
+  let c = data.dailyChecks.find(x => x.date === t);
+  if(!c){
+    c = { id:'dc-' + t, date:t, food:false, pee:false, poop:false, recordedBy:me(), updatedAt:nowISO() };
+    data.dailyChecks.push(c);
+  }
+  c[key] = !c[key];
+  c.recordedBy = me();
+  c.updatedAt = nowISO();
+  saveData();
+}
+function dailyStreak(){
+  const m = new Map((data.dailyChecks || []).map(c => [c.date, c]));
+  const full = c => c && c.food && c.pee && c.poop;
+  let streak = 0;
+  const d = new Date(logicalToday() + 'T12:00:00');
+  if(!full(m.get(dateKey(d)))) d.setDate(d.getDate() - 1);   // 今天還沒勾完就從昨天往回算
+  while(full(m.get(dateKey(d)))){ streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+function nextMedicalDue(){
+  const today = todayInput();
+  const list = alive(data.medical).filter(m => m.nextDue)
+    .sort((a,b) => (a.nextDue < b.nextDue ? -1 : 1));
+  // 先找未來最近的；沒有未來的就顯示最近已逾期的
+  const future = list.filter(m => m.nextDue >= today);
+  if(future.length) return future[0];
+  return list.length ? list[list.length - 1] : null;
+}
+
+
+// ---------------------------------------------------------------- 顯示用小工具
+const WD = ['週日','週一','週二','週三','週四','週五','週六'];
+function dkDate(k){ return new Date(k + 'T12:00:00'); }
+function fmtMD(s){ const d = s.length <= 10 ? dkDate(s) : new Date(s); return `${d.getMonth()+1}月${d.getDate()}日`; }
+function fmtSlash(s){ const d = s.length <= 10 ? dkDate(s) : new Date(s); return `${d.getMonth()+1}/${d.getDate()}`; }
+function fmtHM(iso){ const d = new Date(iso); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function relDays(s){
+  const k = s.length <= 10 ? s : dateKey(new Date(s));
+  const n = Math.round((dkDate(todayInput()) - dkDate(k)) / 86400000);
+  if(n <= 0) return '今天';
+  if(n === 1) return '昨天';
+  if(n < 31) return `${n} 天前`;
+  const m = Math.round(n / 30.4);
+  return m < 12 ? `${m} 個月前` : `${Math.floor(n / 365)} 年前`;
+}
+function go(v){ currentView = v; render(); window.scrollTo(0, 0); }
+function byLabel(u){ return u && !USERS.includes(u) ? u : (u || ''); }
+function careRatio(def){
+  const last = lastCareLog(def.id);
+  if(!last) return -1;
+  return daysSince(last.timestamp) / Math.max(1, def.cycleDays);
+}
+function careName(taskId){
+  const def = (data.careTasks.definitions || []).find(x => x.id === taskId);
+  return def ? def.name : taskId;
+}
+function medTitle(m){
+  if(m.title) return m.title;
+  const r = (m.reason || '').split(/[：:（(]/)[0].trim();
+  return r || '就診';
+}
+function medReportsOf(m){ return (m.attachments || []).filter(a => a.kind === 'pdf'); }
+function latestMedical(){
+  return alive(data.medical).sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1))[0];
+}
+function medOutOfRange(m){
+  const refs = m.labRefs || {}, units = m.labUnits || {};
+  const out = [];
+  for(const [k, v] of Object.entries(m.labValues || {})){
+    const r = refs[k];
+    if(!r || typeof v !== 'number') continue;
+    if(v < r[0] || v > r[1]) out.push({ k, v, r, u: units[k] || '', dir: v > r[1] ? '偏高' : '偏低' });
+  }
+  return out;
+}
+function medRefCount(m){
+  const refs = m.labRefs || {};
+  return Object.keys(m.labValues || {}).filter(k => refs[k]).length;
+}
+
+// 症狀分組（看診時間軸用）：同類症狀放同一列，重複出現一眼看得出來
+const SYM_GROUPS = [
+  { key:'blood', label:'便血／出血', color:'var(--danger)', test: s => s.type !== 'urine' && /血/.test(symFullText(s)) },
+  { key:'gi', label:'拉肚子／軟便', color:'var(--warn)', test: s => s.type === 'diarrhea' || s.type === 'soft_stool' },
+  { key:'vomit', label:'嘔吐', color:'var(--blue)', test: s => s.type === 'vomit' },
+  { key:'appetite', label:'拒食', color:'var(--plum)', test: s => s.type === 'no_appetite' },
+  { key:'urine', label:'排尿', color:'#2C9AAE', test: s => s.type === 'urine' },
+  { key:'skin', label:'皮膚', color:'var(--accent)', test: s => s.type === 'itchy' },
+  { key:'other', label:'其他', color:'var(--text3)', test: () => true }
+];
+function symFullText(s){ return [symptomTypeLabel(s), s.customType, s.notes].filter(Boolean).join(' '); }
+function symGroup(s){ return SYM_GROUPS.find(g => g.test(s)); }
+
+function unsyncedBannerHtml(){
+  if(!hasUnsyncedChanges() || !device.folderId) return '';
+  return `<div class="sync-warn no-print" onclick="syncNow()">
+    ${icon('cloud')}<span class="grow">有新紀錄還沒備份</span><b>立即備份</b>
+  </div>`;
+}
+function cloudRestoreHint(){
+  const noData = !alive(data.symptoms).length && !alive(data.weights).length &&
+                 !alive(data.medical).length && !alive(data.careTasks.logs).length;
+  if(!noData || !device.folderId) return '';
+  return `<div class="card" style="margin-top:12px;text-align:center">
+    <div class="muted">這台裝置還沒有紀錄。之前在別的裝置記過的話，資料在雲端，可以還原回來。</div>
+    <button class="btn small" onclick="go('settings');setTimeout(connectAndSync,150)">${icon('cloud')}從 Google Drive 還原</button>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- render
+function destroyCharts(){ charts.forEach(c => c.destroy()); charts = []; }
+let lastRenderedView = '';
+const VIEW_TITLES = { home:'Cody', history:'紀錄', vet:'看診', album:'相簿', settings:'設定' };
+function render(){
+  destroyCharts();
+  stopCarousel();
+  document.querySelectorAll('#tabs button').forEach(b =>
+    b.classList.toggle('on', b.dataset.v === currentView));
+  const app = $('#app');
+  if(currentView !== lastRenderedView){
+    app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    lastRenderedView = currentView;
+  }
+  const tt = $('#topbarTitle');
+  if(tt) tt.textContent = VIEW_TITLES[currentView] === 'Cody' ? (data.petInfo.name || 'Cody') : VIEW_TITLES[currentView];
+  if(currentView === 'home') app.innerHTML = viewHome();
+  else if(currentView === 'history') app.innerHTML = viewHistory();
+  else if(currentView === 'vet') app.innerHTML = viewVet();
+  else if(currentView === 'album') app.innerHTML = viewAlbum();
+  else app.innerHTML = viewSettings();
+  afterRender();
+}
+
+// ============================ 首頁（便當格） ============================
+function viewHome(){
+  const p = data.petInfo;
+  const now = new Date();
+  const w = latestWeight();
+  const ws = alive(data.weights).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const prevW = ws.length >= 2 ? ws[ws.length - 2] : null;
+  const defs = alive(data.careTasks.definitions);
+  const cares = defs.map(d => ({ d, s: careStatus(d), r: careRatio(d) })).sort((a, b) => b.r - a.r);
+  const dueN = cares.filter(x => x.s.cls === 'due').length;
+  const sym = alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1))[0];
+  const med = latestMedical();
+
+  const careCells = cares.map(({ d, s, r }) => {
+    const pct = r < 0 ? 0 : Math.min(100, Math.round(r * 100));
+    return `<button class="care-cell ${s.days === null ? 'none' : s.cls}" onclick="openCareModal('${d.id}')">
+      <div class="cc-top"><span class="dd">${s.days === null ? '–' : `${s.days}<small>天</small>`}</span>${icon(careIcon(d))}</div>
+      <div class="nm">${esc(d.name)}</div>
+      <div class="meter"><i style="width:${pct}%"></i></div>
+    </button>`;
+  }).join('');
+
+  let wDelta = '';
+  if(w && prevW){
+    const diff = Math.round((w.kg - prevW.kg) * 100) / 100;
+    wDelta = diff === 0 ? '與上次相同' : `比上次 ${diff > 0 ? '+' : ''}${diff}`;
+  }
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">${now.getMonth()+1}月${now.getDate()}日 ${WD[now.getDay()].replace('週','星期')}</div>
+      <h1 class="large">${esc(p.name || 'Cody')}</h1>
+    </div>
+    <button class="head-btn" onclick="go('settings')" aria-label="設定">${icon('settings')}</button>
+  </div>
+  ${unsyncedBannerHtml()}
+  <div class="bento">
+    <div class="tile span2">
+      <div class="tile-h"><span class="ico green">${icon('sparkle')}</span><span class="grow">照護 · 距上次天數</span>
+        <span class="aside" style="color:${dueN ? 'var(--danger)' : 'var(--accent)'}">${dueN ? `${dueN} 項該做了` : (cares.some(x => x.s.days !== null) ? '都在週期內' : '')}</span></div>
+      <div class="care-grid">${careCells}</div>
+      <button class="btn tint small" onclick="openCareModal()">${icon('check')}記錄照護</button>
+    </div>
+
+    <button class="tile photo tall" onclick="go('album')" aria-label="相簿">
+      ${p.photoUrl ? `<img src="${p.photoUrl}" alt="">` : `<div class="ph-empty">${icon('cat')}</div>`}
+      <div class="photo-cap"><b>${esc(p.name || 'Cody')}</b><span>${ageString(p.birthDate)}</span></div>
+    </button>
+
+    <button class="tile" onclick="openWeightModal()">
+      <div class="tile-h"><span class="ico blue">${icon('scale')}</span>體重</div>
+      <div class="big-num">${w ? w.kg : '–'}<small>kg</small></div>
+      <div class="tile-sub">${w ? `${fmtMD(w.date)}${wDelta ? `<br>${wDelta}` : ''}` : '點一下記錄'}</div>
+    </button>
+
+    <button class="tile" onclick="historyFilter='abnormal';go('history')">
+      <div class="tile-h"><span class="ico red">${icon('alert')}</span>最近症狀</div>
+      <div class="tile-title">${sym ? esc(symptomText(sym)) : '沒有紀錄'}</div>
+      <div class="tile-sub">${sym ? `${fmtMD(sym.timestamp)} · ${relDays(sym.timestamp)}` : ''}</div>
+    </button>
+
+    ${med ? `<button class="tile span2" onclick="go('vet')">
+      <div class="tile-h"><span class="ico plum">${icon('vet')}</span><span class="grow">最近檢查</span><span class="aside">${relDays(med.date)}</span></div>
+      <div class="tile-title">${fmtMD(med.date)} · ${esc(medTitle(med))}</div>
+      <div class="tile-text">${esc(med.diagnosis || med.reason || med.clinic || '')}</div>
+    </button>` : `<button class="tile span2" onclick="openMedicalModal()">
+      <div class="tile-h"><span class="ico plum">${icon('vet')}</span>就診紀錄</div>
+      <div class="tile-title">還沒有就診紀錄</div><div class="tile-sub">看完醫生點這裡記錄</div>
+    </button>`}
+  </div>`;
+}
+
+// ============================ 紀錄 ============================
+let historyFilter = 'all';
+const HISTORY_SEGS = [['all','全部'], ['abnormal','異常'], ['care','照護'], ['medical','就診'], ['weight','體重']];
+function setHistoryFilter(f){ historyFilter = f; render(); }
+
+function historyDays(){
+  const days = new Map();
+  const get = k => {
+    if(!days.has(k)) days.set(k, { syms:[], cares:[], meds:[], wts:[], feeds:[], foodChanges:[] });
+    return days.get(k);
+  };
+  const f = historyFilter;
+  if(f === 'all' || f === 'abnormal') for(const s of alive(data.symptoms)) get(logicalDayKey(s.timestamp)).syms.push(s);
+  if(f === 'all' || f === 'care') for(const c of alive(data.careTasks.logs)) get(logicalDayKey(c.timestamp)).cares.push(c);
+  if(f === 'all' || f === 'medical') for(const m of alive(data.medical)) get(m.date).meds.push(m);
+  if(f === 'all' || f === 'weight') for(const w of alive(data.weights)) get(w.date).wts.push(w);
+  if(f === 'all'){
+    for(const x of alive(data.feedings)) get(logicalDayKey(x.timestamp)).feeds.push(x);
+    for(const h of (data.mainFood.history || [])) if(h.changedAt) get(logicalDayKey(h.changedAt)).foodChanges.push(h);
+  }
+  return days;
+}
+
+function symptomRowHtml(s, opts = {}){
+  const g = symGroup(s);
+  const foods = (s.relatedFoods || []).filter(Boolean);
+  const visits = alive(data.medical).filter(m => (m.linkedSymptoms || []).includes(s.id));
+  const meta = [opts.withDate ? `${fmtSlash(s.timestamp)} ${fmtHM(s.timestamp)}` : fmtHM(s.timestamp), byLabel(s.recordedBy)].filter(Boolean).join(' · ');
+  return `<button class="row" onclick="openSymptomEditModal('${s.id}')">
+    <span class="ico ${opts.groupColor ? '' : 'red'}" ${opts.groupColor ? `style="background:color-mix(in srgb, ${g.color} 15%, transparent);color:${g.color}"` : ''}>${icon('alert')}</span>
+    <div class="row-main">
+      <div class="row-t">${esc(symptomText(s))}</div>
+      <div class="row-s">${esc(meta)}</div>
+      ${s.notes ? `<div class="row-n">${esc(s.notes)}</div>` : ''}
+      ${foods.length || visits.length ? `<div class="tags">${foods.map(x => `<span class="tag food">${icon('food')}${esc(x)}</span>`).join('')}${visits.map(m =>
+        `<span class="tag link">${icon('vet')}${fmtSlash(m.date)} ${esc(medTitle(m))}</span>`).join('')}</div>` : ''}
+      ${symptomPhotosHtml(s, 'thumbs')}
+    </div>
+    <span class="row-r no-print">${icon('chevronRight')}</span>
+  </button>`;
+}
+function medRowHtml(m){
+  const media = medMediaOf(m).length, files = medFilesOf(m).length;
+  const linked = (m.linkedSymptoms || []).length;
+  return `<button class="row" onclick="openMedicalForm('${m.id}')">
+    <span class="ico plum">${icon('vet')}</span>
+    <div class="row-main">
+      <div class="row-t">${esc(medTitle(m))}</div>
+      <div class="row-s">${esc([m.time ? fmtClock(m.time) + (m.timeEnd ? '–' + fmtClock(m.timeEnd).slice(3) : '') : '', m.clinic].filter(Boolean).join(' · '))}</div>
+      ${(media || files || linked) ? `<div class="tags">
+        ${media + files ? `<span class="tag">${icon('clip')}${media + files} 個檔案</span>` : ''}
+        ${linked ? `<span class="tag link">${icon('link')}關聯 ${linked} 筆症狀</span>` : ''}</div>` : ''}
+    </div>
+    <span class="row-r">${icon('chevronRight')}</span>
+  </button>`;
+}
+
+function viewHistory(){
+  const days = historyDays();
+  const keys = [...days.keys()].filter(k => {
+    const d = days.get(k);
+    return d.syms.length + d.cares.length + d.meds.length + d.wts.length + d.feeds.length + d.foodChanges.length;
+  }).sort().reverse();
+  const symTotal = alive(data.symptoms).length;
+
+  let html = `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">${symTotal} 筆症狀 · ${alive(data.careTasks.logs).length} 次照護</div>
+      <h1 class="large">紀錄</h1>
+    </div>
+  </div>
+  <div class="seg">${HISTORY_SEGS.map(([k, l]) =>
+    `<button class="${historyFilter === k ? 'on' : ''}" onclick="setHistoryFilter('${k}')">${l}</button>`).join('')}</div>`;
+
+  if(!keys.length){
+    return html + `<div class="empty">${icon(historyFilter === 'abnormal' ? 'heart' : 'records')}${historyFilter === 'abnormal' ? '沒有異常紀錄' : '還沒有紀錄'}</div>${cloudRestoreHint()}`;
+  }
+  let lastMonth = '';
+  for(const k of keys){
+    const d = days.get(k);
+    const dt = dkDate(k);
+    const month = `${dt.getFullYear()}年${dt.getMonth()+1}月`;
+    if(month !== lastMonth){ html += `<div class="month-h">${month}</div>`; lastMonth = month; }
+    const rows = [];
+    d.syms.sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1)).forEach(s => rows.push(symptomRowHtml(s)));
+    d.meds.forEach(m => rows.push(medRowHtml(m)));
+    d.wts.forEach(w => rows.push(`<button class="row" onclick="openWeightModal('${w.id}')">
+      <span class="ico blue">${icon('scale')}</span>
+      <div class="row-main"><div class="row-t">體重</div><div class="row-s">${esc(byLabel(w.recordedBy))}</div></div>
+      <span class="row-r"><span class="row-v">${w.kg} kg</span>${icon('chevronRight')}</span></button>`));
+    if(d.cares.length){
+      const cs = d.cares.sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+      const who = [...new Set(cs.map(c => c.recordedBy).filter(Boolean))].join('、');
+      rows.push(`<button class="row" onclick="openCareDayModal('${k}')">
+        <span class="ico green">${icon('sparkle')}</span>
+        <div class="row-main"><div class="row-t">照護 ${cs.length > 1 ? `<span class="muted" style="font-weight:500">${cs.length} 項</span>` : ''}</div>
+          <div class="row-n" style="margin-top:2px">${esc(cs.map(c => careName(c.taskId)).join('・'))}</div>
+          ${who ? `<div class="row-s">${esc(who)}</div>` : ''}</div>
+        <span class="row-r">${icon('chevronRight')}</span></button>`);
+    }
+    if(d.feeds.length){
+      rows.push(`<button class="row" onclick="openFeedDayModal('${k}')">
+        <span class="ico amber">${icon('food')}</span>
+        <div class="row-main"><div class="row-t">罐頭</div>
+          <div class="row-n" style="margin-top:2px">${esc(d.feeds.map(x => productLabel(productById(x.productId))).join('、'))}</div>
+          <div class="row-s">舊版紀錄</div></div>
+        <span class="row-r">${icon('chevronRight')}</span></button>`);
+    }
+    d.foodChanges.forEach(h => rows.push(`<div class="row"><span class="ico amber">${icon('food')}</span>
+      <div class="row-main"><div class="row-t">換主食</div><div class="row-s">${esc(`${h.brand || ''} ${h.flavor || ''}`.trim())}</div></div></div>`));
+    html += `<div class="day-h"><span>${dt.getMonth()+1}月${dt.getDate()}日<span class="wd">${WD[dt.getDay()]}</span></span>
+      ${d.syms.length && historyFilter === 'all' ? `<span class="badge red">${d.syms.length} 筆異常</span>` : ''}</div>
+      <div class="list">${rows.join('')}</div>`;
+  }
+  return html;
+}
+
+// ============================ 看診 ============================
+let vetShowAllSyms = false;
+function viewVet(){
+  const p = data.petInfo;
+  const w = latestWeight();
+  const syms = alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1));
+  const meds = alive(data.medical).sort((a, b) => ((a.date + (a.time || '')) > (b.date + (b.time || '')) ? -1 : 1));
+  const deworm = lastCareLog('deworm');
+  const mf = data.mainFood || {};
+  const shown = vetShowAllSyms ? syms : syms.slice(0, 8);
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">給獸醫師看</div>
+      <h1 class="large">看診</h1>
+      <div class="head-sub">${esc([p.name, p.breed, p.sex, p.neutered === true ? '已結紮' : (p.neutered === false ? '未結紮' : ''), ageString(p.birthDate)].filter(Boolean).join(' · '))}${w ? ` · ${w.kg} kg` : ''}</div>
+    </div>
+    <button class="head-btn no-print" onclick="window.print()" aria-label="列印">${icon('printer')}</button>
+  </div>
+
+  ${syms.length ? `
+  <div class="sec-title" style="margin-top:8px">症狀時間軸</div>
+  <div class="sec-note">同類症狀在同一列，直線是就診日</div>
+  <div class="tl-wrap">${symptomTimelineSvg(syms, meds)}${symptomLegendHtml(syms)}</div>
+
+  <div class="sec-title">症狀紀錄<span class="more" style="color:var(--text2)">${syms.length} 筆</span></div>
+  <div class="list">${shown.map(s => symptomRowHtml(s, { withDate:true, groupColor:true })).join('')}</div>
+  ${syms.length > shown.length ? `<button class="btn sec small no-print" onclick="vetShowAllSyms=true;render()">顯示全部 ${syms.length} 筆</button>` : ''}
+  ` : ''}
+
+  <div class="sec-title">檢查與就診<span class="more no-print" onclick="openMedicalModal()" style="cursor:pointer">新增</span></div>
+  ${meds.length ? meds.map(medCardHtml).join('') : `<div class="card muted">還沒有就診紀錄</div>`}
+
+  <div class="sec-title">體重</div>
+  <div class="card">
+    ${alive(data.weights).length >= 2 ? '<div class="chart-box"><canvas id="vetWeightChart"></canvas></div>' : ''}
+    <div class="muted" style="margin-top:6px">${w ? `最近一次 ${w.kg} kg（${fmtDate(w.date)}${w.recordedBy && !USERS.includes(w.recordedBy) ? '，' + esc(w.recordedBy) : ''}）` : '還沒有體重紀錄'}</div>
+  </div>
+
+  <div class="sec-title">基本資料</div>
+  <div class="card">
+    <div class="kv"><div class="k">生日</div><div class="v">${fmtDate(p.birthDate)}（${ageString(p.birthDate)}）</div></div>
+    ${p.clinic ? `<div class="kv"><div class="k">常去醫院</div><div class="v">${esc(p.clinic)}${p.chartNo ? `<br><span class="muted">病歷號 ${esc(p.chartNo)}</span>` : ''}</div></div>` : ''}
+    <div class="kv"><div class="k">主食乾糧</div><div class="v">${mf.brand || mf.flavor ? `${esc(`${mf.brand} ${mf.flavor}`.trim())}，自動餵食器每日 ${mf.mealsPerDay} 餐 × ${mf.gramsPerMeal || 10}g` : '未設定'}</div></div>
+    <div class="kv"><div class="k">驅蟲藥</div><div class="v">${deworm ? `最後施用 ${fmtDate(deworm.timestamp)}（${daysSince(deworm.timestamp)} 天前）` : '無紀錄'}</div></div>
+  </div>
+
+  <div id="labChartsHolder"></div>
+
+  <button class="btn sec no-print" onclick="window.print()">${icon('printer')}列印或存成 PDF</button>`;
+}
+
+function medCardHtml(m){
+  const wd = WD[new Date(m.date + 'T12:00').getDay()];
+  const reps = medReportsOf(m);
+  const media = medMediaOf(m).length, files = medFilesOf(m).length;
+  const labN = Object.keys(m.labValues || {}).length;
+  const oor = medOutOfRange(m);
+  const refN = medRefCount(m);
+  const linked = (m.linkedSymptoms || []).map(id => (data.symptoms || []).find(s => s.id === id && !s.deleted)).filter(Boolean)
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  const time = m.time ? `${fmtClock(m.time)}${m.timeEnd ? '–' + fmtClock(m.timeEnd).slice(3) : ''}` : '';
+  return `<div class="med-card">
+    <div class="tile-h"><span class="ico plum">${icon('vet')}</span><span class="grow">${esc(medTitle(m))}</span>
+      <button class="link-btn no-print" onclick="openMedicalForm('${m.id}')">編輯</button></div>
+    <div class="med-date" style="margin-top:12px">${fmtDate(m.date)}<span style="font-size:15px;color:var(--text2);font-weight:600"> ${wd}</span></div>
+    <div class="med-meta">${esc([time, m.clinic].filter(Boolean).join(' · '))}</div>
+    ${m.reason && m.reason !== medTitle(m) ? `<div class="med-reason">${esc(m.reason)}</div>` : ''}
+    ${linked.length ? `<div class="tags" style="margin-top:10px">${linked.map(s =>
+      `<span class="tag link">${icon('link')}${fmtSlash(s.timestamp)} ${esc(symptomText(s))}</span>`).join('')}</div>` : ''}
+    ${oor.length ? `<div class="med-flag">${icon('alert')}<div>超出參考範圍 ${oor.length} 項：${oor.map(o =>
+        `${esc(o.k)} ${o.v}${o.u ? ' ' + esc(o.u) : ''}（參考 ${esc(o.r[2] || `${o.r[0]}–${o.r[1]}`)}）${o.dir}`).join('；')}</div></div>`
+      : (refN ? `<div class="med-flag med-ok">${icon('check')}<div>有參考範圍的 ${refN} 項都在範圍內</div></div>` : '')}
+    ${m.diagnosis ? `<div class="med-diag">${esc(m.diagnosis)}</div>` : ''}
+    ${m.treatment ? `<div class="kv" style="margin-top:6px"><div class="k">處置用藥</div><div class="v">${esc(m.treatment)}</div></div>` : ''}
+    <div class="btn-row no-print">
+      ${reps.length === 1 ? `<button class="pbtn" onclick="downloadMedReport('${m.id}')">${icon('download')}報告 PDF</button>` : ''}
+      ${reps.length > 1 ? `<button class="pbtn" onclick="downloadMedReports('${m.id}')">${icon('download')}報告 ${reps.length} 份（ZIP）</button>` : ''}
+      ${labN ? `<button class="pbtn gray" onclick="openLabModal('${m.id}')">${icon('flask')}檢驗數值 ${labN} 項</button>` : ''}
+      ${media + files ? `<button class="pbtn gray" onclick="openMedAttachments('${m.id}')">${icon('clip')}影像與檔案 ${media + files}</button>` : ''}
+      ${media ? `<button class="pbtn gray" onclick="downloadMedPackage('${m.id}')">${icon('download')}全部下載</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// 症狀時間軸（SVG）：一列一類症狀、橫軸是月份
+function symptomTimelineSvg(syms, meds){
+  const W = 360, L = 78, R = 12, top = 26, rowH = 30, bottom = 26;
+  const groups = SYM_GROUPS.filter(g => syms.some(s => symGroup(s) === g));
+  const H = top + groups.length * rowH + bottom;
+  const times = [...syms.map(s => new Date(s.timestamp).getTime()), ...meds.map(m => dkDate(m.date).getTime())];
+  const first = new Date(Math.min(...times));
+  const start = new Date(first.getFullYear(), first.getMonth(), 1).getTime();
+  const endD = new Date(); const end = new Date(endD.getFullYear(), endD.getMonth() + 1, 1).getTime();
+  const x = t => L + (t - start) / (end - start) * (W - L - R);
+  let svg = `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="症狀時間軸">`;
+  // 月份格線
+  for(let d = new Date(start); d.getTime() < end; d.setMonth(d.getMonth() + 1)){
+    const xx = x(d.getTime()), xn = x(new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime());
+    svg += `<line x1="${xx}" y1="${top - 6}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--sep);stroke-width:1"/>`;
+    svg += `<text x="${(xx + xn) / 2}" y="${H - 8}" text-anchor="middle" font-size="11">${d.getMonth() + 1}月</text>`;
+  }
+  // 就診日（標籤太近時只標最新的那次）
+  const labelXs = [];
+  meds.forEach(m => {
+    const xx = x(dkDate(m.date).getTime());
+    const crowded = labelXs.some(lx => Math.abs(lx - xx) < 74);
+    svg += `<line x1="${xx}" y1="${top - 8}" x2="${xx}" y2="${H - bottom + 4}" style="stroke:var(--plum);stroke-width:1.5;stroke-dasharray:3 3"/>`;
+    const anchor = xx > W - 46 ? 'end' : (xx < L + 40 ? 'start' : 'middle');
+    const tx = anchor === 'end' ? Math.min(xx + 4, W) : (anchor === 'start' ? xx - 4 : xx);
+    if(!crowded){
+      labelXs.push(xx);
+      svg += `<text x="${tx}" y="${top - 12}" text-anchor="${anchor}" font-size="10.5" style="fill:var(--plum);font-weight:600">${fmtSlash(m.date)} ${esc(medTitle(m)).slice(0, 4)}</text>`;
+    }
+  });
+  // 各列
+  groups.forEach((g, i) => {
+    const y = top + i * rowH + rowH / 2;
+    svg += `<text x="0" y="${y + 4}" font-size="12" style="fill:var(--text);font-weight:600">${g.label.length > 5 ? g.label.split('／')[0] : g.label}</text>`;
+    svg += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" style="stroke:var(--sep);stroke-width:1"/>`;
+    // 日期很近的點上下錯開，才看得出是兩次
+    const pts = syms.filter(s => symGroup(s) === g).sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1))
+      .map(s => ({ s, cx: x(new Date(s.timestamp).getTime()) }));
+    const clusters = [];
+    pts.forEach(p => {
+      const c = clusters[clusters.length - 1];
+      if(c && p.cx - c[c.length - 1].cx < 9) c.push(p); else clusters.push([p]);
+    });
+    clusters.forEach(c => c.forEach((p, k) => {
+      const cy = y + (k - (c.length - 1) / 2) * 9;
+      svg += `<circle cx="${p.cx}" cy="${cy}" r="5.5" style="fill:${g.color};stroke:var(--card);stroke-width:1.5"><title>${fmtSlash(p.s.timestamp)} ${esc(symptomText(p.s))}</title></circle>`;
+    }));
+  });
+  return svg + '</svg>';
+}
+function symptomLegendHtml(syms){
+  return `<div class="tl-legend">${SYM_GROUPS.map(g => {
+    const list = syms.filter(s => symGroup(s) === g);
+    if(!list.length) return '';
+    return `<span><i style="background:${g.color}"></i>${g.label} ${list.length} 次 · 最近 ${fmtSlash(list[0].timestamp)}</span>`;
+  }).join('')}</div>`;
+}
+
+// 檢驗數值（含參考範圍、超出範圍標紅）
+function openLabModal(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const refs = m.labRefs || {}, units = m.labUnits || {};
+  const rows = Object.entries(m.labValues || {}).map(([k, v]) => {
+    const r = refs[k];
+    const cls = r && typeof v === 'number' ? (v > r[1] ? 'hi' : (v < r[0] ? 'lo' : '')) : '';
+    return `<tr class="${cls}"><td>${esc(k)}</td>
+      <td class="lv">${esc(v)}${cls === 'hi' ? ' ↑' : (cls === 'lo' ? ' ↓' : '')}</td>
+      <td class="lr">${units[k] ? esc(units[k]) : ''}</td>
+      <td class="lr">${r ? esc(r[2] || `${r[0]}–${r[1]}`) : '—'}</td></tr>`;
+  }).join('');
+  openModal(`${modalHead('檢驗數值')}
+    <div class="sheet-note">${fmtDate(m.date)} · ${esc(medTitle(m))}　紅色＝超出參考範圍</div>
+    <div class="card" style="padding:6px 12px"><table class="lab-table">${rows}</table></div>`);
+}
+
+// ============================ 新增（＋） ============================
+function openAddSheet(){
+  openModal(`${modalHead('新增紀錄')}
+    <div class="action-list">
+      <button class="action" onclick="closeModal();openSymptomModal()"><span class="ico red">${icon('alert')}</span><b>症狀</b><span>嘔吐、拉肚子、便血…</span></button>
+      <button class="action" onclick="closeModal();openCareModal()"><span class="ico green">${icon('sparkle')}</span><b>照護</b><span>一次勾多項</span></button>
+      <button class="action" onclick="closeModal();openWeightModal()"><span class="ico blue">${icon('scale')}</span><b>體重</b><span>${latestWeight() ? `上次 ${latestWeight().kg} kg` : '記錄體重'}</span></button>
+      <button class="action" onclick="closeModal();openMedicalModal()"><span class="ico plum">${icon('vet')}</span><b>就診</b><span>檢查、看醫生</span></button>
+    </div>`);
+}
+
+// ============================ 相簿頁首 ============================
+function viewAlbum(){
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">兩人共用的 Drive 資料夾</div>
+      <h1 class="large">相簿</h1>
+    </div>
+    <button class="head-btn" onclick="document.getElementById('albumUpload').click()" aria-label="上傳照片" style="color:var(--accent)">${icon('upload')}</button>
+  </div>
+  <input type="file" id="albumUpload" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this)">
+  <div id="carouselHolder"></div>
+  <div class="muted" id="albumStatus" style="margin:4px 4px 14px">載入中…</div>
+  <div id="albumGroups"></div>
+  <button class="btn sec small" onclick="openDuplicateCheck()">${icon('album')}檢查重複照片</button>`;
+}
+
+// ============================ 設定 ============================
+function viewSettings(){
+  const p = data.petInfo;
+  const mf = data.mainFood;
+  const defs = alive(data.careTasks.definitions);
+  return `
+  <div class="page-head">
+    <div><div class="eyebrow">Codyapp</div><h1 class="large">設定</h1></div>
+  </div>
+
+  <div class="set-sec" style="margin-top:4px">
+    <div class="t">這台裝置的記錄者</div>
+    <div class="seg-big">${USERS.map(u => `<button class="${me() === u ? 'on' : ''}" onclick="setUser('${u}')">${u}</button>`).join('')}</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">雲端同步</div>
+    <div class="card">
+      <div class="sync-status" id="syncStatus" style="margin-top:0">${syncStatusText()}</div>
+      <button class="btn small" onclick="connectAndSync()">${icon('refresh')}登入並同步</button>
+      <button class="btn sec small" onclick="tidyDrive()">${icon('folder')}整理雲端資料夾與隱私</button>
+      <div class="muted" id="tidyStatus" style="margin-top:8px">症狀照片移出相簿，並關掉公開連結</div>
+      <details>
+        <summary>進階：Client ID 與資料夾</summary>
+        <label class="f">OAuth Client ID</label>
+        <input id="gClientId" placeholder="xxxxx.apps.googleusercontent.com" value="${esc(device.clientId || '')}">
+        <label class="f">共用資料夾 ID</label>
+        <input id="gFolderId" placeholder="Drive 資料夾網址 /folders/ 後面那串" value="${esc(device.folderId || '')}">
+        <button class="btn sec small" onclick="saveDriveSettings()">儲存同步設定</button>
+        <div class="muted" style="margin-top:10px">兩人各自用自己的 Google 帳號登入，共同讀寫共用資料夾裡的 ${DATA_FILENAME}。新的檢查資料可以整理成「.cody.json」放進共用資料夾的 medical/，同步時會自動收進 App。</div>
+      </details>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">寵物資料</div>
+    <div class="card">
+      <label class="photo-pick">${icon('camera')}更換大頭照<input type="file" accept="image/*" id="petPhotoInput" onchange="handlePetPhoto(this)"></label>
+      <label class="f">名字</label><input id="petName" value="${esc(p.name)}">
+      <div class="row2">
+        <div><label class="f">生日</label><input id="petBirth" type="date" value="${esc(p.birthDate)}"></div>
+        <div><label class="f">品種</label><input id="petBreed" value="${esc(p.breed)}"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f">性別</label><select id="petSex">${['', '公', '母'].map(x => `<option value="${x}" ${(p.sex || '') === x ? 'selected' : ''}>${x || '未填'}</option>`).join('')}</select></div>
+        <div><label class="f">結紮</label><select id="petNeutered">${[['', '未填'], ['yes', '已結紮'], ['no', '未結紮']].map(([v, l]) =>
+          `<option value="${v}" ${(p.neutered === true ? 'yes' : (p.neutered === false ? 'no' : '')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <label class="f">常去醫院</label><input id="petClinic" value="${esc(p.clinic || '')}" placeholder="醫院名稱、地址、電話">
+      <label class="f">病歷號</label><input id="petChartNo" value="${esc(p.chartNo || '')}">
+      <button class="btn small" onclick="savePetInfo()">儲存</button>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">主食乾糧</div>
+    <div class="card">
+      <div class="row2">
+        <div><label class="f" style="margin-top:0">品牌</label><input id="mfBrand" value="${esc(mf.brand)}"></div>
+        <div><label class="f" style="margin-top:0">口味</label><input id="mfFlavor" value="${esc(mf.flavor)}"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f">每日餐數</label><div class="unit-in"><input id="mfMeals" type="number" min="1" max="12" value="${mf.mealsPerDay}"><span>餐</span></div></div>
+        <div><label class="f">每餐</label><div class="unit-in"><input id="mfGrams" type="number" min="1" max="200" step="1" value="${mf.gramsPerMeal || 10}"><span>g</span></div></div>
+      </div>
+      <button class="btn small" onclick="saveMainFood()">儲存</button>
+      ${(mf.history || []).length ? `<details><summary>換糧歷史（${mf.history.length}）</summary>
+        ${mf.history.slice().reverse().map(h => `<div class="muted" style="padding:5px 0">${fmtDate(h.changedAt)}　${esc(h.brand)} ${esc(h.flavor)}</div>`).join('')}
+      </details>` : ''}
+    </div>
+    <div class="note">換品牌或口味時在這裡更新，會自動記下換糧日期，看診頁也會顯示。</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">照護項目與提醒週期</div>
+    <div class="card" style="padding-top:8px">
+      ${defs.map(d => `
+        <div class="care-def-row">
+          <input value="${esc(d.name)}" onchange="updateCareDef('${d.id}','name',this.value)">
+          <div class="unit-in"><input type="number" min="1" value="${d.cycleDays}" onchange="updateCareDef('${d.id}','cycleDays',this.value)"><span>天</span></div>
+          <button onclick="deleteCareDef('${d.id}')" aria-label="刪除">${icon('trash')}</button>
+        </div>`).join('')}
+      <button class="btn tint small" onclick="addCareDef()">${icon('plus')}新增照護項目</button>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">相簿</div>
+    <div class="card">
+      <button class="btn sec small" style="margin-top:0" onclick="openDuplicateCheck()">${icon('album')}檢查重複照片</button>
+    </div>
+    <div class="note">上傳時會自動略過已經傳過的照片；這裡可以清掉以前重複上傳的。</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">記錄日分界</div>
+    <div class="card">
+      <select id="dayStartSel" onchange="saveDayStart(this.value)">
+        ${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${dayStartHour() === h ? 'selected' : ''}>${h === 0 ? '午夜 0 點（不調整）' : `凌晨 ${h} 點`}</option>`).join('')}
+      </select>
+    </div>
+    <div class="note">半夜記錄時，這個時間之前的紀錄算在前一天。現在記錄會算在 ${fmtDate(logicalToday())}。</div>
+  </div>
+
+  <div class="set-sec">
+    <div class="t">備份</div>
+    <div class="card">
+      <button class="btn sec small" style="margin-top:0" onclick="exportJSON()">${icon('download')}匯出 JSON 備份</button>
+      <button class="btn sec small" onclick="document.getElementById('importFile').click()">${icon('upload')}匯入 JSON（合併）</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importJSON(this)">
+      <button class="btn danger small" onclick="resetAll()">清除這台裝置的資料</button>
+    </div>
+  </div>
+
+  <div class="muted" style="text-align:center;margin-top:24px">Codyapp v2.0</div>`;
+}
+
+function deleteRecord(src, id){
+  if(!confirm('確定要刪除這筆紀錄嗎？')) return false;
+  const mark = arr => {
+    const it = (arr || []).find(x => x.id === id);
+    if(it){ it.deleted = true; it.updatedAt = nowISO(); }
+  };
+  if(src === 'feedings') mark(data.feedings);
+  else if(src === 'symptoms') mark(data.symptoms);
+  else if(src === 'careLogs') mark(data.careTasks.logs);
+  else if(src === 'medical') mark(data.medical);
+  else if(src === 'weights') mark(data.weights);
+  saveData();
+  toast('已刪除');
+  return true;
+}
+
+// ============================ 就診影像與檔案 ============================
+// 就診紀錄的 attachments：[{group, kind:'image'|'video'|'pdf'|'doc'|'dicom'|'folder', label, fileId?, thumbId?, url?}]
+// 影像（JPG/MP4）放在共用資料夾 medical/ 底下，用 Drive API 取檔；其他檔案只存連結（DICOM 原始檔給醫師用）
+const ATT_ICONS = { pdf:'file', doc:'records', dicom:'scan', folder:'folder' };
+function attIconHtml(kind){ return `<span class="ico gray">${icon(ATT_ICONS[kind] || 'link')}</span>`; }
+const medBlobCache = new Map();   // fileId → objectURL，同一次開啟期間重複使用
+let medAttList = [];
+let medViewerIdx = 0;
+let medTouchX = null;
+
+// 就診時間：time／timeEnd 存 'HH:MM'（選填）
+function fmtClock(hm){
+  if(!hm) return '';
+  const [h, mi] = hm.split(':').map(Number);
+  return `${h < 12 ? '上午' : '下午'} ${h % 12 || 12}:${String(mi).padStart(2, '0')}`;
+}
+function medWhen(m){
+  const wd = '日一二三四五六'[new Date(m.date + 'T12:00').getDay()];
+  let s = `${fmtDate(m.date)}（${wd}）`;
+  if(m.time){
+    s += ' ' + fmtClock(m.time);
+    if(m.timeEnd){
+      const a = fmtClock(m.time), b = fmtClock(m.timeEnd);
+      s += '–' + (a.slice(0, 2) === b.slice(0, 2) ? b.slice(3) : b);   // 同為下午就不重複寫
+    }
+  }
+  return s;
+}
+function medReportOf(m){ return (m.attachments || []).find(a => a.kind === 'pdf'); }
+function driveIdFromUrl(u){
+  const x = (u || '').match(/\/d\/([\w-]{10,})/) || (u || '').match(/[?&]id=([\w-]{10,})/);
+  return x ? x[1] : '';
+}
+// ---- 下載：從 Drive 取檔 → 存到手機／電腦 ----
+async function driveFileBytes(fileId){
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  return new Uint8Array(await resp.arrayBuffer());
+}
+// 自動開始下載；手機若擋下自動下載，視窗裡的按鈕可以再點一次存檔
+function saveBlobWithFallback(blob, name, title){
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  openModal(`${modalHead(title)}
+    <div class="sheet-note" style="margin-bottom:12px">已準備好「${esc(name)}」（${(blob.size / 1048576).toFixed(1)} MB）。如果沒有自動開始下載，點下面按鈕存檔。</div>
+    <a class="btn" href="${url}" download="${esc(name)}" >${icon('download')}存檔</a>`);
+}
+function downloadFailedModal(title, err, links){
+  openModal(`${modalHead(title)}
+    <div class="sheet-note" style="margin-bottom:12px">下載沒成功（${esc(err && err.message || String(err))}）。可以改從 Drive 開啟後下載；若是還沒登入，到「設定」按「登入並同步」。</div>
+    ${links.filter(a => a && a.url).map(a => `<a class="att-link" href="${esc(a.url)}" target="_blank" rel="noopener">${attIconHtml(a.kind)}<span>在 Drive 開啟：${esc(a.label || '')}</span></a>`).join('')}`);
+}
+// 一鍵下載健檢報告 PDF
+async function downloadMedReport(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  const a = m && medReportOf(m);
+  if(!a) return;
+  const fileId = a.fileId || driveIdFromUrl(a.url);
+  const name = a.filename || `Cody_${(m.date || '').replace(/-/g, '')}_健檢報告.pdf`;
+  toast('下載中…');
+  try{
+    if(!fileId) throw new Error('找不到檔案');
+    const bytes = await driveFileBytes(fileId);
+    saveBlobWithFallback(new Blob([bytes], { type:'application/pdf' }), name, '下載報告');
+  }catch(e){
+    downloadFailedModal('下載報告', e, [a]);
+  }
+}
+// 一鍵下載全部：報告 PDF＋X光／超音波影像，打包成一個 ZIP（DICOM 原始檔太大，不打包）
+function safeFileName(t){ return String(t || '').replace(/[\\/:*?"<>|]/g, '_').trim() || '未命名'; }
+async function downloadMedPackage(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const base = `Cody_${(m.date || '').replace(/-/g, '')}_${safeFileName(medTitle(m))}`;
+  const reps = medReportsOf(m).filter(a => a.fileId || driveIdFromUrl(a.url));
+  const jobs = [];
+  reps.forEach((a, i) => jobs.push({ fileId: a.fileId || driveIdFromUrl(a.url),
+    name: `${base}/${safeFileName(a.filename || (reps.length > 1 ? (a.label || `報告${i + 1}`) + '.pdf' : `${base}報告.pdf`))}` }));
+  medMediaOf(m).forEach(a => jobs.push({
+    fileId: a.fileId,
+    name: `${base}/${safeFileName(a.group || '影像')}/${safeFileName(a.label)}.${a.kind === 'video' ? 'mp4' : 'jpg'}`
+  }));
+  if(!jobs.length) return;
+  openModal(`${modalHead('下載全部檔案')}
+    <div class="sheet-note">報告、X 光、超音波影像打包成一個 ZIP，檔案較大，建議用 Wi-Fi。</div>
+    <div id="pkgProgress" style="margin:14px 0 4px;font-weight:600">準備中…</div>`);
+  const prog = t => { const el = $('#pkgProgress'); if(el) el.textContent = t; };
+  try{
+    await getAccessToken();   // 先取一次權杖，避免同時跳多個登入視窗
+    const files = new Array(jobs.length);
+    let done = 0, next = 0;
+    const worker = async () => {
+      while(next < jobs.length){
+        const k = next++;
+        files[k] = { name: jobs[k].name, data: await driveFileBytes(jobs[k].fileId) };
+        prog(`下載中 ${++done} / ${jobs.length}`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    prog('打包中…');
+    saveBlobWithFallback(makeZip(files), `${base}.zip`, '下載全部檔案');
+  }catch(e){
+    downloadFailedModal('下載全部檔案', e, medFilesOf(m).filter(a => a.kind === 'folder' || a.kind === 'pdf'));
+  }
+}
+// 最簡 ZIP（不壓縮；JPG／MP4／PDF 本來就壓縮過），檔名用 UTF-8，中文在 iPhone「檔案」、Mac、Windows 都能正常解開
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files){
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true);
+    ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true);
+    ch.setUint32(24, size, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(ch.buffer, name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((n, p) => n + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type:'application/zip' });
+}
+
+// ---- 自動收進新的檢查資料：共用資料夾 medical/ 底下的 *.cody.json ----
+// 檔案內容與 cody-data.json 同格式（可以只放 medical、weights 等部分），依 id＋更新時間合併，重複讀不會重複新增
+async function driveSubfolderId(name, create){
+  const key = name + 'FolderId';
+  if(device[key]) return device[key];
+  const q = encodeURIComponent(`'${device.folderId}' in parents and name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  let id = ((await resp.json()).files || [])[0];
+  if(!id && create){
+    const made = await driveFetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ name, mimeType:'application/vnd.google-apps.folder', parents:[device.folderId] })
+    });
+    id = await made.json();
+  }
+  if(!id || !id.id) return '';
+  device[key] = id.id;
+  saveDevice();
+  return id.id;
+}
+async function importMedicalJsons(){
+  const folderId = await driveSubfolderId('medical');
+  if(!folderId) return 0;
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  const files = ((await resp.json()).files || []).filter(f => /\.cody\.json$/i.test(f.name || ''));
+  device.importSeen = device.importSeen || {};
+  let n = 0;
+  for(const f of files){
+    if(device.importSeen[f.id] === f.modifiedTime) continue;
+    try{
+      const incoming = await driveDownload(f.id);
+      if(incoming && typeof incoming === 'object'){ data = mergeData(data, incoming); n++; }
+      device.importSeen[f.id] = f.modifiedTime;
+    }catch(e){ console.warn('匯入失敗', f.name, e); }
+  }
+  if(n) saveDevice();
+  return n;
+}
+
+function medMediaOf(m){ return (m.attachments || []).filter(a => a.kind === 'image' || a.kind === 'video'); }
+function medFilesOf(m){ return (m.attachments || []).filter(a => a.kind !== 'image' && a.kind !== 'video'); }
+function medAttButtonHtml(m){
+  const n = medMediaOf(m).length, f = medFilesOf(m).length;
+  if(!n && !f) return '';
+  const parts = [n && `${n} 個影像`, f && `${f} 個檔案`].filter(Boolean).join('・');
+  return `<button class="pbtn gray no-print" onclick="event.stopPropagation();openMedAttachments('${m.id}')">${icon('clip')}影像與檔案（${parts}）</button>`;
+}
+async function driveBlobURL(fileId){
+  if(medBlobCache.has(fileId)) return medBlobCache.get(fileId);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  const url = URL.createObjectURL(await resp.blob());
+  medBlobCache.set(fileId, url);
+  return url;
+}
+function openMedAttachments(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  medAttList = medMediaOf(m);
+  const groups = {};
+  medAttList.forEach((a, i) => { const g = a.group || '影像'; (groups[g] = groups[g] || []).push(i); });
+  const files = medFilesOf(m);
+  openModal(`
+    ${modalHead('影像與檔案')}
+    <div class="sheet-note" id="attStatus">${esc(m.reason || '')}${m.clinic ? '｜' + esc(m.clinic) : ''}</div>
+    ${Object.entries(groups).map(([g, idxs]) => `
+      <div class="album-day-h">${esc(g)}・${idxs.length}</div>
+      <div class="att-grid">${idxs.map(i => {
+        const a = medAttList[i];
+        return `<div class="att-tile"><button class="album-thumb" onclick="openMedViewer(${i})">
+            <img data-thumb="${esc(a.thumbId || a.fileId)}" alt="">${a.kind === 'video' ? `<span class="att-play">${icon('play')}</span>` : ''}
+          </button><div class="att-cap">${esc(a.label || '')}</div></div>`;
+      }).join('')}</div>`).join('')}
+    ${files.length ? `<div class="album-day-h">檔案</div>
+      ${files.map(a => `<a class="att-link" href="${esc(a.url || '#')}" target="_blank" rel="noopener">
+        ${attIconHtml(a.kind)}<span>${esc(a.label || a.url || '')}</span></a>`).join('')}` : ''}
+  `);
+  loadAttThumbs();
+}
+async function loadAttThumbs(){
+  const imgs = [...document.querySelectorAll('#modalBox img[data-thumb]')];
+  if(!imgs.length) return;
+  try{
+    await getAccessToken();   // 先取一次權杖，避免同時跳多個登入視窗
+    await Promise.all(imgs.map(async img => {
+      const url = await driveBlobURL(img.dataset.thumb);
+      if(img.isConnected) img.src = url;
+    }));
+  }catch(e){
+    const st = $('#attStatus');
+    if(st) st.textContent = '看影像需要先登入 Drive：到「設定」按「登入並同步」後再回來';
+  }
+}
+function openMedViewer(i){
+  medViewerIdx = i;
+  let el = $('#medViewer');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'medViewer';
+    el.className = 'viewer-back';
+    el.innerHTML = `
+      <div class="viewer-top"><span id="medViewerCounter"></span><button class="viewer-btn" onclick="closeMedViewer()">${icon('x')}</button></div>
+      <button class="viewer-arrow prev" onclick="medViewerNav(-1,event)">${icon('chevronLeft')}</button>
+      <div class="viewer-img" id="medViewerBody"></div>
+      <button class="viewer-arrow next" onclick="medViewerNav(1,event)">${icon('chevronRight')}</button>
+      <div class="viewer-bottom"><span class="viewer-date" id="medViewerLabel"></span>
+        <a class="viewer-btn" id="medViewerOpen" target="_blank" rel="noopener" title="在 Drive 開啟（可放大）">${icon('external')}</a></div>`;
+    el.addEventListener('touchstart', e => { medTouchX = e.changedTouches[0].clientX; }, { passive:true });
+    el.addEventListener('touchend', e => {
+      if(medTouchX === null || e.target.tagName === 'VIDEO') { medTouchX = null; return; }
+      const dx = e.changedTouches[0].clientX - medTouchX;
+      if(Math.abs(dx) > 45) medViewerNav(dx < 0 ? 1 : -1);
+      medTouchX = null;
+    });
+    document.body.appendChild(el);
+  }
+  el.classList.add('show');
+  loadMedViewer();
+}
+async function loadMedViewer(){
+  const a = medAttList[medViewerIdx];
+  if(!a) return;
+  const body = $('#medViewerBody');
+  $('#medViewerCounter').textContent = `${medViewerIdx + 1} / ${medAttList.length}`;
+  $('#medViewerLabel').textContent = `${a.group ? a.group + '・' : ''}${a.label || ''}`;
+  $('#medViewerOpen').href = `https://drive.google.com/file/d/${a.fileId}/view`;
+  body.innerHTML = '<div class="viewer-loading">載入中…</div>';
+  try{
+    const url = await driveBlobURL(a.fileId);
+    if(medAttList[medViewerIdx] !== a) return;   // 使用者已切到別張
+    body.innerHTML = a.kind === 'video'
+      ? `<video src="${url}" controls autoplay loop muted playsinline></video>`
+      : `<img src="${url}" alt="">`;
+  }catch(e){
+    body.innerHTML = `<div class="viewer-loading">無法載入：${esc(e.message)}</div>`;
+  }
+}
+function medViewerNav(dir, ev){
+  if(ev) ev.stopPropagation();
+  if(!medAttList.length) return;
+  medViewerIdx = (medViewerIdx + dir + medAttList.length) % medAttList.length;
+  loadMedViewer();
+}
+function closeMedViewer(){
+  const el = $('#medViewer');
+  if(!el) return;
+  el.classList.remove('show');
+  const b = $('#medViewerBody');
+  if(b) b.innerHTML = '';   // 停止播放
+}
+
+// ============================ 相簿（Drive photos/） ============================
+// 相簿狀態
+let albumPhotos = [];
+let albumTimer = null;
+let carouselIdx = 0;
+let viewerIdx = 0;
+let viewerURL = null;
+
+function stopCarousel(){ if(albumTimer){ clearInterval(albumTimer); albumTimer = null; } }
+
+// 拍攝時間（Drive 讀照片 EXIF：'2026:12:16 11:43:00'），沒有才用上傳時間
+function photoTaken(f){
+  const t = f.imageMediaMetadata && f.imageMediaMetadata.time;
+  const m = t && /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(t);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
+}
+function photoDate(f){ return photoTaken(f) || new Date(f.createdTime || Date.now()); }
+function photoIsNew(f){ return f.createdTime && Date.now() - new Date(f.createdTime).getTime() < 24 * 3600 * 1000; }
+
+// MD5：Drive 會幫每個檔案算 md5Checksum，上傳前算本機照片的 MD5 就能知道是不是已經傳過
+function md5cmn(q, a, b, x, s, t){ a = (a + q + x + t) | 0; return (((a << s) | (a >>> (32 - s))) + b) | 0; }
+function ff(a, b, c, d, x, s, t){ return md5cmn((b & c) | (~b & d), a, b, x, s, t); }
+function gg(a, b, c, d, x, s, t){ return md5cmn((b & d) | (c & ~d), a, b, x, s, t); }
+function hh(a, b, c, d, x, s, t){ return md5cmn(b ^ c ^ d, a, b, x, s, t); }
+function ii(a, b, c, d, x, s, t){ return md5cmn(c ^ (b | ~d), a, b, x, s, t); }
+function md5Hex(buffer){
+  // iPhone／電腦都是 little-endian，可以直接把位元組當 32 位元整數讀（快很多）
+  const len = buffer.byteLength, full = len - (len % 64);
+  const words = new Int32Array(buffer, 0, full / 4);
+  const rem = len - full;
+  const tailBytes = new Uint8Array(rem < 56 ? 64 : 128);
+  tailBytes.set(new Uint8Array(buffer, full, rem)); tailBytes[rem] = 0x80;
+  const lo = (len * 8) >>> 0, hi = Math.floor(len / 0x20000000), p = tailBytes.length - 8;
+  for(let k = 0; k < 4; k++){ tailBytes[p + k] = (lo >>> (8 * k)) & 255; tailBytes[p + 4 + k] = (hi >>> (8 * k)) & 255; }
+  const tail = new Int32Array(tailBytes.buffer);
+  let s0 = 0x67452301, s1 = 0xefcdab89 | 0, s2 = 0x98badcfe | 0, s3 = 0x10325476;
+  const x = new Int32Array(16);
+  const run = (w, n) => {
+    for(let o = 0; o < n; o += 16){
+      for(let i = 0; i < 16; i++) x[i] = w[o + i];
+      let a = s0, b = s1, c = s2, d = s3;
+      a=ff(a,b,c,d,x[0],7,-680876936);d=ff(d,a,b,c,x[1],12,-389564586);c=ff(c,d,a,b,x[2],17,606105819);b=ff(b,c,d,a,x[3],22,-1044525330);a=ff(a,b,c,d,x[4],7,-176418897);d=ff(d,a,b,c,x[5],12,1200080426);c=ff(c,d,a,b,x[6],17,-1473231341);b=ff(b,c,d,a,x[7],22,-45705983);a=ff(a,b,c,d,x[8],7,1770035416);d=ff(d,a,b,c,x[9],12,-1958414417);c=ff(c,d,a,b,x[10],17,-42063);b=ff(b,c,d,a,x[11],22,-1990404162);a=ff(a,b,c,d,x[12],7,1804603682);d=ff(d,a,b,c,x[13],12,-40341101);c=ff(c,d,a,b,x[14],17,-1502002290);b=ff(b,c,d,a,x[15],22,1236535329);a=gg(a,b,c,d,x[1],5,-165796510);d=gg(d,a,b,c,x[6],9,-1069501632);c=gg(c,d,a,b,x[11],14,643717713);b=gg(b,c,d,a,x[0],20,-373897302);a=gg(a,b,c,d,x[5],5,-701558691);d=gg(d,a,b,c,x[10],9,38016083);c=gg(c,d,a,b,x[15],14,-660478335);b=gg(b,c,d,a,x[4],20,-405537848);a=gg(a,b,c,d,x[9],5,568446438);d=gg(d,a,b,c,x[14],9,-1019803690);c=gg(c,d,a,b,x[3],14,-187363961);b=gg(b,c,d,a,x[8],20,1163531501);a=gg(a,b,c,d,x[13],5,-1444681467);d=gg(d,a,b,c,x[2],9,-51403784);c=gg(c,d,a,b,x[7],14,1735328473);b=gg(b,c,d,a,x[12],20,-1926607734);a=hh(a,b,c,d,x[5],4,-378558);d=hh(d,a,b,c,x[8],11,-2022574463);c=hh(c,d,a,b,x[11],16,1839030562);b=hh(b,c,d,a,x[14],23,-35309556);a=hh(a,b,c,d,x[1],4,-1530992060);d=hh(d,a,b,c,x[4],11,1272893353);c=hh(c,d,a,b,x[7],16,-155497632);b=hh(b,c,d,a,x[10],23,-1094730640);a=hh(a,b,c,d,x[13],4,681279174);d=hh(d,a,b,c,x[0],11,-358537222);c=hh(c,d,a,b,x[3],16,-722521979);b=hh(b,c,d,a,x[6],23,76029189);a=hh(a,b,c,d,x[9],4,-640364487);d=hh(d,a,b,c,x[12],11,-421815835);c=hh(c,d,a,b,x[15],16,530742520);b=hh(b,c,d,a,x[2],23,-995338651);a=ii(a,b,c,d,x[0],6,-198630844);d=ii(d,a,b,c,x[7],10,1126891415);c=ii(c,d,a,b,x[14],15,-1416354905);b=ii(b,c,d,a,x[5],21,-57434055);a=ii(a,b,c,d,x[12],6,1700485571);d=ii(d,a,b,c,x[3],10,-1894986606);c=ii(c,d,a,b,x[10],15,-1051523);b=ii(b,c,d,a,x[1],21,-2054922799);a=ii(a,b,c,d,x[8],6,1873313359);d=ii(d,a,b,c,x[15],10,-30611744);c=ii(c,d,a,b,x[6],15,-1560198380);b=ii(b,c,d,a,x[13],21,1309151649);a=ii(a,b,c,d,x[4],6,-145523070);d=ii(d,a,b,c,x[11],10,-1120210379);c=ii(c,d,a,b,x[2],15,718787259);b=ii(b,c,d,a,x[9],21,-343485551);
+      s0 = (s0 + a) | 0; s1 = (s1 + b) | 0; s2 = (s2 + c) | 0; s3 = (s3 + d) | 0;
+    }
+  };
+  run(words, words.length);
+  run(tail, tail.length);
+  const hex = v => [0, 8, 16, 24].map(sh => ((v >>> sh) & 255).toString(16).padStart(2, '0')).join('');
+  return hex(s0) + hex(s1) + hex(s2) + hex(s3);
+}
+
+// 讀整個相簿（含指紋、拍攝時間），超過 200 張也會分頁讀完
+async function fetchAlbumPhotos(){
+  const folderId = await drivePhotosFolder();
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and mimeType contains 'image/'`);
+  let all = [], token = '';
+  do{
+    const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,thumbnailLink,createdTime,md5Checksum,size,imageMediaMetadata(time),owners(displayName))&orderBy=createdTime desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true${token ? '&pageToken=' + encodeURIComponent(token) : ''}`);
+    const json = await resp.json();
+    all = all.concat(json.files || []);
+    token = json.nextPageToken || '';
+  }while(token);
+  return all.sort((a, b) => photoDate(b) - photoDate(a));
+}
+function photoDayKey(f){
+  const d = photoDate(f), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function photoDayLabel(key){
+  const d = new Date(key + 'T00:00:00');
+  const wd = ['週日','週一','週二','週三','週四','週五','週六'][d.getDay()];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · ${wd}`;
+}
+function thumbUrl(f, size){
+  return f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+.*$/, '=s' + size) : '';
+}
+
+const PHOTOS_FOLDER_NAME = 'photos';
+async function drivePhotosFolder(){
+  if(device.photosFolderId) return device.photosFolderId;
+  const q = encodeURIComponent(`'${device.folderId}' in parents and name='${PHOTOS_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  const json = await resp.json();
+  let id = json.files && json.files[0] && json.files[0].id;
+  if(!id){
+    const r2 = await driveFetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ name:PHOTOS_FOLDER_NAME, mimeType:'application/vnd.google-apps.folder', parents:[device.folderId] })
+    });
+    id = (await r2.json()).id;
+  }
+  device.photosFolderId = id;
+  saveDevice();
+  return id;
+}
+async function uploadPhotos(input){
+  const files = [...(input.files || [])];
+  if(!files.length) return;
+  const status = $('#albumStatus');
+  const say = t => { if(status) status.textContent = t; };
+  try{
+    const folderId = await drivePhotosFolder();
+    say('比對相簿裡已有的照片…');
+    albumPhotos = await fetchAlbumPhotos();
+    const known = new Map();   // 同一張傳過好幾次時，記最早那次
+    albumPhotos.filter(f => f.md5Checksum).forEach(f => {
+      const k = known.get(f.md5Checksum);
+      if(!k || new Date(f.createdTime) < new Date(k.createdTime)) known.set(f.md5Checksum, f);
+    });
+    const fresh = [], dups = [], seen = new Set();
+    for(let i = 0; i < files.length; i++){
+      say(`比對中 ${i + 1}/${files.length}…`);
+      const f = files[i];
+      const md5 = md5Hex(await f.arrayBuffer());
+      if(known.has(md5)) dups.push({ f, existing: known.get(md5) });
+      else if(seen.has(md5)) dups.push({ f, existing: null });
+      else { seen.add(md5); fresh.push(f); }
+    }
+    for(let i = 0; i < fresh.length; i++){
+      say(`上傳中 ${i + 1}/${fresh.length}…（原圖，請稍候）`);
+      const f = fresh[i];
+      const boundary = 'codyapp' + Math.random().toString(36).slice(2);
+      const meta = { name:`${Date.now()}-${f.name || 'photo.jpg'}`, parents:[folderId] };
+      const body = new Blob([
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${f.type || 'image/jpeg'}\r\n\r\n`,
+        f,
+        `\r\n--${boundary}--`
+      ]);
+      await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', {
+        method:'POST', headers:{ 'Content-Type':`multipart/related; boundary=${boundary}` }, body
+      });
+    }
+    input.value = '';
+    showUploadResult(fresh, dups);
+    loadAlbum();
+  }catch(e){
+    say('上傳失敗：' + e.message);
+  }
+}
+// 上傳結果：傳了幾張、略過哪幾張（附縮圖，一看就知道是哪些）
+function showUploadResult(fresh, dups){
+  const prev = f => { try{ return URL.createObjectURL(f); }catch(e){ return ''; } };
+  openModal(`${modalHead('上傳結果')}
+    <div class="card" style="margin-top:10px">
+      <div class="kv"><div class="k" style="flex:0 0 26px">${icon('upload')}</div><div class="v"><b>上傳 ${fresh.length} 張新照片</b>${fresh.length ? '<br><span class="muted">相簿裡會標「新」，24 小時後消失</span>' : ''}</div></div>
+      <div class="kv"><div class="k" style="flex:0 0 26px">${icon('check')}</div><div class="v"><b>${dups.length ? `${dups.length} 張重複，沒有再傳` : '沒有重複的照片'}</b></div></div>
+    </div>
+    ${fresh.length ? `<div class="set-sec" style="margin-top:16px"><div class="t">已上傳</div>
+      <div class="dup-strip">${fresh.map(f => `<img src="${prev(f)}" alt="">`).join('')}</div></div>` : ''}
+    ${dups.length ? `<div class="set-sec" style="margin-top:16px"><div class="t">略過的照片</div>
+      <div class="dup-strip">${dups.map(d => `<figure><img src="${prev(d.f)}" alt=""><figcaption>${d.existing
+        ? `${fmtSlash(dateKey(new Date(d.existing.createdTime)))} 已傳過` : '這次選了兩次'}</figcaption></figure>`).join('')}</div></div>` : ''}
+    <button class="btn" onclick="closeModal()">好</button>`);
+}
+async function loadAlbum(){
+  const status = $('#albumStatus');
+  const groups = $('#albumGroups'), carousel = $('#carouselHolder');
+  if(!groups) return;
+  if(!device.folderId){ if(status) status.textContent = '尚未設定共用資料夾'; return; }
+  try{
+    albumPhotos = await fetchAlbumPhotos();
+    const newN = albumPhotos.filter(photoIsNew).length;
+    if(status) status.textContent = albumPhotos.length
+      ? `共 ${albumPhotos.length} 張 · 依拍攝日期排列${newN ? ` · ${newN} 張是 24 小時內新上傳` : ''}`
+      : '還沒有照片，按右上角的上傳鍵放上第一張 Cody 吧';
+    buildCarousel();
+    buildAlbumGroups();
+  }catch(e){
+    albumPhotos = [];
+    if(carousel) carousel.innerHTML = '';
+    if(groups) groups.innerHTML = '';
+    if(status) status.textContent = '看相簿需要先登入 Drive：到「設定」按「登入並同步」後再回來';
+  }
+}
+
+function buildCarousel(){
+  const holder = $('#carouselHolder');
+  if(!holder) return;
+  stopCarousel();
+  const slides = albumPhotos.slice(0, 10);   // 最近 10 張輪播
+  if(slides.length < 2){ holder.innerHTML = ''; return; }
+  carouselIdx = 0;
+  holder.innerHTML = `<div class="carousel" onclick="openViewer(carouselIdx)">
+    ${slides.map((f,i) => `<div class="slide ${i===0?'active':''}"><img src="${esc(thumbUrl(f,800))}" alt=""></div>`).join('')}
+    <div class="carousel-date" id="carouselDate">${photoDayLabel(photoDayKey(slides[0]))}</div>
+    <div class="carousel-dots">${slides.map((_,i) => `<i class="${i===0?'on':''}"></i>`).join('')}</div>
+  </div>`;
+  albumTimer = setInterval(() => {
+    const el = $('#carouselHolder .carousel');
+    if(!el){ stopCarousel(); return; }
+    const sl = el.querySelectorAll('.slide'), dots = el.querySelectorAll('.carousel-dots i');
+    sl[carouselIdx].classList.remove('active'); dots[carouselIdx].classList.remove('on');
+    carouselIdx = (carouselIdx + 1) % sl.length;
+    sl[carouselIdx].classList.add('active'); dots[carouselIdx].classList.add('on');
+    const dl = $('#carouselDate');
+    if(dl) dl.textContent = photoDayLabel(photoDayKey(slides[carouselIdx]));
+  }, 3500);
+}
+
+function buildAlbumGroups(){
+  const holder = $('#albumGroups');
+  if(!holder) return;
+  if(!albumPhotos.length){ holder.innerHTML = ''; return; }
+  const groups = {};
+  albumPhotos.forEach((f, idx) => {
+    const k = photoDayKey(f);
+    (groups[k] = groups[k] || []).push(idx);
+  });
+  const keys = Object.keys(groups).sort().reverse();
+  holder.innerHTML = keys.map(k => `
+    <div class="album-day-h">${photoDayLabel(k)} · ${groups[k].length} 張</div>
+    <div class="album-grid">
+      ${groups[k].map(idx => {
+        const f = albumPhotos[idx];
+        return `<button class="album-thumb" onclick="openViewer(${idx})">
+          ${f.thumbnailLink ? `<img src="${esc(thumbUrl(f,400))}" loading="lazy" alt="">` : icon('album')}
+          ${photoIsNew(f) ? '<span class="new-badge">新</span>' : ''}
+        </button>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+async function openViewer(idx){
+  viewerIdx = idx;
+  const back = $('#viewerBack');
+  back.classList.add('show');
+  await loadViewerPhoto();
+}
+async function loadViewerPhoto(){
+  const f = albumPhotos[viewerIdx];
+  if(!f) return;
+  const imgBox = $('#viewerImg'), dateEl = $('#viewerDate'), counter = $('#viewerCounter');
+  if(dateEl) dateEl.textContent = `${photoTaken(f) ? '拍攝 ' : ''}${photoDayLabel(photoDayKey(f))}${photoTaken(f) && f.createdTime ? `｜${fmtSlash(dateKey(new Date(f.createdTime)))} 上傳` : ''}`;
+  if(counter) counter.textContent = `${viewerIdx + 1} / ${albumPhotos.length}`;
+  if(imgBox) imgBox.innerHTML = `<div class="viewer-loading">載入原圖中…</div>
+    <img src="${esc(thumbUrl(f, 400))}" class="viewer-blur" alt="">`;   // 先用縮圖佔位
+  try{
+    const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true`);
+    if(viewerURL) URL.revokeObjectURL(viewerURL);
+    viewerURL = URL.createObjectURL(await resp.blob());
+    if($('#viewerImg') && albumPhotos[viewerIdx] === f)   // 使用者可能已切下一張
+      $('#viewerImg').innerHTML = `<img src="${viewerURL}" alt="">`;
+  }catch(e){
+    if($('#viewerImg')) $('#viewerImg').innerHTML = `<div class="viewer-loading">無法載入：${esc(e.message)}</div>`;
+  }
+}
+function viewerNav(dir, ev){
+  if(ev) ev.stopPropagation();
+  if(!albumPhotos.length) return;
+  viewerIdx = (viewerIdx + dir + albumPhotos.length) % albumPhotos.length;
+  loadViewerPhoto();
+}
+function closeViewer(){
+  $('#viewerBack').classList.remove('show');
+  if(viewerURL){ URL.revokeObjectURL(viewerURL); viewerURL = null; }
+}
+async function deleteCurrentPhoto(ev){
+  if(ev) ev.stopPropagation();
+  const f = albumPhotos[viewerIdx];
+  if(!f) return;
+  if(!confirm('把這張照片移到 Drive 垃圾桶？（兩人都看不到，30 天內可以從 Drive 救回）')) return;
+  try{
+    await trashDriveFile(f.id);
+    closeViewer();
+    toast('已刪除');
+    loadAlbum();
+  }catch(e){
+    alert('刪除失敗：' + e.message);
+  }
+}
+async function trashDriveFile(id){
+  await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?supportsAllDrives=true`, {
+    method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ trashed:true })
+  });
+}
+let dupGroups = [];
+async function openDuplicateCheck(){
+  openModal(`${modalHead('檢查重複照片')}<div class="sheet-note" id="dupStatus" style="margin-top:10px">讀取相簿中…</div><div id="dupBody"></div>`);
+  try{
+    await getAccessToken();
+    const photos = await fetchAlbumPhotos();
+    albumPhotos = photos;
+    const by = new Map();
+    photos.filter(f => f.md5Checksum).forEach(f => { (by.get(f.md5Checksum) || by.set(f.md5Checksum, []).get(f.md5Checksum)).push(f); });
+    dupGroups = [...by.values()].filter(g => g.length > 1)
+      .map(g => g.sort((a, b) => new Date(a.createdTime) - new Date(b.createdTime)));
+    renderDupGroups(photos.length);
+  }catch(e){
+    const st = $('#dupStatus'); if(st) st.textContent = '讀不到相簿：' + e.message + '（先到設定按「登入並同步」）';
+  }
+}
+function renderDupGroups(total){
+  const st = $('#dupStatus'), body = $('#dupBody');
+  if(!st || !body) return;
+  const extra = dupGroups.reduce((n, g) => n + g.length - 1, 0);
+  if(!dupGroups.length){
+    st.textContent = total != null ? `相簿 ${total} 張照片裡，沒有重複的` : '沒有重複的照片了';
+    body.innerHTML = `<button class="btn" onclick="closeModal()">好</button>`;
+    return;
+  }
+  st.innerHTML = `找到 ${dupGroups.length} 組重複，共多出 ${extra} 張。每組保留最早上傳的那張，其他移到 Drive 垃圾桶（30 天內可救回）。`;
+  body.innerHTML = dupGroups.map((g, gi) => `
+    <div class="card" style="margin-top:12px">
+      <div class="dup-strip">${g.map((f, i) => `<figure><img src="${esc(thumbUrl(f, 300))}" alt="">
+        <figcaption>${i === 0 ? '<b style="color:var(--accent)">保留</b>' : '多的'} · ${fmtSlash(dateKey(new Date(f.createdTime)))}<br>${f.owners && f.owners[0] ? esc(f.owners[0].displayName) + ' 傳的' : ''}</figcaption></figure>`).join('')}</div>
+      <button class="btn danger small" onclick="cleanDupGroup(${gi})">${icon('trash')}移除這組多的 ${g.length - 1} 張</button>
+    </div>`).join('') +
+    `<button class="btn" onclick="cleanAllDups()">全部處理（移除 ${extra} 張）</button>`;
+}
+async function cleanDupGroup(gi, silent){
+  const g = dupGroups[gi];
+  if(!g) return 0;
+  let ok = 0, fail = 0;
+  for(const f of g.slice(1)){
+    try{ await trashDriveFile(f.id); ok++; }catch(e){ fail++; }
+  }
+  if(!silent){
+    dupGroups.splice(gi, 1);
+    renderDupGroups();
+    toast(fail ? `移除 ${ok} 張，${fail} 張沒有權限（請上傳的人刪）` : `已移除 ${ok} 張`);
+    if(currentView === 'album') loadAlbum();
+  }
+  return fail;
+}
+async function cleanAllDups(){
+  const extra = dupGroups.reduce((n, g) => n + g.length - 1, 0);
+  if(!confirm(`把 ${extra} 張重複照片移到 Drive 垃圾桶？`)) return;
+  const st = $('#dupStatus'); if(st) st.textContent = '處理中…';
+  let fail = 0;
+  for(let i = 0; i < dupGroups.length; i++) fail += await cleanDupGroup(i, true);
+  dupGroups = [];
+  renderDupGroups();
+  toast(fail ? `完成，${fail} 張沒有權限（請上傳的人刪）` : '重複照片都清掉了');
+  if(currentView === 'album') loadAlbum();
+}
+
+// 看圖時左右滑動切換
+let viewerTouchX = null;
+function viewerTouchStart(e){ viewerTouchX = e.changedTouches[0].clientX; }
+function viewerTouchEnd(e){
+  if(viewerTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - viewerTouchX;
+  if(Math.abs(dx) > 45) viewerNav(dx < 0 ? 1 : -1);
+  viewerTouchX = null;
+}
+
+// ============================ 設定動作 ============================
+function setUser(u){ device.user = u; saveDevice(); render(); toast(`記錄者：${u}`); autoSyncOnLoad(); }
+
+function savePetInfo(){
+  data.petInfo.name = $('#petName').value.trim() || 'Cody';
+  data.petInfo.birthDate = $('#petBirth').value || '2024-02-26';
+  data.petInfo.breed = $('#petBreed').value.trim();
+  data.petInfo.sex = $('#petSex').value;
+  const nv = $('#petNeutered').value;
+  data.petInfo.neutered = nv === 'yes' ? true : (nv === 'no' ? false : null);
+  data.petInfo.clinic = $('#petClinic').value.trim();
+  data.petInfo.chartNo = $('#petChartNo').value.trim();
+  data.petInfo.updatedAt = nowISO();
+  saveData();
+  toast('已儲存寵物資料');
+}
+function openPetPhoto(){
+  if(currentView !== 'settings'){ currentView = 'settings'; render(); }
+  setTimeout(() => { const el = $('#petPhotoInput'); if(el) el.click(); }, 50);
+}
+function handlePetPhoto(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const size = 300;
+    const canvas = document.createElement('canvas');
+    const scale = Math.max(size / img.width, size / img.height);
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const w = img.width * scale, h = img.height * scale;
+    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+    data.petInfo.photoUrl = canvas.toDataURL('image/jpeg', 0.85);
+    data.petInfo.updatedAt = nowISO();
+    saveData();
+    toast('大頭照已更新');
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function saveDayStart(v){
+  data.settings = data.settings || {};
+  data.settings.dayStartHour = Math.max(0, Math.min(12, parseInt(v, 10) || 0));
+  data.settings.updatedAt = nowISO();
+  saveData();
+  toast(`記錄日分界：凌晨 ${data.settings.dayStartHour} 點`);
+}
+
+function saveMainFood(){
+  const brand = $('#mfBrand').value.trim();
+  const flavor = $('#mfFlavor').value.trim();
+  const meals = parseInt($('#mfMeals').value, 10) || 5;
+  const grams = parseInt($('#mfGrams').value, 10) || 10;
+  const changed = brand !== data.mainFood.brand || flavor !== data.mainFood.flavor;
+  data.mainFood.brand = brand;
+  data.mainFood.flavor = flavor;
+  data.mainFood.mealsPerDay = meals;
+  data.mainFood.gramsPerMeal = grams;
+  data.mainFood.updatedAt = nowISO();
+  if(changed && (brand || flavor)){
+    data.mainFood.history = data.mainFood.history || [];
+    data.mainFood.history.push({ id: uid(), brand, flavor, changedAt: nowISO() });
+  }
+  saveData();
+  toast(changed ? '已更新主食（已記錄換糧事件）' : '已儲存主食設定');
+}
+
+function updateCareDef(id, key, val){
+  const d = (data.careTasks.definitions || []).find(x => x.id === id);
+  if(!d) return;
+  if(key === 'cycleDays') d.cycleDays = Math.max(1, parseInt(val, 10) || 1);
+  else d.name = val.trim() || d.name;
+  d.updatedAt = nowISO();
+  saveData({ rerender:false });
+}
+function addCareDef(){
+  const name = prompt('新照護項目名稱（如：梳毛、剃毛）');
+  if(!name) return;
+  const cycle = parseInt(prompt('提醒週期（天）', '7'), 10) || 7;
+  data.careTasks.definitions.push({ id: uid(), name: name.trim(), cycleDays: cycle, updatedAt: nowISO() });
+  saveData();
+  toast('已新增照護項目');
+}
+function deleteCareDef(id){
+  const d = (data.careTasks.definitions || []).find(x => x.id === id);
+  if(!d) return;
+  if(!confirm(`確定刪除照護項目「${d.name}」？（歷史紀錄仍會保留）`)) return;
+  d.deleted = true;
+  d.updatedAt = nowISO();
+  saveData();
+}
+
+// ---------------------------------------------------------------- export / import
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cody-data-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已匯出備份');
+}
+function importJSON(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const incoming = JSON.parse(reader.result);
+      data = mergeData(data, incoming);
+      saveData();
+      toast('已匯入並合併資料');
+    }catch(e){
+      alert('匯入失敗：檔案不是有效的 JSON');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+function resetAll(){
+  if(!confirm('確定要清除這台裝置上的所有資料嗎？（Drive 上的資料不受影響）')) return;
+  localStorage.removeItem(LS_KEY);
+  data = defaultData();
+  saveData({ sync:false });
+  toast('已清除本機資料');
+}
+
+// ============================ Modal 系統 ============================
+let modalCloseTimer = null;
+function openModal(html){
+  clearTimeout(modalCloseTimer);
+  $('#modalBack').classList.remove('closing');
+  const box = $('#modalBox');
+  box.innerHTML = html;
+  box.scrollTop = 0;
+  box.style.transform = '';
+  $('#modalBack').classList.add('show');
+  document.documentElement.classList.add('locked');
+}
+function closeModal(immediate){
+  const back = $('#modalBack');
+  if(!back.classList.contains('show')) return;
+  document.documentElement.classList.remove('locked');
+  clearTimeout(modalCloseTimer);
+  const finish = () => {
+    back.classList.remove('show', 'closing');
+    const box = $('#modalBox');
+    box.innerHTML = ''; box.style.transform = ''; box.style.transition = '';
+  };
+  if(immediate === true){ finish(); return; }
+  back.classList.add('closing');
+  modalCloseTimer = setTimeout(finish, 200);
+}
+// 往下滑關閉表單（在最上面時才生效）
+(() => {
+  const box = $('#modalBox');
+  if(!box) return;
+  let y0 = null, dy = 0;
+  box.addEventListener('touchstart', e => {
+    y0 = box.scrollTop <= 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive:true });
+  box.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    box.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+  }, { passive:true });
+  box.addEventListener('touchend', () => {
+    if(y0 === null) return;
+    y0 = null;
+    box.style.transition = 'transform .2s ease';
+    if(dy > 110){
+      box.style.transform = 'translateY(100%)';
+      setTimeout(() => closeModal(true), 190);
+    }else{
+      box.style.transform = '';
+      setTimeout(() => { box.style.transition = ''; }, 210);
+    }
+  });
+})();
+window.addEventListener('beforeprint', () => {
+  if(currentView === 'vet' && !vetShowAllSyms){ vetShowAllSyms = true; render(); }
+});
+window.addEventListener('scroll', () => {
+  const t = $('#topbar');
+  if(t) t.classList.toggle('show', window.scrollY > 52);
+}, { passive:true });
+$('#modalBack') && document.addEventListener('click', e => {
+  if(e.target === $('#modalBack')) closeModal();
+});
+function modalHead(title){
+  return `<div class="sheet-h"><h3>${title}</h3><button class="x" onclick="closeModal()" aria-label="關閉">${icon('x')}</button></div>`;
+}
+function chipGroupHtml(name, options, selected, multi = false){
+  return `<div class="chips" data-chips="${name}" data-multi="${multi ? 1 : 0}">
+    ${Object.entries(options).map(([k,l]) =>
+      `<button type="button" class="chip ${ (multi ? (selected||[]).includes(k) : selected === k) ? 'on' : ''}"
+        data-val="${esc(k)}" onclick="toggleChip(this)">${esc(l)}</button>`).join('')}
+  </div>`;
+}
+function toggleChip(btn){
+  const group = btn.closest('[data-chips]');
+  const multi = group.dataset.multi === '1';
+  if(multi){
+    btn.classList.toggle('on');
+  }else{
+    group.querySelectorAll('[data-val]').forEach(c => c.classList.remove('on'));
+    btn.classList.add('on');
+  }
+  if(group.dataset.chips === 'symType'){
+    const v = chipValue('symType');
+    const vomitBox = $('#vomitContentBox');
+    if(vomitBox) vomitBox.style.display = v === 'vomit' ? 'block' : 'none';
+    const urineBox = $('#urineContentBox');
+    if(urineBox) urineBox.style.display = v === 'urine' ? 'block' : 'none';
+    const otherBox = $('#symOtherBox');
+    if(otherBox){
+      otherBox.style.display = v === 'other' ? 'block' : 'none';
+      if(v === 'other') setTimeout(() => { const i = $('#symOther'); if(i) i.focus(); }, 50);
+    }
+  }
+}
+function chipValue(name){
+  const group = document.querySelector(`[data-chips="${name}"]`);
+  if(!group) return null;
+  if(group.dataset.multi === '1')
+    return [...group.querySelectorAll('[data-val].on')].map(c => c.dataset.val);
+  const on = group.querySelector('[data-val].on');
+  return on ? on.dataset.val : null;
+}
+
+// ============================ 產品庫（舊資料，供食物建議） ============================
+function lastFedAt(productId){
+  let last = '';
+  for(const f of alive(data.feedings))
+    if(f.productId === productId && f.timestamp > last) last = f.timestamp;
+  return last;
+}
+function productsByRecentUse(category){
+  return alive(data.productLibrary)
+    .filter(p => p.category === category)
+    .map(p => ({ p, t: lastFedAt(p.id) }))
+    .sort((a, b) => (a.t < b.t ? 1 : (a.t > b.t ? -1 : 0)))
+    .map(x => x.p);
+}
+function fileToResizedDataURL(file, maxSize, quality){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ============================ 症狀 ============================
+// 症狀表單：新增與編輯共用（editingSymptomId 有值＝編輯既有紀錄）
+let editingSymptomId = null;
+let keptSymPhotos = [];
+function toLocalInput(iso){
+  const d = new Date(iso), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function openSymptomModal(presetType){ openSymptomForm(null, presetType); }
+function openSymptomEditModal(id){
+  const s = (data.symptoms || []).find(x => x.id === id);
+  if(s) openSymptomForm(s);
+}
+// 「可能相關的食物」建議：以前填過的、產品庫裡的罐頭、目前主食
+function foodSuggestions(){
+  const out = [];
+  alive(data.symptoms).sort((a, b) => (a.timestamp > b.timestamp ? -1 : 1))
+    .forEach(s => (s.relatedFoods || []).forEach(f => out.push(f)));
+  productsByRecentUse('can').concat(productsByRecentUse('treat')).forEach(p => {
+    const t = `${p.brand || ''} ${p.flavor || ''}`.trim();
+    if(t) out.push(t);
+  });
+  const mf = data.mainFood || {};
+  if(mf.brand || mf.flavor) out.push(`${`${mf.brand || ''} ${mf.flavor || ''}`.trim()} 乾糧`);
+  return [...new Set(out.map(x => x.trim()).filter(Boolean))].slice(0, 10);
+}
+function foodChipsHtml(selected){
+  const opts = [...new Set([...selected, ...foodSuggestions()])];
+  if(!opts.length) return '';
+  return `<div class="chips" data-chips="symFoods" data-multi="1" style="margin-bottom:8px">${opts.map(f =>
+    `<button type="button" class="chip sm ${selected.includes(f) ? 'on' : ''}" data-val="${esc(f)}" onclick="toggleChip(this)">${esc(f)}</button>`).join('')}</div>`;
+}
+function openSymptomForm(s, presetType){
+  editingSymptomId = s ? s.id : null;
+  keptSymPhotos = s ? [...(s.photos || [])] : [];
+  const type = s ? s.type : (presetType || null);
+  openModal(`
+    ${modalHead(s ? '編輯症狀' : '記錄症狀')}
+    <label class="f" style="margin-top:10px">症狀</label>
+    ${chipGroupHtml('symType', { ...SYMPTOM_TYPES, other:'其他（自己寫）' }, type)}
+    <div id="symOtherBox" style="display:${type === 'other' ? 'block' : 'none'}">
+      <label class="f">實際狀況</label>
+      <input id="symOther" value="${esc(s ? (s.customType || '') : '')}" placeholder="例如：大便流血、打噴嚏">
+    </div>
+    <div id="vomitContentBox" style="display:${type === 'vomit' ? 'block' : 'none'}">
+      <label class="f">吐了什麼</label>
+      ${chipGroupHtml('vomitContent', VOMIT_CONTENTS, s ? (s.vomitContent || null) : null)}
+    </div>
+    <div id="urineContentBox" style="display:${type === 'urine' ? 'block' : 'none'}">
+      <label class="f">排尿狀況</label>
+      ${chipGroupHtml('urineContent', URINE_CONTENTS, s ? (s.urineContent || null) : null)}
+    </div>
+    <label class="f">可能相關的食物</label>
+    ${foodChipsHtml(s ? (s.relatedFoods || []) : [])}
+    <input id="symFoodNew" placeholder="其他食物，多個用「、」隔開">
+    <label class="f">照片（最多 3 張，給醫生對照）</label>
+    <div id="symKeptPhotos" class="sym-preview" style="margin:0 0 8px"></div>
+    <label class="photo-pick">${icon('camera')}拍照或選照片<input type="file" accept="image/*" multiple id="symPhotos" onchange="previewSymPhotos(this)"></label>
+    <div id="symPhotoPreview" class="sym-preview"></div>
+    <label class="f">時間</label>
+    <input type="datetime-local" id="symTime" value="${s ? toLocalInput(s.timestamp) : localInputNow()}">
+    <label class="f">備註</label>
+    <textarea id="symNotes" rows="2" placeholder="選填，例如：吐完精神還好">${esc(s ? (s.notes || '') : '')}</textarea>
+    <button class="btn" onclick="saveSymptom()">${s ? '儲存變更' : '儲存'}</button>
+    ${s ? `<button class="btn danger" onclick="deleteSymptomFromEdit('${s.id}')">${icon('trash')}刪除這筆紀錄</button>` : ''}
+  `);
+  renderKeptSymPhotos();
+}
+let savingSymptom = false;
+async function saveSymptom(){
+  if(savingSymptom) return;   // 處理照片要一點時間，避免連點存成兩筆
+  savingSymptom = true;
+  try{ await saveSymptomInner(); }
+  finally{ savingSymptom = false; }
+}
+async function saveSymptomInner(){
+  const type = chipValue('symType');
+  if(!type){ alert('請選擇症狀'); return; }
+  const customType = type === 'other' ? ($('#symOther').value || '').trim() : '';
+  if(type === 'other' && !customType){ alert('請寫一下實際狀況'); $('#symOther').focus(); return; }
+  const timeVal = $('#symTime').value;
+  const room = Math.max(0, 3 - keptSymPhotos.length);
+  const files = $('#symPhotos') ? [...($('#symPhotos').files || [])].slice(0, room) : [];
+  const photos = [];
+  for(const file of files){
+    try{
+      const photoId = uid();
+      // 小縮圖存進同步資料（離線也看得到、Phoebe 同步後立刻看得到）
+      photos.push({ id:photoId, thumb: await fileToResizedDataURL(file, 220, 0.7), fileId:'' });
+      // 原圖暫存本機，連線後自動上傳 Drive（不塞進 cody-data.json 以免膨脹）
+      await queuePendingPhoto(photoId, await fileToResizedDataURL(file, 1600, 0.82));
+    }catch(e){ console.error('照片處理失敗', e); alert('有一張照片沒有存成功，存檔後請再編輯這筆補上。'); }
+  }
+  const typed = ($('#symFoodNew').value || '').split(/[、,，\n]/).map(x => x.trim()).filter(Boolean);
+  const relatedFoods = [...new Set([...(chipValue('symFoods') || []), ...typed])];
+  const fields = {
+    timestamp: timeVal ? new Date(timeVal).toISOString() : nowISO(),
+    type,
+    vomitContent: type === 'vomit' ? (chipValue('vomitContent') || '') : '',
+    urineContent: type === 'urine' ? (chipValue('urineContent') || '') : '',
+    customType,
+    relatedFoods,
+    notes: $('#symNotes').value.trim(),
+    updatedAt: nowISO()
+  };
+  const existing = editingSymptomId && (data.symptoms || []).find(x => x.id === editingSymptomId);
+  if(existing){
+    // 被移除的舊照片：一併清掉本機待上傳的原圖
+    const keptIds = new Set(keptSymPhotos.map(ph => ph.id));
+    (existing.photos || []).forEach(ph => { if(!keptIds.has(ph.id)) dropPendingPhoto(ph.id); });
+    Object.assign(existing, fields, { photos: [...keptSymPhotos, ...photos] });
+  }else{
+    data.symptoms.push({ id: uid(), ...fields, photos, recordedBy: me() });
+  }
+  editingSymptomId = null;
+  keptSymPhotos = [];
+  saveData();
+  closeModal();
+  toast(existing ? '已更新' : (photos.length ? `已記錄（${photos.length} 張照片）` : '已記錄'));
+  if(photos.length) uploadPendingPhotos();
+}
+
+// ============================ 照護（一次勾多項） ============================
+let careSel = new Set();
+function openCareModal(preselectId){
+  careSel = new Set(preselectId ? [preselectId] : []);
+  const defs = alive(data.careTasks.definitions);
+  openModal(`
+    ${modalHead('記錄照護')}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 0">
+      <span class="sheet-note" style="margin:0">勾選做了的項目，一次存好</span>
+      <button class="link-btn" onclick="careSelectAll()">全選</button>
+    </div>
+    <div class="check-list">
+      ${defs.map(d => {
+        const s = careStatus(d);
+        return `<button type="button" class="check-row ${careSel.has(d.id) ? 'on' : ''}" data-care="${d.id}" onclick="toggleCareSel('${d.id}')">
+          <span class="box">${icon('check')}</span>
+          <span class="ico green">${icon(careIcon(d))}</span>
+          <span class="cr-main"><span class="cr-t">${esc(d.name)}</span><br>
+            <span class="cr-s ${s.cls}">${s.days === null ? '還沒記錄過' : `上次 ${s.days} 天前`} · 每 ${d.cycleDays} 天</span></span>
+        </button>`;
+      }).join('')}
+    </div>
+    <label class="f">時間</label>
+    <input type="datetime-local" id="careTime" value="${localInputNow()}">
+    <label class="f">備註</label>
+    <input id="careNotes" placeholder="選填">
+    <button class="btn" id="careSaveBtn" onclick="saveCareLog()"></button>
+  `);
+  updateCareBtn();
+}
+function toggleCareSel(id){
+  if(careSel.has(id)) careSel.delete(id); else careSel.add(id);
+  const el = document.querySelector(`[data-care="${id}"]`);
+  if(el) el.classList.toggle('on', careSel.has(id));
+  updateCareBtn();
+}
+function careSelectAll(){
+  const defs = alive(data.careTasks.definitions);
+  const all = defs.every(d => careSel.has(d.id));
+  careSel = new Set(all ? [] : defs.map(d => d.id));
+  document.querySelectorAll('[data-care]').forEach(el => el.classList.toggle('on', careSel.has(el.dataset.care)));
+  updateCareBtn();
+}
+function updateCareBtn(){
+  const b = $('#careSaveBtn');
+  if(!b) return;
+  b.innerHTML = careSel.size ? `${icon('check')}完成 ${careSel.size} 項` : '勾選做了的項目';
+  b.classList.toggle('off', !careSel.size);
+}
+function saveCareLog(){
+  if(!careSel.size){ alert('請勾選做了的項目'); return; }
+  const timeVal = $('#careTime').value;
+  const ts = timeVal ? new Date(timeVal).toISOString() : nowISO();
+  const notes = $('#careNotes').value.trim();
+  const ids = alive(data.careTasks.definitions).map(d => d.id).filter(id => careSel.has(id));
+  ids.forEach(taskId => data.careTasks.logs.push({
+    id: uid(), taskId, timestamp: ts, notes, recordedBy: me(), updatedAt: nowISO()
+  }));
+  careSel = new Set();
+  saveData();
+  closeModal();
+  toast(`${ids.map(careName).join('、')} 完成`);
+}
+// 紀錄頁點「照護」：看這一天記了哪些，記錯可以刪
+function openCareDayModal(dayKey){
+  const logs = alive(data.careTasks.logs).filter(l => logicalDayKey(l.timestamp) === dayKey)
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  if(!logs.length){ closeModal(); return; }
+  openModal(`${modalHead(`${fmtMD(dayKey)}的照護`)}
+    <div class="list" style="margin-top:10px">${logs.map(l => {
+      const def = (data.careTasks.definitions || []).find(d => d.id === l.taskId) || { id:l.taskId, name:l.taskId };
+      return `<div class="row"><span class="ico green">${icon(careIcon(def))}</span>
+        <div class="row-main"><div class="row-t">${esc(def.name)}</div>
+          <div class="row-s">${fmtHM(l.timestamp)}${l.recordedBy ? ' · ' + esc(l.recordedBy) : ''}${l.notes ? ' · ' + esc(l.notes) : ''}</div></div>
+        <button class="row-r" style="color:var(--danger)" onclick="deleteCareLog('${l.id}','${dayKey}')" aria-label="刪除">${icon('trash')}</button></div>`;
+    }).join('')}</div>`);
+}
+function deleteCareLog(id, dayKey){
+  const l = (data.careTasks.logs || []).find(x => x.id === id);
+  if(!l || !confirm(`刪除這筆「${careName(l.taskId)}」？`)) return;
+  l.deleted = true; l.updatedAt = nowISO();
+  saveData();
+  toast('已刪除');
+  openCareDayModal(dayKey);
+}
+
+// ============================ 舊版罐頭紀錄（只看、可刪） ============================
+function openFeedDayModal(dayKey){
+  const feeds = alive(data.feedings).filter(f => logicalDayKey(f.timestamp) === dayKey);
+  if(!feeds.length){ closeModal(); return; }
+  openModal(`${modalHead(`${fmtMD(dayKey)}的罐頭`)}
+    <div class="sheet-note">舊版的餵食紀錄，保留給看診時參考</div>
+    <div class="list">${feeds.map(f => {
+      const p = productById(f.productId);
+      return `<div class="row">${p && p.photo ? `<img src="${p.photo}" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">` : `<span class="ico amber">${icon('food')}</span>`}
+        <div class="row-main"><div class="row-t">${esc(productLabel(p))}</div>
+          <div class="row-s">${fmtHM(f.timestamp)}${f.rating ? ' · ' + RATINGS[f.rating] : ''}${f.recordedBy ? ' · ' + esc(f.recordedBy) : ''}</div></div>
+        <button class="row-r" style="color:var(--danger)" onclick="if(deleteRecord('feedings','${f.id}')) openFeedDayModal('${dayKey}')" aria-label="刪除">${icon('trash')}</button></div>`;
+    }).join('')}</div>`);
+}
+
+// ============================ 體重 ============================
+function openWeightModal(id){
+  const w0 = id ? alive(data.weights).find(x => x.id === id) : null;
+  const last = latestWeight();
+  openModal(`
+    ${modalHead(w0 ? '編輯體重' : '記錄體重')}
+    <label class="f" style="margin-top:10px">體重</label>
+    <div class="unit-in"><input type="number" id="wtKg" step="0.01" min="0" inputmode="decimal" value="${w0 ? w0.kg : ''}" placeholder="${last ? `上次 ${last.kg}` : '例：4.5'}"><span>kg</span></div>
+    <label class="f">日期</label>
+    <input type="date" id="wtDate" value="${w0 ? w0.date : todayInput()}">
+    <button class="btn" onclick="saveWeight(${w0 ? `'${w0.id}'` : ''})">儲存</button>
+    ${w0 ? `<button class="btn danger" onclick="if(deleteRecord('weights','${w0.id}')) closeModal()">${icon('trash')}刪除</button>` : ''}
+  `);
+  if(!w0) setTimeout(() => { const el = $('#wtKg'); if(el) el.focus(); }, 300);
+}
+function saveWeight(id){
+  const kg = parseFloat($('#wtKg').value);
+  if(!kg || kg <= 0){ alert('請輸入體重'); return; }
+  const fields = { date: $('#wtDate').value || todayInput(), kg: Math.round(kg * 100) / 100, updatedAt: nowISO() };
+  const w0 = id && (data.weights || []).find(x => x.id === id);
+  if(w0) Object.assign(w0, fields);
+  else data.weights.push({ id: uid(), ...fields, recordedBy: me() });
+  saveData();
+  closeModal();
+  toast(w0 ? '已更新體重' : '已記錄體重');
+}
+
+// ============================ 就診（新增／編輯） ============================
+let editingMedId = null;
+function openMedicalModal(){ openMedicalForm(null); }
+function openMedicalForm(id){
+  const m = id ? alive(data.medical).find(x => x.id === id) : null;
+  editingMedId = m ? m.id : null;
+  const date = m ? m.date : todayInput();
+  // 可關聯的症狀：就診日前 60 天內，加上已關聯的
+  const since = new Date(dkDate(date).getTime() - 60 * 86400000).toISOString();
+  const until = new Date(dkDate(date).getTime() + 86400000).toISOString();
+  const linked = new Set(m ? (m.linkedSymptoms || []) : []);
+  const cand = alive(data.symptoms).filter(s => linked.has(s.id) || (s.timestamp >= since && s.timestamp <= until))
+    .sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+  const symOpts = Object.fromEntries(cand.map(s => [s.id, `${fmtSlash(s.timestamp)} ${symptomText(s)}`]));
+  const att = m ? (m.attachments || []).length : 0;
+  openModal(`
+    ${modalHead(m ? '編輯就診' : '記錄就診')}
+    <div class="row2">
+      <div><label class="f" style="margin-top:10px">日期</label><input type="date" id="medDate" value="${date}"></div>
+      <div><label class="f" style="margin-top:10px">標題</label><input id="medTitle" value="${esc(m ? (m.title || '') : '')}" placeholder="例：年度健檢"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">開始時間</label><input type="time" id="medTime" value="${m ? (m.time || '') : ''}"></div>
+      <div><label class="f">結束時間</label><input type="time" id="medTimeEnd" value="${m ? (m.timeEnd || '') : ''}"></div>
+    </div>
+    <label class="f">就診原因</label>
+    <input id="medReason" value="${esc(m ? (m.reason || '') : '')}" placeholder="例：拉肚子、年度健檢">
+    <label class="f">醫院／醫師</label>
+    <input id="medClinic" value="${esc(m ? (m.clinic || '') : '')}" placeholder="例：○○動物醫院 王醫師">
+    ${cand.length ? `<label class="f">關聯的症狀</label>${chipGroupHtml('medSyms', symOpts, [...linked], true)}` : ''}
+    <label class="f">檢查結果與診斷</label>
+    <textarea id="medDiagnosis" rows="4">${esc(m ? (m.diagnosis || '') : '')}</textarea>
+    <label class="f">處置／用藥</label>
+    <textarea id="medTreatment" rows="2">${esc(m ? (m.treatment || '') : '')}</textarea>
+    <label class="f">檢驗數值</label>
+    <div id="labRows"></div>
+    <button class="btn tint small" type="button" onclick="addLabRow()">${icon('plus')}新增一項</button>
+    <div class="row2">
+      <div><label class="f">費用</label><input type="number" id="medCost" inputmode="numeric" value="${m && m.cost != null ? m.cost : ''}"></div>
+      <div><label class="f">下次回診</label><input type="date" id="medNextDue" value="${m ? (m.nextDue || '') : ''}"></div>
+    </div>
+    ${att ? `<div class="sheet-note" style="margin-top:14px">${icon('clip')} 這筆有 ${att} 個影像與檔案，編輯時會保留</div>` : ''}
+    <button class="btn" onclick="saveMedical()">${m ? '儲存變更' : '儲存'}</button>
+    ${m ? `<button class="btn danger" onclick="if(deleteRecord('medical','${m.id}')) closeModal()">${icon('trash')}刪除這筆就診</button>` : ''}
+  `);
+  const labs = m ? Object.entries(m.labValues || {}) : [];
+  if(labs.length) labs.forEach(([k, v]) => addLabRow(k, v)); else addLabRow();
+}
+function addLabRow(k, v){
+  const row = document.createElement('div');
+  row.className = 'kv-row';
+  row.innerHTML = `<input placeholder="項目（BUN）" class="lab-k" value="${esc(k || '')}">
+                   <input placeholder="數值" type="number" step="any" inputmode="decimal" class="lab-v" value="${v == null ? '' : esc(v)}">
+                   <button type="button" onclick="this.parentElement.remove()" aria-label="移除">${icon('x')}</button>`;
+  $('#labRows').appendChild(row);
+}
+function saveMedical(){
+  const labValues = {};
+  document.querySelectorAll('#labRows .kv-row').forEach(r => {
+    const k = r.querySelector('.lab-k').value.trim();
+    const v = r.querySelector('.lab-v').value;
+    if(k && v !== '') labValues[k] = parseFloat(v);
+  });
+  const cost = $('#medCost').value;
+  const fields = {
+    date: $('#medDate').value || todayInput(),
+    title: $('#medTitle').value.trim(),
+    time: $('#medTime').value || '',
+    timeEnd: $('#medTimeEnd').value || '',
+    reason: $('#medReason').value.trim(),
+    clinic: $('#medClinic').value.trim(),
+    diagnosis: $('#medDiagnosis').value.trim(),
+    treatment: $('#medTreatment').value.trim(),
+    labValues,
+    linkedSymptoms: chipValue('medSyms') || [],
+    cost: cost === '' ? null : parseFloat(cost),
+    nextDue: $('#medNextDue').value || '',
+    updatedAt: nowISO()
+  };
+  const m = editingMedId && (data.medical || []).find(x => x.id === editingMedId);
+  if(m) Object.assign(m, fields);
+  else data.medical.push({ id: uid(), ...fields, photoUrls: [], attachments: [], recordedBy: me() });
+  editingMedId = null;
+  saveData();
+  closeModal();
+  toast(m ? '已更新就診紀錄' : '已記錄就診');
+}
+
+// 一筆就診有多份報告：打包成一個 ZIP
+async function downloadMedReports(id){
+  const m = alive(data.medical).find(x => x.id === id);
+  if(!m) return;
+  const reps = medReportsOf(m).filter(a => a.fileId || driveIdFromUrl(a.url));
+  if(!reps.length) return;
+  if(reps.length === 1) return downloadMedReport(id);
+  const base = `Cody_${(m.date || '').replace(/-/g, '')}_${safeFileName(medTitle(m))}報告`;
+  openModal(`${modalHead('下載報告')}
+    <div class="sheet-note">${reps.length} 份 PDF 打包成一個 ZIP</div>
+    <div id="pkgProgress" style="margin:14px 2px 4px;font-weight:600">準備中…</div>`);
+  try{
+    await getAccessToken();
+    const files = [];
+    for(const a of reps){
+      files.push({ name: `${base}/${safeFileName(a.filename || (a.label || '報告') + '.pdf')}`,
+                   data: await driveFileBytes(a.fileId || driveIdFromUrl(a.url)) });
+      const el = $('#pkgProgress'); if(el) el.textContent = `下載中 ${files.length} / ${reps.length}`;
+    }
+    saveBlobWithFallback(makeZip(files), `${base}.zip`, '下載報告');
+  }catch(e){
+    downloadFailedModal('下載報告', e, reps);
+  }
+}
+
+// ============================ 圖表 ============================
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function afterRender(){
+  if(currentView === 'album') loadAlbum();
+  if(typeof Chart === 'undefined') return;   // 離線且 CDN 未載入時，略過圖表、其餘功能照常
+  const accent = cssVar('--blue') || '#3B6FB6', gridCol = cssVar('--sep') || '#ddd', tickCol = cssVar('--text2') || '#888';
+  if(Chart.defaults){
+    if(Chart.defaults.font) Chart.defaults.font.family = cssVar('--font') || 'sans-serif';
+    Chart.defaults.color = tickCol;
+  }
+  const baseOpts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ y:{ grid:{ color:gridCol }, border:{ display:false }, ticks:{ color:tickCol, maxTicksLimit:5 } },
+             x:{ grid:{ display:false }, border:{ display:false }, ticks:{ color:tickCol } } }
+  };
+  const weights = alive(data.weights).sort((a,b) => (a.date < b.date ? -1 : 1));
+  const el = document.getElementById('vetWeightChart');
+  if(el && weights.length >= 2){
+    const ctx = el.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 170);
+    grad.addColorStop(0, accent + '33'); grad.addColorStop(1, accent + '00');
+    charts.push(new Chart(el, {
+      type:'line',
+      data:{ labels: weights.map(w => fmtSlash(w.date)),
+        datasets:[{ data: weights.map(w => w.kg), borderColor: accent, backgroundColor: grad, fill:true,
+          tension:.35, borderWidth:2.5, pointRadius:4, pointBackgroundColor: accent, pointBorderColor: cssVar('--card') || '#fff', pointBorderWidth:2 }] },
+      options:{ ...baseOpts, animation:false, scales:{ ...baseOpts.scales,
+        y:{ ...baseOpts.scales.y, ticks:{ ...baseOpts.scales.y.ticks, callback: v => v + ' kg' } } } }
+    }));
+  }
+  renderLabCharts();
+}
+function labSeries(){
+  const meds = alive(data.medical).sort((a,b) => (a.date < b.date ? -1 : 1));
+  const series = {};
+  for(const m of meds){
+    for(const [k,v] of Object.entries(m.labValues || {})){
+      if(typeof v !== 'number' || isNaN(v)) continue;
+      (series[k] = series[k] || []).push({ date:m.date, value:v });
+    }
+  }
+  return series;
+}
+function renderLabCharts(){
+  const holder = document.getElementById('labChartsHolder');
+  if(!holder) return;
+  const series = labSeries();
+  const keys = Object.keys(series).filter(k => series[k].length >= 2);
+  if(!keys.length){ holder.innerHTML = ''; return; }
+  const col = cssVar('--plum') || '#8A5A9E', gridCol = cssVar('--sep'), tick = cssVar('--text2');
+  holder.innerHTML = `<div class="sec-title">檢驗數值趨勢</div>` + keys.map((k,i) =>
+    `<div class="card"><span style="font-size:15px;font-weight:600">${esc(k)}</span>
+     <div class="lab-chart"><canvas id="labChart_${i}"></canvas></div></div>`).join('');
+  keys.forEach((k,i) => {
+    charts.push(new Chart(document.getElementById(`labChart_${i}`), {
+      type:'line',
+      data:{ labels: series[k].map(p => fmtSlash(p.date)),
+        datasets:[{ data: series[k].map(p => p.value), borderColor: col, tension:.25, borderWidth:2,
+          pointRadius:3.5, pointBackgroundColor: col }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+        scales:{ y:{ grid:{ color:gridCol }, border:{ display:false }, ticks:{ color:tick } },
+                 x:{ grid:{ display:false }, border:{ display:false }, ticks:{ color:tick } } } }
+    }));
+  });
+}
+
+// ---- 症狀照片 ----
+function renderKeptSymPhotos(){
+  const box = $('#symKeptPhotos');
+  if(!box) return;
+  box.innerHTML = keptSymPhotos.map(ph => `<div class="sym-kept">
+      <img src="${ph.thumb}" onclick="openSymptomPhoto('${ph.id}')" alt="">
+      <button type="button" onclick="removeKeptSymPhoto('${ph.id}')" title="移除這張">${icon('x')}</button>
+    </div>`).join('');
+}
+function removeKeptSymPhoto(id){
+  keptSymPhotos = keptSymPhotos.filter(ph => ph.id !== id);
+  renderKeptSymPhotos();
+  const inp = $('#symPhotos');
+  if(inp) previewSymPhotos(inp);
+}
+function previewSymPhotos(input){
+  const box = $('#symPhotoPreview');
+  if(!box) return;
+  const room = Math.max(0, 3 - keptSymPhotos.length);
+  const all = [...(input.files || [])];
+  const files = all.slice(0, room);
+  box.innerHTML = files.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join('')
+    + (all.length > room ? `<div class="muted">（最多 3 張，只會再存 ${room} 張）</div>` : '');
+}
+function deleteSymptomFromEdit(id){
+  if(!confirm('確定刪除這筆症狀紀錄？')) return;
+  const s = (data.symptoms || []).find(x => x.id === id);
+  if(!s) return;
+  s.deleted = true;
+  s.updatedAt = nowISO();
+  (s.photos || []).forEach(ph => dropPendingPhoto(ph.id));
+  editingSymptomId = null;
+  saveData();
+  closeModal();
+  toast('已刪除');
+}
+
+// ---- 症狀照片：原圖暫存本機 → 連線後補傳 Drive ----
+// 原圖放 IndexedDB（空間大得多），不跟文字紀錄搶 localStorage 的 5MB
+const PENDING_PHOTOS_KEY = 'codyapp-pending-photos';
+let photoDbPromise = null;
+function photoStore(mode, run){
+  photoDbPromise = photoDbPromise || new Promise((res, rej) => {
+    const r = indexedDB.open('codyapp', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pending');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => { photoDbPromise = null; rej(r.error); };
+  });
+  return photoDbPromise.then(db => new Promise((res, rej) => {
+    const tx = db.transaction('pending', mode);
+    const req = run(tx.objectStore('pending'));
+    tx.oncomplete = () => res(req.result);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+// 舊版存在 localStorage 的待傳原圖：搬進 IndexedDB，確認寫入後才清掉
+async function migratePendingPhotos(){
+  const raw = localStorage.getItem(PENDING_PHOTOS_KEY);
+  if(!raw) return;
+  for(const [id, url] of Object.entries(JSON.parse(raw) || {})) await photoStore('readwrite', st => st.put(url, id));
+  localStorage.removeItem(PENDING_PHOTOS_KEY);
+}
+const pendingReady = migratePendingPhotos().catch(e => console.error('待傳照片搬移失敗，保留原處', e));
+async function pendingPhotoIds(){ await pendingReady; return photoStore('readonly', st => st.getAllKeys()); }
+async function pendingPhoto(id){ await pendingReady; return photoStore('readonly', st => st.get(id)); }
+async function queuePendingPhoto(id, dataUrl){ await pendingReady; await photoStore('readwrite', st => st.put(dataUrl, id)); }
+async function dropPendingPhoto(id){
+  try{ await pendingReady; await photoStore('readwrite', st => st.delete(id)); }
+  catch(e){ console.warn('待傳照片清除失敗', e); }
+}
+function findSymptomPhoto(photoId){
+  for(const s of (data.symptoms || []))
+    for(const ph of (s.photos || []))
+      if(ph.id === photoId) return ph;
+  return null;
+}
+// 每次都從目前的 data 找：同步會換掉物件，拿舊的參照寫入會讓連結遺失
+function setSymptomPhotoFile(photoId, fileId){
+  const s = (data.symptoms || []).find(x => (x.photos || []).some(p => p.id === photoId));
+  if(!s) return false;
+  s.photos.find(p => p.id === photoId).fileId = fileId;
+  s.updatedAt = nowISO();
+  return true;
+}
+let uploadingPhotos = false;
+async function uploadPendingPhotos(){
+  if(uploadingPhotos) return;
+  if(!navigator.onLine || !device.folderId) return;
+  if(!accessToken && !device.everAuthorized) return;
+  uploadingPhotos = true;
+  try{
+    const ids = await pendingPhotoIds();
+    for(const id of ids){
+      const ph = findSymptomPhoto(id);
+      if(!ph || ph.fileId){ await dropPendingPhoto(id); continue; }   // 症狀已刪除，或已經傳過
+      const folderId = await driveSubfolderId('symptoms', true);
+      const blob = await (await fetch(await pendingPhoto(id))).blob();
+      const boundary = 'codyapp' + Math.random().toString(36).slice(2);
+      const meta = { name:`symptom-${id}.jpg`, parents:[folderId] };
+      const body = new Blob([
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: image/jpeg\r\n\r\n`,
+        blob, `\r\n--${boundary}--`
+      ]);
+      const resp = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', {
+        method:'POST', headers:{ 'Content-Type':`multipart/related; boundary=${boundary}` }, body
+      });
+      const created = await resp.json();
+      if(created && created.id && setSymptomPhotoFile(id, created.id)){
+        saveData({ rerender:false });
+        await dropPendingPhoto(id);
+      }
+    }
+    await relinkSymptomPhotos();
+  }catch(e){
+    console.error('照片上傳延後重試', e);
+  }
+  uploadingPhotos = false;
+}
+// 紀錄裡少了連結、但原圖其實在 Drive 的照片：用檔名（symptom-照片id.jpg）接回來
+async function relinkSymptomPhotos(){
+  const waiting = new Set(await pendingPhotoIds());
+  const missing = alive(data.symptoms).flatMap(s => s.photos || []).filter(p => !p.fileId && !waiting.has(p.id)).map(p => p.id);
+  let n = 0;
+  for(const id of missing){
+    const q = encodeURIComponent(`name='symptom-${id}.jpg' and trashed=false`);
+    const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+    const f = ((await resp.json()).files || [])[0];
+    if(f && setSymptomPhotoFile(id, f.id)) n++;
+  }
+  if(n) saveData({ rerender:false });
+  return n;
+}
+
+// ---- 整理雲端資料夾：症狀照片移到 symptoms/，並關掉「知道連結的人都能看」 ----
+async function driveListAll(q, fields){
+  let all = [], token = '';
+  do{
+    const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(${fields})&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true${token ? '&pageToken=' + encodeURIComponent(token) : ''}`);
+    const json = await resp.json();
+    all = all.concat(json.files || []);
+    token = json.nextPageToken || '';
+  }while(token);
+  return all;
+}
+async function drivePublicPermissions(fileId){
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}/permissions?fields=permissions(id,type)&supportsAllDrives=true`);
+  return ((await resp.json()).permissions || []).filter(p => p.type === 'anyone');
+}
+let tidying = false;
+async function tidyDrive(){
+  if(tidying) return;
+  try{ await getAccessToken(); }   // 要在點擊當下開登入視窗，所以放最前面
+  catch(e){ const el = $('#tidyStatus'); if(el) el.textContent = '登入沒有完成：' + e.message; return; }
+  if(!confirm('會做兩件事：\n1. 把症狀照片從相簿移到 symptoms 資料夾\n2. 關掉 Cody 資料夾裡所有「知道連結的人都能看」\n\n不會刪除任何檔案。要開始嗎？')) return;
+  tidying = true;
+  const out = $('#tidyStatus');
+  const say = t => { const el = $('#tidyStatus') || out; if(el) el.textContent = t; };
+  try{
+    say('先同步紀錄…');
+    while(syncing) await new Promise(r => setTimeout(r, 200));
+    await syncNow({ silent:true });
+    if(hasUnsyncedChanges()) throw new Error('紀錄還沒同步好');
+    while(uploadingPhotos) await new Promise(r => setTimeout(r, 200));
+    say('整理中…');
+    const photosId = await drivePhotosFolder();
+    const symId = await driveSubfolderId('symptoms', true);
+    const known = new Set((data.symptoms || []).flatMap(s => s.photos || []).map(p => `symptom-${p.id}.jpg`));
+    const inAlbum = (await driveListAll(`'${photosId}' in parents and trashed=false and name contains 'symptom-'`, 'id,name')).filter(f => known.has(f.name));
+    for(const f of inAlbum)
+      await driveFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?addParents=${symId}&removeParents=${photosId}&supportsAllDrives=true`,
+        { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body:'{}' });
+    // 由上往下：先關資料夾（底下繼承的會跟著關），再看有沒有個別公開的檔案
+    let closed = 0, left = 0;
+    const queue = [{ id: device.folderId, folder:true }];
+    while(queue.length){
+      const it = queue.shift();
+      for(const p of await drivePublicPermissions(it.id)){
+        try{ await driveFetch(`https://www.googleapis.com/drive/v3/files/${it.id}/permissions/${p.id}?supportsAllDrives=true`, { method:'DELETE' }); }
+        catch(e){ console.warn('無法關閉公開連結', it.id, e); }
+      }
+      if(it.wasPublic || it.folder){
+        const still = (await drivePublicPermissions(it.id)).length;
+        if(still) left++; else if(it.wasPublic) closed++;
+      }
+      if(it.folder)
+        for(const f of await driveListAll(`'${it.id}' in parents and trashed=false`, 'id,mimeType,permissions(id,type)')){
+          const folder = f.mimeType === 'application/vnd.google-apps.folder';
+          const pub = (f.permissions || []).some(p => p.type === 'anyone');
+          if(folder || pub) queue.push({ id:f.id, folder, wasPublic:pub });
+        }
+    }
+    const linked = await relinkSymptomPhotos();
+    say(`完成：移動 ${inAlbum.length} 張症狀照片${linked ? `、接回 ${linked} 張原圖` : ''}，關閉 ${closed} 個公開連結。`
+      + (left ? `還有 ${left} 個關不掉，請到 Drive 手動關閉。` : '現在沒有公開的檔案。'));
+  }catch(e){
+    say('沒有完成：' + e.message + '。可以再按一次，會接著做。');
+  }
+  tidying = false;
+}
+// 檢視症狀照片：優先抓 Drive 原圖，抓不到就放大本機縮圖
+async function openSymptomPhoto(photoId){
+  const ph = findSymptomPhoto(photoId);
+  if(!ph) return;
+  const local = ph.fileId ? null : await pendingPhoto(photoId).catch(() => null);
+  openModal(`${modalHead('症狀照片')}
+    <div id="symPhotoBox"><img src="${local || ph.thumb}" style="width:100%;border-radius:12px" alt=""></div>
+    <div class="muted" id="symPhotoNote" style="margin-top:8px">${ph.fileId ? '載入原圖中…' : (local ? '原圖在本機，連線後會自動備份到 Drive' : '')}</div>`);
+  if(!ph.fileId || local) return;
+  try{
+    const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${ph.fileId}?alt=media&supportsAllDrives=true`);
+    const url = URL.createObjectURL(await resp.blob());
+    const box = $('#symPhotoBox');
+    if(box) box.innerHTML = `<img src="${url}" style="width:100%;border-radius:12px" alt="">`;
+    const note = $('#symPhotoNote');
+    if(note) note.textContent = '';
+  }catch(e){
+    const note = $('#symPhotoNote');
+    if(note) note.textContent = '無法載入原圖（需登入 Drive），目前顯示縮圖';
+  }
+}
+function symptomPhotosHtml(s, cls){
+  if(!(s.photos || []).length) return '';
+  return `<div class="${cls || 'thumbs'}">${s.photos.map(ph =>
+    `<img src="${ph.thumb}" onclick="event.stopPropagation();openSymptomPhoto('${ph.id}')" alt="">`).join('')}</div>`;
+}
+
+// ============================ Google Drive 同步 ============================
+let accessToken = null;
+let tokenExpiry = 0;
+let syncTimer = null;
+let syncing = false;
+let syncQueued = false;
+
+function syncStatusText(){
+  if(syncing) return '同步中…';
+  if(!device.clientId || !device.folderId) return '尚未設定（填入 Client ID 與資料夾 ID）';
+  const last = data.metadata.lastSync ? `｜上次同步 ${fmtDT(data.metadata.lastSync)}` : '';
+  if(hasUnsyncedChanges()) return `有紀錄還沒備份到雲端${last}`;
+  if(accessToken && Date.now() < tokenExpiry) return `已連接${last}`;
+  return data.metadata.lastSync ? `已備份${last}` : '未登入';
+}
+function setSyncStatus(text, cls){
+  const el = document.getElementById('syncStatus');
+  if(el){ el.textContent = text; el.className = 'sync-status ' + (cls || ''); }
+}
+function saveDriveSettings(){
+  device.clientId = $('#gClientId').value.trim();
+  device.folderId = $('#gFolderId').value.trim();
+  saveDevice();
+  toast('已儲存同步設定');
+  setSyncStatus(syncStatusText());
+}
+function hasToken(){ return !!accessToken && Date.now() < tokenExpiry - 60000; }
+// Google 的登入每次約 1 小時，續期一定要開視窗，而手機只允許「使用者剛點擊」時開。
+// 所以同一時間只開一個，其他需要的人一起等它。
+let tokenRequest = null;
+function getAccessToken(){
+  if(hasToken()) return Promise.resolve(accessToken);
+  if(!tokenRequest){
+    const clear = () => { tokenRequest = null; };
+    tokenRequest = requestToken();
+    tokenRequest.then(clear, clear);
+  }
+  return tokenRequest;
+}
+function requestToken(){
+  return new Promise((resolve, reject) => {
+    if(!window.google || !google.accounts || !google.accounts.oauth2)
+      return reject(new Error('Google 登入元件尚未載入，請檢查網路後重試'));
+    if(!device.clientId) return reject(new Error('尚未設定 OAuth Client ID'));
+    setTimeout(() => reject(new Error('登入逾時，請再試一次')), 120000);
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: device.clientId,
+      scope: 'https://www.googleapis.com/auth/drive',
+      callback: resp => {
+        if(resp && resp.access_token){
+          accessToken = resp.access_token;
+          tokenExpiry = Date.now() + (parseInt(resp.expires_in, 10) || 3600) * 1000;
+          if(!device.everAuthorized){ device.everAuthorized = true; saveDevice(); }
+          resolve(accessToken);
+        }else{
+          reject(new Error('取得授權失敗'));
+        }
+      },
+      error_callback: err => reject(new Error(err && err.message ? err.message : '登入視窗被關閉或發生錯誤'))
+    });
+    tc.requestAccessToken({ prompt: '' });
+  });
+}
+// 按「儲存」的當下順便續期；不是點擊觸發的（背景同步）就不開視窗
+function renewOnTap(){
+  if(hasToken() || tokenRequest || !device.everAuthorized || !navigator.onLine) return;
+  if(!navigator.userActivation || !navigator.userActivation.isActive) return;
+  getAccessToken().then(() => scheduleSync(), e => console.warn('這次沒有續期，首頁會提示未備份', e));
+}
+async function driveFetch(url, opts = {}){
+  const token = await getAccessToken();
+  const resp = await fetch(url, {
+    ...opts,
+    headers: { ...(opts.headers || {}), 'Authorization': `Bearer ${token}` }
+  });
+  if(resp.status === 401){
+    accessToken = null;
+    throw new Error('授權過期，請再按一次「登入並同步」');
+  }
+  if(!resp.ok){
+    const body = await resp.text();
+    throw new Error(`Drive API 錯誤 ${resp.status}：${body.slice(0, 200)}`);
+  }
+  return resp;
+}
+async function driveFindFile(){
+  const q = encodeURIComponent(`'${device.folderId}' in parents and name='${DATA_FILENAME}' and trashed=false`);
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  const json = await resp.json();
+  return (json.files && json.files[0]) || null;
+}
+async function driveDownload(fileId){
+  const resp = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+  return resp.json();
+}
+async function driveCreate(content){
+  const boundary = 'codyapp' + Date.now();
+  const meta = { name: DATA_FILENAME, parents: [device.folderId], mimeType: 'application/json' };
+  const body =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
+    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+  await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true`, {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body
+  });
+}
+async function driveUpdate(fileId, content){
+  await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&supportsAllDrives=true`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: content
+  });
+}
+async function syncNow(opts = {}){
+  if(opts.silent && !hasToken() && !tokenRequest) return;   // 背景同步不主動跳登入視窗
+  if(syncing){ syncQueued = true; return; }   // 同步中又有新變更 → 排隊，不丟掉
+  if(!device.clientId || !device.folderId){
+    setSyncStatus('請先填入 Client ID 與共用資料夾 ID', 'err');
+    return;
+  }
+  syncing = true;
+  if(!opts.silent) setSyncStatus('同步中…');
+  try{
+    const file = await driveFindFile();
+    const stamp = nowISO();
+    if(file){
+      const remote = await driveDownload(file.id);
+      data = mergeData(data, remote);
+      try{ await importMedicalJsons(); }catch(e){ console.warn('檢查資料匯入略過', e); }
+      data.metadata.lastSync = stamp;
+      await driveUpdate(file.id, JSON.stringify(data, null, 2));
+    }else{
+      data.metadata.lastSync = stamp;
+      await driveCreate(JSON.stringify(data, null, 2));
+    }
+    // 上傳確認成功後才寫入本機（失敗時 lastSync 不會被誤記為已備份）
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    syncing = false;
+    render();
+    setSyncStatus(`同步完成 ${fmtDT(data.metadata.lastSync)}`, 'ok');
+    if(!opts.silent) toast('已同步 Google Drive');
+    uploadPendingPhotos();   // 順道補傳離線時拍的症狀原圖
+  }catch(e){
+    syncing = false;
+    data.metadata.lastSync = (JSON.parse(localStorage.getItem(LS_KEY) || '{}').metadata || {}).lastSync || '';
+    console.error(e);
+    if(!opts.silent) setSyncStatus('同步失敗：' + e.message, 'err');
+    else setSyncStatus(syncStatusText());
+  }
+  if(syncQueued){ syncQueued = false; setTimeout(() => syncNow({ silent:true }), 800); }
+}
+function connectAndSync(){
+  saveDriveSettings();
+  syncNow();
+}
+// 存檔後自動備份。登入過期又沒有正在續期時不硬跳視窗，由首頁的「立即備份」提示
+function scheduleSync(){
+  if(!navigator.onLine) return;
+  if(!device.clientId || !device.folderId) return;
+  if(!hasToken() && !tokenRequest) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncNow({ silent:true }), 3000);
+}
+window.addEventListener('online', () => scheduleSync());
+// 切換到別的 App／鎖屏前，以及回到前景時，都嘗試把未備份的變更送上雲
+document.addEventListener('visibilitychange', () => {
+  if(hasUnsyncedChanges()) scheduleSync();
+});
+window.addEventListener('pagehide', () => {
+  if(hasUnsyncedChanges() && accessToken && Date.now() < tokenExpiry) syncNow({ silent:true });
+});
+
+// 開啟 App 時自動從 Drive 拉回資料（追加合併，只會補齊不會清空）。
+// 用靜默授權（prompt:''）：曾登入過的裝置會自動同步；未登入則安靜略過，
+// 不跳視窗、不影響本機記錄。這是「換裝置／加到主畫面後資料還在」的保障。
+let autoSyncTried = false;
+function autoSyncOnLoad(){
+  if(autoSyncTried) return;
+  if(!device.user || !device.clientId || !device.folderId || !navigator.onLine) return;
+  autoSyncTried = true;
+  let tries = 0;
+  const attempt = () => {
+    if(window.google && google.accounts && google.accounts.oauth2){
+      syncNow();   // 內部用 prompt:'' 靜默取權杖，失敗只記錄狀態不跳視窗
+    }else if(tries++ < 25){
+      setTimeout(attempt, 300);
+    }
+  };
+  setTimeout(attempt, 500);
+}
+
+// ============================ init ============================
+const TABS = { home:['home','首頁'], history:['records','紀錄'], vet:['vet','看診'], album:['album','相簿'] };
+document.querySelectorAll('#tabs button').forEach(b => {
+  const [ic, label] = TABS[b.dataset.v];
+  b.innerHTML = `${icon(ic)}<span>${label}</span>`;
+  b.addEventListener('click', () => {
+    if(b.dataset.v === 'history') historyFilter = 'all';   // 從導覽列進紀錄頁：回到「全部」
+    go(b.dataset.v);
+  });
+});
+$('#fab').innerHTML = icon('plus');
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+if(location.hash === '#tidy') currentView = 'settings';   // 直達「整理雲端資料夾與隱私」
+render();
+autoSyncOnLoad();   // 返回的裝置：一開 App 就自動把雲端資料合併回來
+
+// 首次使用：選擇記錄者
+if(!device.user){
+  openModal(`
+    ${modalHead('歡迎使用 Codyapp')}
+    <div class="sheet-note">選擇這台裝置的記錄者，之後每筆紀錄都會標記是誰記的（可以在設定裡改）。</div>
+    <div class="seg-big" style="margin-top:14px">
+      ${USERS.map(u => `<button onclick="setUser('${u}');closeModal()">${u}</button>`).join('')}
+    </div>
+  `);
+}
+</script>
+</body>
+</html>
